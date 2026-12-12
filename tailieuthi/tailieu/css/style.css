@@ -1,0 +1,384 @@
+/* ==========================================================================
+   TÀI LIỆU ÔN THI CAO HỌC UIT — THUẬT TOÁN & LÝ THUYẾT HỌC MÁY
+   Thiết kế: A4 Landscape (297mm × 210mm) — Landing Page cuộn liên tục, tối ưu in ấn
+   Phong cách: Soft Clean Cards + Sư phạm "Dành Cho Người Học Chậm"
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #e8edf3;
+  --bg-sheet: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-intuition: #ecfdf5;
+  --border-intuition: #10b981;
+  --bg-exam: #fffbeb;
+  --border-exam: #f59e0b;
+  --bg-formula: #eff6ff;
+  --border-formula: #3b82f6;
+  --bg-warn: #fef2f2;
+  --border-warn: #ef4444;
+
+  --text-main: #0f172a;
+  --text-sub: #334155;
+  --text-muted: #64748b;
+  --accent-primary: #1d4ed8;
+  --accent-secondary: #0f766e;
+  --border-card: #e2e8f0;
+  --shadow-sheet: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  font-size: 9.5pt;
+  line-height: 1.42;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#document-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0 36px 0;
+}
+
+/* ---------- KHUNG TỜ GIẤY A4 NẰM NGANG (297mm × 210mm) ---------- */
+.a4-sheet {
+  width: 297mm;
+  min-height: 210mm;
+  background: var(--bg-sheet);
+  padding: 8mm 10mm 8mm 10mm;
+  box-shadow: var(--shadow-sheet);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+}
+
+.a4-sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+/* ---------- HEADER & FOOTER MỖI TỜ A4 ---------- */
+.sheet-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--accent-primary);
+  padding-bottom: 3.5px;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+
+.sheet-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.module-badge {
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 7.5pt;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.exam-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+  font-size: 7.5pt;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+}
+
+.sheet-title {
+  font-size: 13pt;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.sheet-source {
+  font-size: 7.8pt;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+}
+
+.sheet-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-card);
+  padding-top: 3px;
+  margin-top: 6px;
+  font-size: 7.5pt;
+  color: var(--text-muted);
+}
+
+/* ---------- BỐ CỤC LƯỚI LINH HOẠT TIẾT KIỆM GIẤY ---------- */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.grid-60-40 {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.grid-40-60 {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* ---------- SOFT CLEAN CARDS ---------- */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-white {
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card h3 {
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--accent-primary);
+  border-bottom: 1px dashed #cbd5e1;
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+}
+
+.card h4 {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.card ul, .card ol {
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.card li {
+  color: var(--text-sub);
+}
+
+.card strong {
+  color: var(--text-main);
+}
+
+/* ---------- HỘP THOẠI SƯ PHẠM & CÔNG THỨC ---------- */
+.callout {
+  border-radius: 8px;
+  padding: 6px 9px;
+  border-left: 3.5px solid;
+  font-size: 8.8pt;
+}
+
+.callout-title {
+  font-weight: 800;
+  font-size: 8.5pt;
+  margin-bottom: 2px;
+  display: block;
+}
+
+.callout-intuition {
+  background: var(--bg-intuition);
+  border-left-color: var(--border-intuition);
+  color: #064e3b;
+}
+
+.callout-exam {
+  background: var(--bg-exam);
+  border-left-color: var(--border-exam);
+  color: #78350f;
+}
+
+.callout-warn {
+  background: var(--bg-warn);
+  border-left-color: var(--border-warn);
+  color: #7f1d1d;
+}
+
+.formula-box {
+  background: var(--bg-formula);
+  border: 1px solid #bfdbfe;
+  border-left: 3.5px solid var(--border-formula);
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: 2px 0;
+  overflow-x: auto;
+}
+
+.formula-box .katex-display {
+  margin: 2px 0 !important;
+}
+
+/* ---------- BẢNG BIỂU & TỪ ĐIỂN KÝ HIỆU ---------- */
+table.compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.4pt;
+  background: #ffffff;
+}
+
+table.compact-table th {
+  background: #1e293b;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: left;
+  padding: 4px 6px;
+  border: 1px solid #334155;
+}
+
+table.compact-table td {
+  padding: 3.5px 6px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+  color: var(--text-sub);
+}
+
+table.compact-table tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* ---------- HÌNH ẢNH SLIDE GỐC (BIỂU ĐỒ / ĐỒ THỊ / SƠ ĐỒ) ---------- */
+.slide-fig {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.slide-fig img {
+  max-width: 100%;
+  max-height: 82mm;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.slide-fig.tall img {
+  max-height: 120mm;
+}
+
+.slide-fig.compact img {
+  max-height: 58mm;
+}
+
+.slide-fig figcaption {
+  font-size: 7.6pt;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ---------- CODE & MONOSPACE ---------- */
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 8.2pt;
+  background: #f1f5f9;
+  padding: 0.5px 3.5px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+
+/* ---------- KATEX TINH CHỈNH CHO KHỔ A4 ---------- */
+.katex {
+  font-size: 1.02em;
+}
+
+.katex-display {
+  margin: 4px 0 !important;
+}
+
+/* ---------- CHẾ ĐỘ IN ẤN A4 LANDSCAPE ---------- */
+@media print {
+  html, body {
+    background: #ffffff !important;
+  }
+
+  #document-root {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .a4-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    min-height: 210mm !important;
+    max-height: 210mm !important;
+    overflow: hidden !important;
+  }
+}
