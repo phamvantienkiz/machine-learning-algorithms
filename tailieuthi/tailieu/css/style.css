@@ -24,10 +24,18 @@
   --accent-secondary: #0f766e;
   --border-card: #e2e8f0;
   --shadow-sheet: 0 10px 30px rgba(15, 23, 42, 0.12);
+
+  /* Chuẩn quy đổi CSS: 1 in = 96px = 25.4mm => 1mm ≈ 3.7795px
+     A4 Landscape: 297mm × 210mm ≈ 1123px × 794px */
+  --a4-width-mm: 297mm;
+  --a4-height-mm: 210mm;
+  --a4-width-px: 1123px;
+  --a4-height-px: 794px;
+  --sheet-scale: 1;
 }
 
 @page {
-  size: A4 landscape;
+  size: 297mm 210mm;
   margin: 0;
 }
 
@@ -41,8 +49,8 @@ html, body {
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: var(--bg-canvas);
   color: var(--text-main);
-  font-size: 9.5pt;
-  line-height: 1.42;
+  font-size: 8.6pt;
+  line-height: 1.32;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -52,15 +60,30 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 18px 0 36px 0;
+  padding: 18px 16px 36px 16px;
 }
 
-/* ---------- KHUNG TỜ GIẤY A4 NẰM NGANG (297mm × 210mm) ---------- */
+/* ---------- KHUNG TỜ GIẤY A4 NẰM NGANG (297mm × 210mm ≈ 1123px × 794px) ---------- */
+.a4-sheet-frame {
+  width: calc(var(--a4-width-px) * var(--sheet-scale));
+  height: calc(var(--a4-height-px) * var(--sheet-scale));
+  position: relative;
+  flex-shrink: 0;
+  page-break-after: always;
+  break-after: page;
+}
+
+.a4-sheet-frame:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
 .a4-sheet {
-  width: 297mm;
-  min-height: 210mm;
+  width: var(--a4-width-px);
+  height: var(--a4-height-px);
+  aspect-ratio: 297 / 210;
   background: var(--bg-sheet);
-  padding: 8mm 10mm 8mm 10mm;
+  padding: 20px 26px;
   box-shadow: var(--shadow-sheet);
   border-radius: 4px;
   display: flex;
@@ -68,13 +91,8 @@ html, body {
   justify-content: space-between;
   position: relative;
   overflow: hidden;
-  page-break-after: always;
-  break-after: page;
-}
-
-.a4-sheet:last-child {
-  page-break-after: auto;
-  break-after: auto;
+  transform: scale(var(--sheet-scale));
+  transform-origin: top left;
 }
 
 /* ---------- HEADER & FOOTER MỖI TỜ A4 ---------- */
@@ -83,8 +101,8 @@ html, body {
   align-items: baseline;
   justify-content: space-between;
   border-bottom: 2px solid var(--accent-primary);
-  padding-bottom: 3.5px;
-  margin-bottom: 6px;
+  padding-bottom: 2.5px;
+  margin-bottom: 4px;
   gap: 12px;
 }
 
@@ -117,7 +135,7 @@ html, body {
 }
 
 .sheet-title {
-  font-size: 13pt;
+  font-size: 11.8pt;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.01em;
@@ -132,9 +150,11 @@ html, body {
 
 .sheet-body {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .sheet-footer {
@@ -142,9 +162,9 @@ html, body {
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--border-card);
-  padding-top: 3px;
-  margin-top: 6px;
-  font-size: 7.5pt;
+  padding-top: 2px;
+  margin-top: 4px;
+  font-size: 7.2pt;
   color: var(--text-muted);
 }
 
@@ -152,28 +172,28 @@ html, body {
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
 }
 
 .grid-60-40 {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
 }
 
 .grid-40-60 {
   display: grid;
   grid-template-columns: 1fr 1.45fr;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
 }
 
@@ -181,44 +201,44 @@ html, body {
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 10px;
-  padding: 7px 9px;
+  border-radius: 8px;
+  padding: 5px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .card-white {
   background: #ffffff;
   border: 1px solid var(--border-card);
-  border-radius: 10px;
-  padding: 7px 9px;
+  border-radius: 8px;
+  padding: 5px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .card h3 {
-  font-size: 10pt;
+  font-size: 9.2pt;
   font-weight: 700;
   color: var(--accent-primary);
   border-bottom: 1px dashed #cbd5e1;
-  padding-bottom: 2px;
-  margin-bottom: 2px;
+  padding-bottom: 1.5px;
+  margin-bottom: 1.5px;
 }
 
 .card h4 {
-  font-size: 9pt;
+  font-size: 8.5pt;
   font-weight: 700;
   color: var(--text-main);
   margin-top: 2px;
 }
 
 .card ul, .card ol {
-  padding-left: 15px;
+  padding-left: 14px;
   display: flex;
   flex-direction: column;
-  gap: 2.5px;
+  gap: 2px;
 }
 
 .card li {
@@ -232,9 +252,9 @@ html, body {
 /* ---------- HỘP THOẠI SƯ PHẠM & CÔNG THỨC ---------- */
 .callout {
   border-radius: 8px;
-  padding: 6px 9px;
+  padding: 4.5px 7.5px;
   border-left: 3.5px solid;
-  font-size: 8.8pt;
+  font-size: 8.2pt;
 }
 
 .callout-title {
@@ -267,7 +287,7 @@ html, body {
   border: 1px solid #bfdbfe;
   border-left: 3.5px solid var(--border-formula);
   border-radius: 8px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   margin: 2px 0;
   overflow-x: auto;
 }
@@ -280,7 +300,7 @@ html, body {
 table.compact-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 8.4pt;
+  font-size: 7.9pt;
   background: #ffffff;
 }
 
@@ -289,12 +309,12 @@ table.compact-table th {
   color: #ffffff;
   font-weight: 700;
   text-align: left;
-  padding: 4px 6px;
+  padding: 2.5px 5px;
   border: 1px solid #334155;
 }
 
 table.compact-table td {
-  padding: 3.5px 6px;
+  padding: 2.5px 5px;
   border: 1px solid #cbd5e1;
   vertical-align: top;
   color: var(--text-sub);
@@ -319,7 +339,7 @@ table.compact-table tr:nth-child(even) td {
 
 .slide-fig img {
   max-width: 100%;
-  max-height: 82mm;
+  max-height: 220px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -328,11 +348,11 @@ table.compact-table tr:nth-child(even) td {
 }
 
 .slide-fig.tall img {
-  max-height: 120mm;
+  max-height: 310px;
 }
 
 .slide-fig.compact img {
-  max-height: 58mm;
+  max-height: 170px;
 }
 
 .slide-fig figcaption {
@@ -353,15 +373,19 @@ code {
 
 /* ---------- KATEX TINH CHỈNH CHO KHỔ A4 ---------- */
 .katex {
-  font-size: 1.02em;
+  font-size: 0.98em;
 }
 
 .katex-display {
-  margin: 4px 0 !important;
+  margin: 2px 0 !important;
 }
 
 /* ---------- CHẾ ĐỘ IN ẤN A4 LANDSCAPE ---------- */
 @media print {
+  :root {
+    --sheet-scale: 1;
+  }
+
   html, body {
     background: #ffffff !important;
   }
@@ -371,14 +395,28 @@ code {
     gap: 0 !important;
   }
 
+  .a4-sheet-frame {
+    width: var(--a4-width-mm) !important;
+    height: var(--a4-height-mm) !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-sheet-frame:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
   .a4-sheet {
     box-shadow: none !important;
     border-radius: 0 !important;
     margin: 0 !important;
-    width: 297mm !important;
-    height: 210mm !important;
-    min-height: 210mm !important;
-    max-height: 210mm !important;
+    width: var(--a4-width-mm) !important;
+    height: var(--a4-height-mm) !important;
+    min-height: var(--a4-height-mm) !important;
+    max-height: var(--a4-height-mm) !important;
+    transform: none !important;
     overflow: hidden !important;
   }
 }
