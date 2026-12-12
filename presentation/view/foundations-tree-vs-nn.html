@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nền Tảng 01: Cuộc Chiến Dữ Liệu Bảng — Cây Quyết Định (GBDT) vs Mạng Nơ-ron (DL) | CS2229 UIT</title>
+
+    <!-- Theme Controller (In Head to prevent flash) -->
+    <script src="js/theme.js"></script>
+
+    <!-- Google Fonts & KaTeX -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Modular CSS -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <!-- Header Navigation -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="brand-badge">CS2229 · UIT VNUHCM</span>
+            <span class="topbar-title">Nền Tảng 01: Cây Quyết Định (GBDT) vs Mạng Nơ-ron (DL)</span>
+        </div>
+        <div class="topbar-right">
+            <a href="index.html" class="nav-link-btn" title="Trở về Trang Bài Giảng Chính">
+                <span>🏠</span>
+                <span class="nav-btn-text-long">Về Trang Chủ Paper</span>
+                <span class="nav-btn-text-short">Trang Chủ</span>
+            </a>
+            <a href="foundations-attention-transformers.html" class="nav-link-btn" title="Nền tảng 02">
+                <span class="nav-btn-text-long">Tiếp: Attention & Math ➔</span>
+                <span class="nav-btn-text-short">Attention ➔</span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Đổi giao diện">
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" style="background: var(--data-4);">🌲</div>
+                <div>
+                    <h1>Module Nền Tảng 01</h1>
+                    <p>Tree vs Deep Learning</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+            <span class="nav-group-title">Mục Lục Chuyên Đề</span>
+            <a href="#sec-why-tree" class="nav-item active">1. Trực Giác: Vì Sao Con Người Nghĩ Dạng Cây?</a>
+            <a href="#sec-decision-tree-math" class="nav-item">2. Toán Học Cây Quyết Định (Quinlan 1986)</a>
+            <a href="#sec-tree-variance" class="nav-item">3. Bệnh Nan Y Của Cây Đơn & Giải Pháp Rừng</a>
+            <a href="#sec-gbdt-xgboost" class="nav-item">4. Toán Học GBDT & XGBoost (Chen & Guestrin)</a>
+            <a href="#sec-mlp-failure" class="nav-item">5. Vì Sao Deep Learning Thất Bại Trên Dữ Liệu Bảng?</a>
+            <a href="#sec-oblique-cuts" class="nav-item">6. Hình Học Không Gian: Cắt Trực Giao vs Cắt Xiên</a>
+            <a href="#sec-interactive-cuts" class="nav-item">7. Widget Tương Tác: Thử Nghiệm Vết Cắt</a>
+            <a href="#sec-tabnet-bridge" class="nav-item">8. Cây Cầu Nối Kỳ Diệu Của TabNet</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+        <section id="sec-why-tree" class="hero-header">
+            <div class="hero-pill" style="color: var(--data-4); border-color: rgba(31, 166, 58, 0.3);">
+                <span>🌱 Dành Cho Người Học Chậm · Khởi Điểm Từ Con Số 0</span>
+            </div>
+            <h1 class="hero-title">Cuộc Chiến Dữ Liệu Bảng: Cây Quyết Định (GBDT) vs Mạng Nơ-ron Sâu</h1>
+            <p class="hero-subtitle">
+                Giải mã nguồn cơn vì sao các mô hình dựa trên cây (Decision Tree, Random Forest, XGBoost, LightGBM) lại thống trị tuyệt đối dữ liệu bảng suốt hơn 20 năm qua, những điểm nghẽn trí mạng khiến Mạng Nơ-ron Đa Tầng (MLP) thất bại, và cách TabNet kế thừa tinh hoa của cả hai trường phái để mở ra kỷ nguyên mới.
+            </p>
+        </section>
+
+        <!-- SECTION 1: VÌ SAO CON NGƯỜI NGHĨ DẠNG CÂY -->
+        <section>
+            <h2 class="section-heading">
+                <span class="section-number">01</span>
+                Trực Giác Đời Thường: Vì Sao Tư Duy Con Người Luôn Có Hình Bóng Của Cây?
+            </h2>
+
+            <div class="callout intuition">
+                <div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Chuyện Bác Sĩ Cấp Cứu & Trò Chơi Hỏi Đố</div>
+                <p>
+                    Hãy tưởng tượng bạn đưa một bệnh nhân bị đau bụng dữ dội vào phòng cấp cứu. Bác sĩ trực ca sẽ chẩn đoán như thế nào?
+                </p>
+                <p>
+                    Liệu bác sĩ có lấy một cây bút, lập một công thức toán học gồm 30 biến số: <em>"0.32 × Tuổi + 1.85 × Huyết áp - 0.42 × Cân nặng + 2.15 × Số lượng bạch cầu = 14.8"</em> rồi kết luận bệnh nhân bị viêm ruột thừa không? <strong>Hoàn toàn không bao giờ!</strong>
+                </p>
+                <p>
+                    Bác sĩ sẽ tư duy bằng một chuỗi các câu hỏi rẽ nhánh có thứ tự ưu tiên (Logic IF - THEN):
+                </p>
+                <ol style="margin-left: 20px; line-height: 1.85;">
+                    <li><strong>Câu hỏi 1 (Đặc trưng sinh tử):</strong> <em>"Bệnh nhân có sốt cao trên 38.5°C không?"</em> $\to$ <strong>CÓ</strong>. (Lập tức loại trừ các cơn đau dạ dày thông thường).</li>
+                    <li><strong>Câu hỏi 2 (Vị trí đau):</strong> <em>"Cơn đau có khu trú ở hố chậu phải không?"</em> $\to$ <strong>CÓ</strong>. (Khu trú vào vùng ruột thừa).</li>
+                    <li><strong>Câu hỏi 3 (Xét nghiệm máu):</strong> <em>"Bạch cầu có vượt quá 12,000 / $\mu L$ không?"</em> $\to$ <strong>CÓ</strong> $\implies$ <strong>Kết luận: Viêm ruột thừa cấp, mổ khẩn cấp!</strong></li>
+                </ol>
+                <p>
+                    Đây chính là <strong>Cây Quyết Định (Decision Tree)</strong>! Con người yêu thích cây quyết định bởi vì:
+                </p>
+                <ul>
+                    <li>Nó <strong>cực kỳ tự nhiên và minh bạch (Interpretable)</strong>: Bất kỳ ai cũng giải thích được tại sao đưa ra quyết định đó.</li>
+                    <li>Nó <strong>tự động chọn lọc thông tin (Feature Selection)</strong>: Tại bước 1, bác sĩ chỉ nhìn vào nhiệt độ, hoàn toàn phớt lờ màu tóc, chiều cao, hay nhóm máu của bệnh nhân.</li>
+                    <li>Nó <strong>chấp nhận các ngưỡng nhảy bậc (Step Functions)</strong>: Vừa bước qua ngưỡng $38.5^\circ\text{C}$ là một thế giới hoàn toàn khác!</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TOÁN HỌC CÂY QUYẾT ĐỊNH (QUINLAN 1986) -->
+        <section id="sec-decision-tree-math" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">02</span>
+                Toán Học Của Cây Quyết Định: Thuật Toán ID3 & Chỉ Số Entropy (Quinlan, 1986)
+            </h2>
+
+            <p>
+                Làm thế nào để máy tính tự động tìm ra câu hỏi nào nên đặt trước, ngưỡng nào là tối ưu nhất trong hàng ngàn cột dữ liệu? Trong công trình kinh điển <em>"Induction of Decision Trees" (Machine Learning, 1986)</em> của nhà khoa học máy tính J.R. Quinlan, lời giải nằm ở khái niệm <strong>Độ hỗn loạn thông tin (Entropy)</strong> do Claude Shannon đề xuất.
+            </p>
+
+            <div class="callout def">
+                <div class="callout-title">📚 Định Nghĩa Toán Học: Shannon Entropy & Độ Lợi Thông Tin (Information Gain)</div>
+                <p>
+                    Cho tập dữ liệu mẫu $S$ gồm $N$ phần tử thuộc $K$ nhãn phân loại khác nhau. Xác suất xuất hiện của nhãn thứ $k$ là $p_k = \frac{|S_k|}{|S|}$.
+                </p>
+                <p><strong>1. Độ hỗn loạn Shannon Entropy của tập $S$:</strong></p>
+                <p>$$H(S) = -\sum_{k=1}^K p_k \log_2(p_k)$$</p>
+                <p style="font-size: 0.92rem; color: var(--text-secondary);">
+                    • Nếu tất cả các mẫu đều cùng 1 nhãn (tinh khiết 100%): $p_1 = 1 \implies H(S) = -1 \log_2(1) = 0$ (Độ hỗn loạn bằng 0, chắc chắn tuyệt đối).<br>
+                    • Nếu mẫu chia đều 50% nhãn A, 50% nhãn B: $H(S) = -0.5 \log_2(0.5) - 0.5 \log_2(0.5) = 1.0$ (Độ hỗn loạn cực đại, tung đồng xu 50/50).
+                </p>
+                <p><strong>2. Độ Lợi Thông Tin (Information Gain) khi cắt theo đặc trưng $A$:</strong></p>
+                <p>$$\text{Gain}(S, A) = H(S) - \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v)$$</p>
+                <p style="font-size: 0.92rem; color: var(--text-secondary);">
+                    $\text{Gain}(S, A)$ đo lường xem: Sau khi ta chia tập $S$ thành các nhánh con theo thuộc tính $A$, độ hỗn loạn của dữ liệu <em>giảm đi được bao nhiêu</em>? Thuật toán ID3/C4.5 sẽ tham lam (greedy) chọn thuộc tính $A^*$ có $\text{Gain}$ lớn nhất để làm nút rẽ nhánh!
+                </p>
+            </div>
+
+            <!-- Walkthrough Table -->
+            <div class="card" style="padding: 24px; margin-top: 20px;">
+                <h4 style="color: var(--data-1); margin-bottom: 12px;">Ví Dụ Tính Toán Tường Minh: Quyết Định Cho Vay Vốn</h4>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Giả sử ngân hàng có 10 hồ sơ khách hàng: 6 hồ sơ Trả Nợ Tốt (Nhãn 1) và 4 hồ sơ Quỵt Nợ (Nhãn 0).
+                </p>
+                <p style="font-size: 0.92rem;">
+                    Độ hỗn loạn ban đầu của ngân hàng là:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 0.95rem; background: var(--bg-subtle); padding: 8px; border-radius: var(--radius-sm);">
+                    $$H(S) = - \left(\frac{6}{10} \log_2 \frac{6}{10} + \frac{4}{10} \log_2 \frac{4}{10}\right) = - (0.6 \times (-0.737) + 0.4 \times (-1.322)) \approx 0.971 \text{ bit}$$
+                </p>
+                <p style="font-size: 0.92rem;">
+                    Bây giờ ta thử cắt theo đặc trưng <strong>"Thu nhập > 20 triệu"</strong>:
+                </p>
+                <ul>
+                    <li>Nhánh Đúng ($S_{\text{cao}}$ gồm 5 người): 5 người đều Trả Nợ Tốt $\implies p_1 = 1.0 \implies H(S_{\text{cao}}) = 0$. (Tinh khiết tuyệt đối!).</li>
+                    <li>Nhánh Sai ($S_{\text{thấp}}$ gồm 5 người): 1 người Trả Tốt, 4 người Quỵt Nợ $\implies H(S_{\text{thấp}}) \approx 0.722 \text{ bit}$.</li>
+                </ul>
+                <p style="font-size: 0.92rem;">
+                    Độ lợi thông tin thu được:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 0.95rem; background: var(--bg-subtle); padding: 8px; border-radius: var(--radius-sm);">
+                    $$\text{Gain}(S, \text{Thu nhập}) = 0.971 - \left(\frac{5}{10} \times 0 + \frac{5}{10} \times 0.722\right) = 0.971 - 0.361 = 0.610 \text{ bit}$$
+                </p>
+                <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Nhờ nhát cắt này, độ mập mờ của ngân hàng giảm đi $0.61$ bit (hơn 60%)! Thuật toán cây quyết định chỉ đơn giản là lặp lại phép tính này qua từng nút cho đến khi mọi nút lá đều tinh khiết.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BỆNH NAN Y CỦA CÂY ĐƠN -->
+        <section id="sec-tree-variance" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">03</span>
+                Bệnh Nan Y Của Cây Đơn: Phương Sai Cao & Lời Giải "Rừng Cây" (Bagging vs Boosting)
+            </h2>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Nhược Điểm Chí Tử Của Cây Quyết Định Đơn Lẻ: High Variance (Quá Khớp)</div>
+                <p>
+                    Nếu bạn để cho cây quyết định mọc tự do không giới hạn độ sâu (max_depth = vô cùng), nó sẽ tiếp tục rẽ nhánh cho đến khi mỗi chiếc lá chỉ chứa đúng 1 mẫu dữ liệu duy nhất!
+                </p>
+                <p>
+                    Khi đó, độ chính xác trên tập huấn luyện là <strong>100%</strong>, nhưng trên tập kiểm thử thực tế thì <strong>thảm họa</strong>. Cây đã "học vẹt" cả những nhiễu ngẫu nhiên (noise). Chỉ cần bạn đổi giá trị của 1 dòng dữ liệu huấn luyện, toàn bộ cấu trúc các nhánh cây từ gốc đến ngọn sẽ bị đảo lộn hoàn toàn! Hiện tượng này trong thống kê gọi là <strong>Phương sai cao (High Variance)</strong>.
+                </p>
+            </div>
+
+            <p>
+                Để trị căn bệnh này, cộng đồng Machine Learning đã phát minh ra 2 phương pháp kết hợp mô hình (Ensemble Methods) xuất sắc:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                    <!-- Bagging -->
+                    <div style="background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-md);">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="background: var(--data-1); color: #fff; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700;">1</span>
+                            <h4 style="margin: 0; color: var(--data-1);">Bagging (Random Forest - Breiman 2001)</h4>
+                        </div>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            <strong>Chiến lược "Hội đồng chuyên gia độc lập":</strong>
+                        </p>
+                        <ul style="font-size: 0.88rem; line-height: 1.8; color: var(--text-secondary);">
+                            <li>Trồng $B$ cây quyết định sâu song song hoàn toàn độc lập với nhau.</li>
+                            <li>Mỗi cây được huấn luyện trên một tập dữ liệu con lấy mẫu có hoàn lại (Bootstrap: chọn ngẫu nhiên $N$ dòng từ $N$ dòng gốc).</li>
+                            <li>Tại mỗi nút rẽ nhánh, chỉ cho phép cây chọn từ một tập con ngẫu nhiên gồm $m \approx \sqrt{D}$ đặc trưng (Feature Subsampling).</li>
+                            <li>Dự đoán cuối cùng: Lấy biểu quyết số đông hoặc trung bình cộng.</li>
+                        </ul>
+                        <p style="font-size: 0.88rem; background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 10px;">
+                            $$\text{Var}(\bar{X}) = \frac{\sigma^2}{B} + \frac{B-1}{B} \rho \sigma^2$$
+                            <em>Nhờ triệt tiêu hệ số tương quan $\rho$, phương sai tổng thể giảm mạnh!</em>
+                        </p>
+                    </div>
+
+                    <!-- Boosting -->
+                    <div style="background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-md);">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="background: var(--data-2); color: #fff; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700;">2</span>
+                            <h4 style="margin: 0; color: var(--data-2);">Boosting (GBDT / XGBoost / LightGBM)</h4>
+                        </div>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            <strong>Chiến lược "Người đi sau sửa sai cho người đi trước":</strong>
+                        </p>
+                        <ul style="font-size: 0.88rem; line-height: 1.8; color: var(--text-secondary);">
+                            <li>Không trồng cây song song mà trồng <strong>tuần tự từng cây một</strong>. Các cây thường là cây nông (Weak Learners / Decision Stumps).</li>
+                            <li>Cây thứ 1 đưa ra dự đoán ban đầu $\hat{y}^{(1)}$, còn nhiều chỗ sai lệch (gọi là phần dư Residual $r_i$).</li>
+                            <li>Cây thứ 2 được huấn luyện <strong>chỉ để dự đoán phần dư $r_i$</strong> của cây 1!</li>
+                            <li>Cứ thế, cây thứ $m$ sửa sai cho tổng dự đoán của $m-1$ cây trước. Mô hình hoàn chỉnh là tổng tích lũy: $F(x) = \sum_{m=1}^M \eta f_m(x)$.</li>
+                        </ul>
+                        <p style="font-size: 0.88rem; background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 10px;">
+                            <em>Đây chính là ông vua không ngai thống trị bảng xếp hạng Kaggle suốt 1 thập kỷ!</em>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TOÁN HỌC GBDT & XGBOOST -->
+        <section id="sec-gbdt-xgboost" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">04</span>
+                Toán Học Cốt Lõi Của XGBoost: Khai Triển Taylor Bậc 2 & Trọng Số Lá Tối Ưu (Chen & Guestrin, 2016)
+            </h2>
+
+            <p>
+                Để hiểu sâu vì sao TabNet lại phải thiết kế kiến trúc đa bước lặp tuần tự ($N_{steps}$), chúng ta bắt buộc phải xem xét cách <strong>XGBoost</strong> tối ưu hóa hàm mục tiêu. Trong bài báo kinh điển <em>"XGBoost: A Scalable Tree Boosting System" (KDD 2016)</em>, Tianqi Chen và Carlos Guestrin đã đưa Gradient Boosting lên tầm cao toán học mẫu mực:
+            </p>
+
+            <div class="callout theorem">
+                <div class="callout-title">📜 Hàm Mục Tiêu Chính Quy Hóa Của XGBoost (Regularized Objective)</div>
+                <p>Tại bước thứ $t$, mô hình cần tìm cây $f_t(x)$ để cực tiểu hóa hàm mục tiêu:</p>
+                <p>$$\mathcal{L}^{(t)} = \sum_{i=1}^n l\left(y_i, \; \hat{y}_i^{(t-1)} + f_t(x_i)\right) + \Omega(f_t)$$</p>
+                <p>Trong đó thành phần phạt độ phức tạp của cây $\Omega(f_t)$ gồm 2 yếu tố kiềm chế overfitting:</p>
+                <p>$$\Omega(f_t) = \gamma T + \frac{1}{2} \lambda \sum_{j=1}^T w_j^2$$</p>
+                <ul style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0;">
+                    <li>$T$: Số lượng lá của cây. Hệ số $\gamma$ đóng vai trò như "chi phí" phạt mỗi khi cây muốn mọc thêm một nút lá mới.</li>
+                    <li>$w_j$: Trọng số (giá trị dự đoán) tại lá thứ $j$. Hệ số $\lambda$ là chuẩn L2 nhằm co nhỏ trọng số lá, ngăn không cho lá dự đoán con số quá cực đoan.</li>
+                </ul>
+            </div>
+
+            <p>
+                Hàm mất mát $l(y, \hat{y})$ bất kỳ rất khó tối ưu trực tiếp. Tianqi Chen đã dùng <strong>Khai triển Taylor bậc 2 (Second-order Taylor Expansion)</strong>:
+            </p>
+            <p>
+                $$\mathcal{L}^{(t)} \approx \sum_{i=1}^n \left[ l(y_i, \hat{y}_i^{(t-1)}) + g_i f_t(x_i) + \frac{1}{2} h_i f_t^2(x_i) \right] + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2$$
+            </p>
+            <p style="font-size: 0.92rem;">Trong đó:</p>
+            <ul>
+                <li>$g_i = \frac{\partial l(y_i, \hat{y}^{(t-1)})}{\partial \hat{y}^{(t-1)}}$: Gradient bậc 1 (đạo hàm bậc 1 của hàm mất mát theo dự đoán hiện tại).</li>
+                <li>$h_i = \frac{\partial^2 l(y_i, \hat{y}^{(t-1)})}{\partial (\hat{y}^{(t-1)})^2}$: Hessian bậc 2 (độ cong của hàm mất mát).</li>
+            </ul>
+
+            <div class="card" style="padding: 24px; margin-top: 20px;">
+                <h4 style="color: var(--data-2); margin-bottom: 8px;">Nghiệm Giải Tích Đóng Tuyệt Đẹp (Closed-form Optimal Leaf Weight)</h4>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Gom tất cả các mẫu dữ liệu rơi vào lá thứ $j$ thành tập $I_j = \{i \mid q(x_i) = j\}$, đặt tổng gradient $G_j = \sum_{i \in I_j} g_i$ và tổng hessian $H_j = \sum_{i \in I_j} h_i$. Lấy đạo hàm theo $w_j$ và cho bằng 0:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.1rem; background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                    $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda} = -\frac{G_j}{H_j + \lambda}$$
+                </p>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Thay nghiệm $w_j^*$ ngược trở lại, ta được điểm số chất lượng tốt nhất của cây (Loss Reduction / Gain Score) khi quyết định chẻ 1 nút thành nhánh Trái ($L$) và nhánh Phải ($R$):
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem; background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                    $$\text{Gain}_{\text{split}} = \frac{1}{2} \left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda} \right] - \gamma$$
+                </p>
+                <div class="callout tip" style="margin-top: 14px; margin-bottom: 0;">
+                    <div class="callout-title">💡 Ý Nghĩa Triết Học Mà Học Viên Cần Ghi Nhớ</div>
+                    <p style="margin-bottom: 0;">
+                        Nếu độ lợi $\text{Gain}_{\text{split}} < 0$ (nghĩa là phần cải thiện không đủ bù đắp chi phí phạt $\gamma$), XGBoost sẽ <strong>chặt tỉa cành cây đó ngay lập tức (Early Stopping / Pruning)</strong>! Đây là lý do vì sao GBDT rất khó bị quá khớp và luôn cho ra kết quả cực kỳ vững chắc trên các bảng dữ liệu thực tế.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: VÌ SAO DEEP LEARNING THẤT BẠI TRÊN DỮ LIỆU BẢNG -->
+        <section id="sec-mlp-failure" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">05</span>
+                Vì Sao Mạng Nơ-ron Đa Tầng (MLP) Truyền Thống Thất Bại Trước GBDT?
+            </h2>
+
+            <p>
+                Tại sao Deep Learning đã làm mưa làm gió trong Thị giác máy tính (ResNet, YOLO) và Xử lý ngôn ngữ tự nhiên (BERT, GPT), nhưng khi đưa vào bảng Excel / CSV của doanh nghiệp thì lại thua trắng trước XGBoost và LightGBM?
+            </p>
+
+            <div class="callout def">
+                <div class="callout-title">📚 Khái Niệm Cốt Lõi: Thiên Kiến Quy Nạp (Inductive Bias)</div>
+                <p>
+                    <strong>Thiên kiến quy nạp (Inductive Bias)</strong> là tập hợp những giả định ngầm định sẵn mà một thuật toán học máy mang trong mình về bản chất của dữ liệu, trước khi nhìn thấy bất kỳ mẫu dữ liệu cụ thể nào.
+                </p>
+                <ul>
+                    <li><strong>Mạng Tích Chập (CNN):</strong> Có Inductive Bias là <em>Tính định xứ không gian (Spatial Locality)</em> và <em>Bất biến tịnh tiến (Translation Invariance)</em>. Hai pixel nằm cạnh nhau có mối liên hệ mật thiết, và con mèo ở góc trái hay góc phải ảnh vẫn là con mèo.</li>
+                    <li><strong>Mạng Biến Đổi (Transformer):</strong> Có Inductive Bias là <em>Tính tương tác giữa các phần tử trong chuỗi (Attention)</em> và <em>Bất biến hoán vị vị trí</em>.</li>
+                    <li><strong>Mạng Nơ-ron Đa Tầng (MLP) trên Bảng Dữ Liệu:</strong> Hoàn toàn <strong>KHÔNG CÓ bất kỳ Inductive Bias phù hợp nào</strong> cho bảng dữ liệu!</li>
+                </ul>
+            </div>
+
+            <p>
+                Các nghiên cứu thực nghiệm sâu rộng (Kadra et al., 2021; Gorishniy et al., NeurIPS 2021) đã chỉ ra 4 rào cản chí mạng khiến MLP thất bại trên dữ liệu bảng:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Barrier 1 -->
+                    <div style="border-left: 4px solid var(--data-alert); padding-left: 16px;">
+                        <h4 style="color: var(--data-alert); margin-bottom: 6px;">1. Tính Bất Đối Xứng Cột (No Spatial Structure) & Phép Nhân Ma Trận Dầy</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Trong ảnh, pixel 1 và pixel 2 đều đo cường độ ánh sáng, cùng thang đo [0, 255]. Nhưng trong bảng: Cột 1 là <em>Tuổi</em> (20 - 70 tuổi), Cột 2 là <em>Thu nhập</em> (10 triệu - 2 tỷ VNĐ), Cột 3 là <em>Mã Bưu chính</em> (70000). Phép tính cơ bản của MLP là nhân ma trận dầy $W \cdot x$: Nó ép Tuổi nhân với Thu nhập rồi cộng với Mã bưu chính! Phép cộng các đại lượng không cùng bản chất vật lý này làm nhiễu loạn toàn bộ không gian biểu diễn.
+                        </p>
+                    </div>
+
+                    <!-- Barrier 2 -->
+                    <div style="border-left: 4px solid var(--data-3); padding-left: 16px;">
+                        <h4 style="color: var(--data-3); margin-bottom: 6px;">2. Tính Không Trơn & Ranh Giới Bước Nhảy (Non-Smooth Manifolds)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Dữ liệu bảng chứa đầy các quy luật dạng bậc thang gián đoạn: <em>"Điểm tín dụng dưới 600 từ chối vay ngay lập tức, từ 601 trở lên được xem xét"</em>. Mạng nơ-ron hoạt động dựa trên đạo hàm liên tục và các hàm kích hoạt trơn (Sigmoid, GeLU, SiLU). Khi cố gắng dùng một đường cong trơn để xấp xỉ một bậc thang vuông góc, mạng nơ-ron sẽ bị dao động sóng gợn (hiện tượng Runge's phenomenon / Overfitting) ở vùng lân cận điểm nhảy! Trong khi đó, Cây Quyết Định tạo ra các bước nhảy này một cách hoàn hảo và tự nhiên nhất.
+                        </p>
+                    </div>
+
+                    <!-- Barrier 3 -->
+                    <div style="border-left: 4px solid var(--data-2); padding-left: 16px;">
+                        <h4 style="color: var(--data-2); margin-bottom: 6px;">3. Tính Bất Biến Với Phép Co Giãn Đơn Điệu (Scale & Monotonic Invariance)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Nếu ngân hàng quyết định đổi đơn vị Cột Thu nhập từ VNĐ sang Triệu VNĐ (chia cho 1,000,000), thuật toán Cây Quyết Định <strong>không hề nhúc nhích 1 milimet nào</strong>! Bởi vì thứ tự sắp xếp của các hồ sơ không đổi, cây chỉ việc dời ngưỡng cắt từ 20,000,000 sang 20. Ngược lại, với MLP, phép chia 1 triệu này sẽ làm gradient của trọng số tương ứng sụp đổ về 0 hoặc bùng nổ, phá hủy hoàn toàn quá trình huấn luyện nếu thiếu các bước chuẩn hóa cực kỳ tinh vi!
+                        </p>
+                    </div>
+
+                    <!-- Barrier 4 -->
+                    <div style="border-left: 4px solid var(--data-1); padding-left: 16px;">
+                        <h4 style="color: var(--data-1); margin-bottom: 6px;">4. Khả Năng Xử Lý Giá Trị Khuyết Thiếu (Missing Values) Tự Nhiên</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Trong bảng dữ liệu thực tế, việc khách hàng không điền ô "Thu nhập" là chuyện cơm bữa. XGBoost có cơ chế <em>Sparsity-aware Split Finding</em>: Nó tự động thử nghiệm đưa tất cả các mẫu khuyết vào nhánh Trái hoặc nhánh Phải, nhánh nào cho điểm Gain cao hơn thì quy định đó là hướng mặc định (Default Direction). Mô hình mạng nơ-ron thông thường gặp giá trị NaN sẽ lập tức tạo ra phép tính lỗi <code>NaN * W = NaN</code>, làm toàn bộ mô hình đổ vỡ!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: CẮT TRỰC GIAO VS CẮT XIÊN -->
+        <section id="sec-oblique-cuts" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">06</span>
+                Hình Học Không Gian: Cắt Trực Giao (Axis-Aligned) vs Cắt Siêu Phẳng Xiên (Oblique Hyperplane)
+            </h2>
+
+            <p>
+                Đây chính là hình tượng then chốt được các tác giả Google AI minh họa trong <strong>Hình 3 (Figure 3) của paper TabNet gốc</strong>. Hãy nhìn bài toán dưới lăng kính hình học giải tích trong không gian 2D ($X_1$: Thu nhập, $X_2$: Tuổi):
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+                    <div>
+                        <h4 style="color: var(--data-3); margin-bottom: 10px;">1. Cây Quyết Định: Cắt Trực Giao (Axis-Aligned Splits)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            Mỗi câu hỏi của cây nhị phân chỉ được quyền xét 1 thuộc tính đơn lẻ: $X_1 > \theta_1$ hoặc $X_2 < \theta_2$.
+                        </p>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            Trong không gian 2 chiều, điều này tương ứng với các <strong>đường thẳng song song tuyệt đối với trục hoành hoặc trục tung</strong>. Trong không gian nhiều chiều $D$, nó tạo thành các <strong>khối hộp chữ nhật siêu trực giao (Axis-aligned hyperrectangles)</strong>.
+                        </p>
+                        <div class="callout warn" style="margin-top: 12px; margin-bottom: 0;">
+                            <div class="callout-title">⚠️ Thảm Họa "Cưa Bậc Thang" (Staircase Dilemma)</div>
+                            <p style="font-size: 0.88rem; margin-bottom: 0;">
+                                Giả sử ranh giới thực tế là một mối quan hệ tỉ lệ: $X_1 + 2 X_2 > 50$ (đường thẳng chéo 45 độ). Cây quyết định không thể cắt chéo! Nó bắt buộc phải chia nhỏ thành 20 - 50 nhát cắt ngang dọc li ti zíc-zắc như bậc cầu thang. Hậu quả: Cần hàng chục nút lá, tốn bộ nhớ và cực kỳ dễ bị quá khớp tại các góc bậc thang nhọn!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="color: var(--data-1); margin-bottom: 10px;">2. TabNet: Siêu Phẳng Xiên Chú Ý Thưa (Sparse Oblique Hyperplane)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            TabNet giải quyết triệt để thảm họa bậc thang trên bằng cách kết hợp 2 thành phần:
+                        </p>
+                        <ol style="font-size: 0.88rem; line-height: 1.8;">
+                            <li><strong>Mặt nạ thưa $M[i]$ (Attentive Mask):</strong> Chọn lọc ra đúng 2 đặc trưng quan trọng $(X_1, X_2)$ và gán trọng số 0 tuyệt đối cho toàn bộ các đặc trưng rác còn lại.</li>
+                            <li><strong>Khối Feature Transformer:</strong> Biến đổi tuyến tính tổ hợp của 2 biến được chọn:
+                                $$w_1 X_1 + w_2 X_2 + b = 0$$
+                            </li>
+                        </ol>
+                        <div class="callout tip" style="margin-top: 12px; margin-bottom: 0;">
+                            <div class="callout-title">💡 Nhát Cắt Xiên Đẹp Như Dao Mổ Laser</div>
+                            <p style="font-size: 0.88rem; margin-bottom: 0;">
+                                Phương trình $w_1 X_1 + w_2 X_2 + b = 0$ chính là một <strong>Siêu phẳng xiên (Oblique Hyperplane)</strong>! TabNet chỉ cần đúng 1 bước nơ-ron duy nhất là đã phân tách ngọt ngào ranh giới chéo, không hề sinh ra bất kỳ bậc thang zíc-zắc nào!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: INTERACTIVE WIDGET SO SÁNH VẾT CẮT -->
+        <section id="sec-interactive-cuts" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">07</span>
+                Widget Tương Tác: Mô Phỏng Vết Cắt Bậc Thang Của Cây vs Siêu Phẳng Xiên TabNet
+            </h2>
+
+            <div class="interactive-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <h3>Trực Quan Hóa Ranh Giới Quyết Định 2D ($X_1, X_2$)</h3>
+                        <p class="card-desc">Quan sát cách Cây Quyết Định phải vật lộn "cưa zíc-zắc" để xấp xỉ một đường chéo phân lớp, trong khi TabNet chỉ cần một nhát cắt xiên mượt mà.</p>
+                    </div>
+                    <span class="card-badge">Decision Boundary Visualizer</span>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <button class="interactive-btn" id="btn-show-tree" onclick="setBoundaryMode('tree')" style="background: var(--data-3); color: #fff;">🌲 Xem Ranh Giới Cây (Zíc-zắc 8 nhát)</button>
+                    <button class="interactive-btn" id="btn-show-tabnet" onclick="setBoundaryMode('tabnet')" style="background: var(--data-1); color: #fff;">⚡ Xem Siêu Phẳng TabNet (Cắt Xiên 1 nhát)</button>
+                    <button class="interactive-btn" id="btn-show-both" onclick="setBoundaryMode('both')" style="background: var(--ink); color: var(--ink-text);">🔄 So Sánh Cả Hai Trên Cùng Một Khung</button>
+                </div>
+
+                <!-- 2D Canvas Boundary Simulation -->
+                <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 20px; text-align: center;">
+                    <canvas id="boundaryCanvas" width="600" height="380" style="max-width: 100%; border: 1px solid var(--border-card); border-radius: var(--radius-sm); background: var(--bg-card);"></canvas>
+                    <div id="boundary-legend" style="margin-top: 14px; font-size: 0.88rem; color: var(--text-secondary); display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <span>🔵 Điểm Dữ Liệu Lớp A</span>
+                        <span>🔴 Điểm Dữ Liệu Lớp B</span>
+                        <span id="legend-tree-line" style="color: var(--data-3); font-weight: 600;">🟧 Đường Cắt Cây (Trực Giao)</span>
+                        <span id="legend-tabnet-line" style="color: var(--data-1); font-weight: 600;">🟦 Siêu Phẳng TabNet (Xiên)</span>
+                    </div>
+                </div>
+
+                <div id="boundary-explanation" style="margin-top: 16px; background: var(--bg-subtle); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.92rem; line-height: 1.8;">
+                    <!-- Injected by script -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: CÂY CẦU NỐI TABNET -->
+        <section id="sec-tabnet-bridge" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">08</span>
+                Cây Cầu Nối Kỳ Diệu Của TabNet: Kế Thừa Trọn Vẹn Tinh Hoa Của Cả Hai Thế Giới
+            </h2>
+
+            <p>
+                Đến đây, học viên có thể nhìn thấu được toàn bộ bức tranh kiến trúc của TabNet. TabNet không phải là một mô hình mạng nơ-ron mù quáng; nó được các kỹ sư Google AI thiết kế như một <strong>bản chuyển hóa toán học khả vi (Differentiable Transformation)</strong> của toàn bộ triết lý cây quyết định:
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">Triết Lý Của Cây Quyết Định (GBDT)</th>
+                            <th style="width: 42%; color: var(--data-1);">Cách TabNet Hiện Thực Bằng Khối Nơ-ron</th>
+                            <th style="width: 30%; color: var(--data-4);">Ưu Thế Vượt Trội Của TabNet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Chọn đặc trưng cục bộ thưa (Sparse Feature Selection)</strong></td>
+                            <td>Dùng khối <code>Attentive Transformer</code> kết hợp chuẩn hóa <code>sparsemax</code> để gán trọng số 0 tuyệt đối cho cột rác.</td>
+                            <td>Có thể tính đạo hàm ngược (Backpropagation) để tối ưu đồng thời toàn mạng.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tạo ranh giới quyết định phân vùng</strong></td>
+                            <td>Dùng hàm kích hoạt phi tuyến <code>GLU</code> và phép cắt siêu phẳng xiên qua tầng Linear.</td>
+                            <td>Cắt xiên linh hoạt, triệt tiêu hoàn toàn hiện tượng zíc-zắc bậc thang gây quá khớp.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Học tuần tự cộng dồn (Boosting Ensemble)</strong></td>
+                            <td>Dùng cấu trúc đa bước $N_{steps}$ lặp lại tuần tự và cộng dồn vector đầu ra: $d_{\text{out}} = \sum \text{ReLU}(d[i])$.</td>
+                            <td>Mỗi bước chuyên sâu vào một nhóm đặc trưng khác nhau mà không cần huấn luyện riêng biệt nhiều mô hình.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tính giải thích minh bạch (Interpretability)</strong></td>
+                            <td>Trích xuất trực tiếp ma trận mặt nạ $M[i]$ theo từng mẫu và mặt nạ tổng hợp toàn cục $M_{\text{agg}}$.</td>
+                            <td>Giải thích theo thời gian thực ($O(1)$) ngay khi suy luận, không cần chạy xấp xỉ SHAP tốn kém hàng giờ.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Học trên dữ liệu không nhãn (Self-Supervised)</strong></td>
+                            <td>GBDT hoàn toàn bó tay khi không có nhãn ($y$).</td>
+                            <td>TabNet có bộ <strong>Decoder</strong> tự tái tạo các ô bị che (Masked Pre-training), biến dữ liệu không nhãn thành tri thức biểu diễn!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 48px; text-align: center;">
+                <a href="foundations-attention-transformers.html" class="interactive-btn" style="background: var(--ink); color: var(--ink-text); padding: 14px 32px; font-size: 1.05rem; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    Sang Nền Tảng 02: Giải Mã Attention & Toán Học Sparsemax ➔
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border-card); text-align: center; color: var(--text-tertiary); font-size: 0.85rem;">
+            CS2229 - Lý Thuyết Thuật Toán & Học Máy · UIT VNUHCM 2026.
+        </footer>
+    </main>
+
+    <!-- JS Scripts -->
+    <script src="js/scrollspy.js"></script>
+    <script>
+        // 2D Decision Boundary Simulation Canvas
+        let currentMode = 'both';
+
+        function initCanvas() {
+            drawBoundary();
+        }
+
+        function setBoundaryMode(mode) {
+            currentMode = mode;
+            drawBoundary();
+        }
+
+        function drawBoundary() {
+            const canvas = document.getElementById('boundaryCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Coordinate Grid
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-card').trim() || '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = 40; x < w; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 40; y < h; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // Draw Axis
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(40, 20);
+            ctx.lineTo(40, h - 30);
+            ctx.lineTo(w - 20, h - 30);
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px Inter, sans-serif';
+            ctx.fillText('Đặc trưng X1 (Thu nhập)', w - 160, h - 10);
+            ctx.fillText('Đặc trưng X2 (Tuổi)', 10, 20);
+
+            // True Oblique Boundary line: X1 + X2 = 400
+            // Map coordinates: Origin at (40, h-30)
+            const ox = 40;
+            const oy = h - 30;
+
+            // Simulated Points
+            // Class A (Below diagonal): Blue
+            // Class B (Above diagonal): Red
+            const ptsA = [
+                {x: 80, y: 50}, {x: 120, y: 70}, {x: 100, y: 120}, {x: 150, y: 90},
+                {x: 190, y: 60}, {x: 230, y: 80}, {x: 70, y: 160}, {x: 130, y: 150},
+                {x: 160, y: 130}, {x: 210, y: 110}, {x: 260, y: 60}, {x: 280, y: 100}
+            ];
+            const ptsB = [
+                {x: 180, y: 220}, {x: 220, y: 250}, {x: 260, y: 200}, {x: 300, y: 180},
+                {x: 340, y: 150}, {x: 250, y: 270}, {x: 290, y: 240}, {x: 350, y: 220},
+                {x: 380, y: 190}, {x: 420, y: 160}, {x: 330, y: 280}, {x: 400, y: 240}
+            ];
+
+            // Draw Points
+            ptsA.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(ox + p.x, oy - p.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+            });
+            ptsB.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(ox + p.x, oy - p.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+            });
+
+            // Draw Tree Staircase (Axis-Aligned)
+            if (currentMode === 'tree' || currentMode === 'both') {
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                // Staircase steps approximating diagonal
+                const steps = [
+                    {x: 60, y: 190}, {x: 120, y: 190},
+                    {x: 120, y: 160}, {x: 170, y: 160},
+                    {x: 170, y: 130}, {x: 220, y: 130},
+                    {x: 220, y: 100}, {x: 280, y: 100},
+                    {x: 280, y: 70}, {x: 360, y: 70},
+                    {x: 360, y: 40}, {x: 450, y: 40}
+                ];
+                ctx.moveTo(ox + steps[0].x, oy - steps[0].y);
+                for (let i = 1; i < steps.length; i++) {
+                    ctx.lineTo(ox + steps[i].x, oy - steps[i].y);
+                }
+                ctx.stroke();
+            }
+
+            // Draw TabNet Oblique Hyperplane
+            if (currentMode === 'tabnet' || currentMode === 'both') {
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                // Smooth straight line cutting diagonally
+                ctx.moveTo(ox + 40, oy - 200);
+                ctx.lineTo(ox + 460, oy - 30);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Dynamic explanation text update
+            const expBox = document.getElementById('boundary-explanation');
+            if (currentMode === 'tree') {
+                expBox.innerHTML = `
+                    <strong style="color: #f59e0b;">Phân tích Ranh Giới Cây Quyết Định (Đường cam bậc thang):</strong><br>
+                    Cây quyết định đơn biến không thể cắt chéo. Để phân tách hai đám mây điểm Lớp A và Lớp B, cây phải tạo ra <strong>6 nhát cắt ngang và 6 nhát cắt dọc zíc-zắc liên tiếp</strong>. Nhược điểm: Mỗi bậc thang tạo ra các góc chết rất dễ phân loại sai khi gặp mẫu ngoại lai mới (High Variance).
+                `;
+            } else if (currentMode === 'tabnet') {
+                expBox.innerHTML = `
+                    <strong style="color: #2563eb;">Phân tích Siêu Phẳng TabNet (Đường xanh nét đứt):</strong><br>
+                    TabNet dùng cơ chế chú ý thưa chọn ra cả 2 đặc trưng $(X_1, X_2)$ đồng thời, sau đó qua tầng Tuyến tính tạo ra phương trình siêu phẳng: $w_1 X_1 + w_2 X_2 + b = 0$. Nó cắt ngọt ngào đúng <strong>1 đường thẳng duy nhất</strong>, bảo toàn tính chất liên tục và khái quát hóa vượt trội!
+                `;
+            } else {
+                expBox.innerHTML = `
+                    <strong>So Sánh Trực Tiếp Trên Cùng Khung Hình:</strong><br>
+                    Bạn có thể thấy rõ sự khác biệt bản chất: Cây (màu cam) phải tốn rất nhiều nút rẽ nhánh để làm xấp xỉ bậc thang (Staircase approximation), trong khi TabNet (màu xanh nét đứt) tạo ra ranh giới xiên (Oblique boundary) hoàn hảo chỉ với 1 bước nơ-ron!
+                `;
+            }
+        }
+
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", function() {
+                renderAllMath();
+                initCanvas();
+            });
+        } else {
+            renderAllMath();
+            initCanvas();
+        }
+        window.addEventListener('load', function() {
+            renderAllMath();
+            initCanvas();
+        });
+        window.addEventListener('resize', drawBoundary);
+        window.addEventListener('theme-changed', drawBoundary);
+    </script>
+</body>
+</html>

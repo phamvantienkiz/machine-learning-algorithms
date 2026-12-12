@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kịch Bản Giảng Giải Toàn Diện: Feature Transformer, GLU & Decision Aggregation | TabNet CS2229</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for high-performance math typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Core Stylesheets -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        /* Dedicated styles for Lecture Script Page */
+        .lecture-step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-xl);
+            padding: 32px 36px;
+            margin-bottom: 48px;
+            box-shadow: var(--shadow-card);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            position: relative;
+        }
+
+        .lecture-step-card:hover {
+            border-color: var(--border-subtle);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .step-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-num-badge {
+            background: var(--data-1);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: var(--radius-sm);
+            letter-spacing: 0.5px;
+        }
+
+        .step-tag-badge {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            text-transform: uppercase;
+        }
+
+        .step-title {
+            font-size: clamp(1.25rem, 2.3vw, 1.55rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.35;
+            margin: 0;
+        }
+
+        /* Visual Whiteboard Container */
+        .whiteboard-stage {
+            background: #090D16;
+            border: 1px solid #1E293B;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin: 20px 0 26px 0;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        .whiteboard-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: var(--radius-md);
+        }
+
+        /* Script Narrative Text & Speech Presentation Style */
+        .speech-script-card {
+            background: var(--bg-subtle);
+            border-left: 4px solid var(--data-1);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            padding: 22px 26px;
+            margin: 24px 0;
+        }
+
+        .speech-script-label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--data-1);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .script-body {
+            font-size: 1.04rem;
+            line-height: 1.95;
+            color: var(--text-primary);
+        }
+
+        .script-body p {
+            margin-bottom: 14px;
+        }
+
+        .script-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .script-lead {
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: var(--data-1);
+            line-height: 1.85;
+            margin-bottom: 14px;
+        }
+
+        .math-anchor-pill {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            padding: 2px 10px;
+            border-radius: var(--radius-pill);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            color: var(--data-1);
+            margin: 0 4px;
+        }
+
+        /* Deep Technical Box */
+        .technical-deep-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 22px 26px;
+            margin: 22px 0;
+        }
+
+        .technical-deep-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            padding-bottom: 10px;
+        }
+
+        /* Hand Calculation Callout */
+        .hand-calc-box {
+            background: rgba(31, 95, 255, 0.04);
+            border: 1px solid rgba(31, 95, 255, 0.25);
+            border-left: 4px solid var(--data-1);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin: 18px 0;
+        }
+
+        .hand-calc-title {
+            font-weight: 700;
+            color: var(--data-1);
+            font-size: 0.92rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Proof Callout */
+        .proof-box {
+            background: rgba(16, 185, 129, 0.04);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-left: 4px solid var(--data-4);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            margin: 18px 0;
+        }
+
+        .proof-title {
+            font-weight: 700;
+            color: var(--data-4);
+            font-size: 0.92rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Comparison Table Container */
+        .scenario-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.90rem;
+            margin: 16px 0;
+        }
+
+        .scenario-table th, .scenario-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .scenario-table th {
+            background: var(--bg-subtle);
+            font-weight: 700;
+            text-align: left;
+            color: var(--text-primary);
+        }
+
+        /* Group Discussion Box */
+        .group-discussion-box {
+            background: var(--bg-subtle);
+            border-left: 4px solid var(--data-3);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            padding: 18px 22px;
+            margin-top: 24px;
+        }
+
+        .group-discussion-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--data-3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .group-discussion-content {
+            font-size: 0.94rem;
+            line-height: 1.75;
+            color: var(--text-secondary);
+        }
+
+        /* Paper Figure Container */
+        .paper-figure-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .paper-figure-wrapper img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .paper-figure-caption {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* Reading progress bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--data-1);
+            z-index: 1000;
+            width: 0%;
+            transition: width 0.1s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="brand-badge">CS2229 · UIT VNUHCM</span>
+            <span class="topbar-title">Kịch Bản Giảng Giải Toàn Diện: Feature Transformer & Decision Aggregation</span>
+        </div>
+        <div class="topbar-right">
+            <a href="deep-dive-feature-transformer.html" class="nav-link-btn" title="Chuyển sang Chuyên Đề Kỹ Thuật (Live Interactive Widgets)">
+                <span>🔬</span>
+                <span class="nav-btn-text-long">Trang Chuyên Đề Sâu</span>
+                <span class="nav-btn-text-short">Deep Dive</span>
+            </a>
+            <a href="index.html" class="nav-link-btn" title="Trở về Trang Tổng Quan Paper">
+                <span>🏠</span>
+                <span class="nav-btn-text-long">Trang Chủ Paper</span>
+                <span class="nav-btn-text-short">Home</span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Đổi giao diện">
+            </button>
+        </div>
+    </header>
+
+    <!-- 2-TIER SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" style="background: var(--data-1);">🎙️</div>
+                <div>
+                    <h1>Học Sâu TabNet</h1>
+                    <p>Kịch Bản Giảng Giải & Toán Học Sâu</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+            <span class="nav-group-title">Khung Tham Chiếu Paper</span>
+            <a class="nav-item active" href="#step-paper-overview">📄 Hình 4 Paper Gốc (Mục 3)</a>
+
+            <span class="nav-group-title">I. Khởi Đầu & Đầu Vào</span>
+            <a class="nav-item" href="#step-01">01. Vị Trí Trong TabNet Pipeline</a>
+            <a class="nav-item" href="#step-02">02. Đầu Vào Vector Thưa M[i] ⊙ f</a>
+
+            <span class="nav-group-title">II. Giải Phẫu Tầng Nơ-ron (FC & GBN)</span>
+            <a class="nav-item" href="#step-03">03. Tầng FC & Ma Trận Trọng Số W</a>
+            <a class="nav-item" href="#step-04">04. Ghost Batch Normalization (GBN)</a>
+
+            <span class="nav-group-title">III. Trái Tim Phi Tuyến GLU</span>
+            <a class="nav-item" href="#step-05">05. Cắt Đôi Mảng [z_A, z_B]</a>
+            <a class="nav-item" href="#step-06">06. Van Sigmoid Điều Áp σ(z_B)</a>
+            <a class="nav-item" href="#step-07">07. Phép Nhân Hadamard & Tính Tay</a>
+            <a class="nav-item" href="#step-08">08. Đạo Hàm GLU vs Triệt Tiêu Dying ReLU</a>
+
+            <span class="nav-group-title">IV. Năng Lượng & Residual √0.5</span>
+            <a class="nav-item" href="#step-09">09. Hoàn Tất Tầng 1 (Vector h_1)</a>
+            <a class="nav-item" href="#step-10">10. Tầng 2 & Nhánh Tắt Residual</a>
+            <a class="nav-item" href="#step-11">11. Nguy Cơ Bùng Nổ Phương Sai</a>
+            <a class="nav-item" href="#step-12">12. Bí Quyết Căn 0.5 (√0.5) Bảo Toàn Năng Lượng</a>
+            <a class="nav-item" href="#step-13">13. 2 Shared vs 2 Step-Dependent & FLOPs</a>
+
+            <span class="nav-group-title">V. Khối Split & Tích Lũy Quyết Định</span>
+            <a class="nav-item" href="#step-14">14. Khối Split Cắt Đôi [d[i], a[i]]</a>
+            <a class="nav-item" href="#step-15">15. Đường Hồi Quy Của a[i] Sang Step [i+1]</a>
+            <a class="nav-item" href="#step-16">16. Lọc ReLU(d[i]) Bỏ Phiếu Dương</a>
+            <a class="nav-item" href="#step-17">17. Quyết Định Cộng Dồn Decision Aggregation</a>
+            <a class="nav-item" href="#step-18">18. Đầu Ra W_final & Phán Quyết Softmax</a>
+
+            <span class="nav-group-title">Tổng Kết Thảo Luận</span>
+            <a class="nav-item" href="#step-summary">🎯 5 Câu Hỏi Trọng Tâm Cho Nhóm</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+        <!-- HERO HEADER -->
+        <header class="hero-header" id="sec-hero">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                <span class="hero-pill" style="background: rgba(37, 99, 235, 0.1); color: var(--data-1); border-color: rgba(37, 99, 235, 0.25);">TÀI LIỆU HỌC SÂU NHÓM NGHIÊN CỨU</span>
+                <span class="hero-pill" style="background: rgba(16, 185, 129, 0.1); color: var(--data-4); border-color: rgba(16, 185, 129, 0.25);">GIẢNG GIẢI TỰ NHIÊN + TOÁN HỌC SÂU</span>
+                <span class="hero-pill" style="background: rgba(245, 158, 11, 0.1); color: var(--data-3); border-color: rgba(245, 158, 11, 0.25);">CS2229 · UIT VNUHCM</span>
+            </div>
+            <h1 class="hero-title" style="font-size: clamp(1.8rem, 3.2vw, 2.5rem); line-height: 1.25;">
+                Kịch Bản Giảng Giải Toàn Diện: Feature Transformer, GLU và Decision Aggregation
+            </h1>
+            <p class="hero-subtitle">
+                Được thiết kế như một kịch bản thuyết trình và tài liệu nghiên cứu chuyên sâu cho nhóm: kết hợp 18 phân cảnh đồ họa bảng vẽ kỹ thuật (whiteboard visualizers), ảnh gốc từ bài báo, lời giảng giải chi tiết bằng ngôn ngữ tự nhiên trung lập (không dùng ngôi thứ), và toàn bộ các chứng minh toán học, ví dụ tính tay số học từ Mục III, IV, V của chuyên đề.
+            </p>
+        </header>
+
+        <!-- ==============================================================
+             STEP 00: PAPER FIGURE 4 DIRECT REFERENCE
+             ============================================================== -->
+        <section id="step-paper-overview" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">HÌNH 4 PAPER GỐC</span>
+                    <span class="step-tag-badge">NGUYÊN VĂN BÀI BÁO (MỤC 3, TRANG 3–4)</span>
+                </div>
+            </div>
+            <h2 class="step-title">Khung Kiến Trúc Tham Chiếu Trong Bài Báo TabNet</h2>
+            
+            <div class="paper-figure-wrapper">
+                <img src="assets/figures/figure_04.png" alt="Hình 4: (a) Bộ mã hóa TabNet, (b) Bộ giải mã TabNet, (c) Khối Feature Transformer, (d) Khối Attentive Transformer">
+                <div class="paper-figure-caption">
+                    Hình 4 từ bài báo gốc TabNet (Arık & Pfister, Google Cloud AI, AAAI 2021). Trọng tâm khảo sát là <strong>Hình 4(c) Feature Transformer</strong> gồm 2 lớp dùng chung (Shared across decision steps) và 2 lớp phụ thuộc riêng vào từng bước (Decision step-dependent).
+                </div>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Để bắt đầu nghiên cứu sâu, điều kiện tiên quyết là xác định chính xác vị trí của khối chức năng này trong toàn bộ kiến trúc TabNet.
+                    </p>
+                    <p>
+                        Khi quan sát sơ đồ tổng thể của bộ mã hóa TabNet ở Hình 4(a), mô hình hoạt động theo cơ chế tuần tự qua $N_{\text{steps}}$ bước quyết định. Tại mỗi bước $i$, luồng xử lý phân thành hai nửa rõ rệt: Khối Attentive Transformer (Hình 4d) chịu trách nhiệm tạo ra mặt nạ thưa $\mathbf{M}[i]$ để chọn lọc đặc trưng; ngay sau đó, toàn bộ vector đặc trưng đã áp mặt nạ $\mathbf{M}[i] \odot \mathbf{f}$ được chuyển vào khối <strong>Feature Transformer (Hình 4c)</strong>.
+                    </p>
+                    <p>
+                        Feature Transformer đóng vai trò là cỗ máy biến đổi phi tuyến tính trung tâm, biến các đặc trưng đã chọn thành một biểu diễn ẩn chất lượng cao, trước khi chẻ đôi thành hai nhánh thông tin: vector $\mathbf{d}[i]$ đưa vào tổng hợp quyết định và vector $\mathbf{a}[i]$ quay ngược lại dẫn đường cho bước chú ý kế tiếp:
+                    </p>
+                    <div style="text-align: center; margin: 16px 0; font-size: 1.15rem;">
+                        $$\boxed{ [\mathbf{d}[i], \mathbf{a}[i]] = \mathrm{f}_i(\mathbf{M}[i] \odot \mathbf{f}) }$$
+                    </div>
+                    <p>
+                        18 bước vi mô dưới đây sẽ bóc tách tuần tự từng thành phần toán học, nơ-ron và luồng thông tin cấu thành nên khối xử lý này.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 01: VỊ TRÍ TỔNG THỂ
+             ============================================================== -->
+        <section id="step-01" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 01 / 18</span>
+                    <span class="step-tag-badge">PIPELINE ARCHITECTURE</span>
+                </div>
+            </div>
+            <h2 class="step-title">Bức Tranh Tổng Thể: Feature Transformer Đứng Ở Đâu Trong TabNet?</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">TABNET ENCODER STEP [i] — VỊ TRÍ TRONG TỔNG THỂ</text>
+
+                    <g transform="translate(60, 130)">
+                        <rect x="0" y="30" width="130" height="70" rx="8" fill="#131B2E" stroke="#334155" stroke-width="1.5" />
+                        <text x="65" y="60" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono" font-size="12" font-weight="700">Dữ Liệu Thô (f)</text>
+                        <text x="65" y="80" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">Kích thước: [B, D]</text>
+
+                        <line x1="130" y1="65" x2="170" y2="65" stroke="#64748B" stroke-width="2" />
+
+                        <rect x="170" y="30" width="160" height="70" rx="8" fill="#131B2E" stroke="#334155" stroke-width="1.5" />
+                        <text x="250" y="58" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="11" font-weight="700">Attentive Transformer</text>
+                        <text x="250" y="78" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="10">Tạo Mặt Nạ M[i]</text>
+
+                        <line x1="330" y1="65" x2="370" y2="65" stroke="#64748B" stroke-width="2" />
+
+                        <circle cx="390" cy="65" r="16" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+                        <text x="390" y="70" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="14" font-weight="700">⊙</text>
+
+                        <line x1="406" y1="65" x2="450" y2="65" stroke="#38BDF8" stroke-width="3" />
+
+                        <rect x="450" y="0" width="230" height="130" rx="12" fill="#0F282F" stroke="#38BDF8" stroke-width="2.5" />
+                        <rect x="450" y="0" width="230" height="28" rx="12" fill="#0284C7" />
+                        <text x="565" y="19" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11" font-weight="800">★ TIÊU ĐIỂM ĐANG KHẢO SÁT ★</text>
+                        <text x="565" y="60" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="14" font-weight="800">FEATURE TRANSFORMER</text>
+                        <text x="565" y="85" text-anchor="middle" fill="#E2E8F0" font-family="Inter" font-size="11">Học Tương Tác Phi Tuyến</text>
+                        <text x="565" y="105" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10">2 Shared + 2 Step-Indep</text>
+
+                        <line x1="680" y1="65" x2="730" y2="65" stroke="#64748B" stroke-width="2" />
+
+                        <rect x="730" y="30" width="130" height="70" rx="8" fill="#131B2E" stroke="#334155" stroke-width="1.5" />
+                        <text x="795" y="60" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="12" font-weight="700">Khối Split</text>
+                        <text x="795" y="80" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">[d[i], a[i]]</text>
+                    </g>
+
+                    <g transform="translate(180, 310)">
+                        <rect width="600" height="70" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1" />
+                        <text x="20" y="28" fill="#F8FAFC" font-family="Inter" font-size="13" font-weight="600">Định vị kiến trúc cốt lõi:</text>
+                        <text x="20" y="52" fill="#94A3B8" font-family="Inter" font-size="12">Feature Transformer nằm ngay sau bộ chọn đặc trưng, tiếp nhận vector thưa và biến đổi thành biểu diễn ẩn chất lượng cao.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Khi phân tích kiến trúc một mô hình học sâu, ranh giới nhiệm vụ giữa các khối chức năng là yếu tố quyết định tính minh bạch của hệ thống.
+                    </p>
+                    <p>
+                        Hãy quan sát chuỗi mắt xích tại bước $i$: Dữ liệu bảng thô $\mathbf{f}$ có kích thước $[B, D]$ (với $B$ là kích thước batch và $D$ là số lượng thuộc tính trong bảng). Tại mỗi bước, khối Attentive Transformer tính toán một ma trận mặt nạ mềm $\mathbf{M}[i] \in \mathbb{R}^{B \times D}$. Phép nhân Hadamard từng phần tử $\mathbf{M}[i] \odot \mathbf{f}$ lọc đi phần lớn các thuộc tính không cần thiết và chỉ giữ lại một tập con đặc trưng thưa thớt.
+                    </p>
+                    <p>
+                        Ngay sau thời điểm đó, dữ liệu được chuyển giao cho Feature Transformer. <span class="math-anchor-pill">Cần khẳng định rõ ràng: Feature Transformer hoàn toàn không có chức năng chọn lựa đặc trưng</span>. Khối này đảm nhận một nhiệm vụ duy nhất và tập trung: tiếp nhận tập đặc trưng đã được chọn, thiết lập các tương tác phi tuyến tính bậc cao giữa chúng, và tạo ra biểu diễn trừu tượng phục vụ việc phân loại.
+                    </p>
+                </div>
+            </div>
+
+            <div class="group-discussion-box">
+                <div class="group-discussion-title">💡 Gợi Ý Thảo Luận & Phản Biện Nhóm</div>
+                <div class="group-discussion-content">
+                    <strong>Câu hỏi thảo luận:</strong> Tại sao các tác giả không gộp chung khối chọn đặc trưng và khối biến đổi thành một mạng MLP thống nhất?<br>
+                    <strong>Lời giải thích:</strong> Việc phân tách rõ ràng (Decoupled Architecture) giúp TabNet đạt được hai mục tiêu đồng thời: giữ nguyên khả năng giải thích minh bạch (interpretability) từng bước thông qua mặt nạ $\mathbf{M}[i]$, trong khi vẫn cho phép các tầng sâu học tương tác phi tuyến tính mạnh mẽ mà không làm biến dạng ý nghĩa ngữ nghĩa của các cột dữ liệu ban đầu.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 02: ĐẦU VÀO CỦA KHỐI
+             ============================================================== -->
+        <section id="step-02" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 02 / 18</span>
+                    <span class="step-tag-badge">INPUT SPECIFICATION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Đầu Vào Của Khối: Bản Chất Của Vector Thưa M[i] ⊙ f</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">ĐẦU VÀO (INPUT) CỦA FEATURE TRANSFORMER LÀ GÌ?</text>
+
+                    <g transform="translate(140, 100)">
+                        <text x="0" y="25" fill="#38BDF8" font-family="JetBrains Mono" font-size="16" font-weight="700">x[i] = M[i] ⊙ f ∈ ℝ^D</text>
+
+                        <g transform="translate(0, 50)">
+                            <rect x="0" y="0" width="120" height="75" rx="6" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                            <text x="60" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="11">Thuộc tính 1</text>
+                            <text x="60" y="54" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">+2.45</text>
+
+                            <rect x="140" y="0" width="120" height="75" rx="6" fill="#131B2E" stroke="#334155" stroke-width="1" />
+                            <text x="200" y="25" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="11">Thuộc tính 2</text>
+                            <text x="200" y="54" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="16" font-weight="700">0.00 ❌</text>
+
+                            <rect x="280" y="0" width="120" height="75" rx="6" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                            <text x="340" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="11">Thuộc tính 3</text>
+                            <text x="340" y="54" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">-1.80</text>
+
+                            <rect x="420" y="0" width="120" height="75" rx="6" fill="#131B2E" stroke="#334155" stroke-width="1" />
+                            <text x="480" y="25" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="11">Thuộc tính 4</text>
+                            <text x="480" y="54" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="16" font-weight="700">0.00 ❌</text>
+
+                            <rect x="560" y="0" width="120" height="75" rx="6" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                            <text x="620" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="11">Thuộc tính D</text>
+                            <text x="620" y="54" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">+3.12</text>
+                        </g>
+                    </g>
+
+                    <g transform="translate(140, 275)">
+                        <rect width="680" height="100" rx="8" fill="#141E33" stroke="#2563EB" stroke-width="1.5" />
+                        <text x="20" y="28" fill="#93C5FD" font-family="Inter" font-size="13" font-weight="700">Bản chất của vector đầu vào x[i]:</text>
+                        <text x="20" y="52" fill="#E2E8F0" font-family="Inter" font-size="12">• Mặt nạ Sparsemax ép phần lớn các thuộc tính thừa về đúng số 0.</text>
+                        <text x="20" y="74" fill="#E2E8F0" font-family="Inter" font-size="12">• Chỉ các thuộc tính quan trọng (khác 0) mang giá trị số thực mới được đưa vào xử lý tiếp theo.</text>
+                        <text x="20" y="93" fill="#38BDF8" font-family="JetBrains Mono" font-size="11">→ Kích thước Tensor đầu vào: [Batch_Size, D] (với D là số cột thuộc tính của bảng)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Để hiểu được cơ chế tính toán bên trong, cần phân tích kỹ lưỡng dạng hình học của dữ liệu đầu vào.
+                    </p>
+                    <p>
+                        Vector đi vào Feature Transformer là <span class="math-anchor-pill">$\mathbf{x}[i] = \mathbf{M}[i] \odot \mathbf{f} \in \mathbb{R}^D$</span>. Trong thực tế dữ liệu bảng (ví dụ như bài toán dự đoán tín dụng hay bệnh lý), số lượng cột $D$ có thể từ vài chục đến hàng nghìn. Nhờ cơ chế chiếu thưa của Sparsemax trong khối Attentive Transformer, phần lớn các phần tử trong mặt nạ $\mathbf{M}[i]$ bằng chính xác số $0.00$.
+                    </p>
+                    <p>
+                        Như minh họa trên bảng vẽ, tại các vị trí Thuộc tính 2 và Thuộc tính 4, giá trị bị triệt tiêu hoàn toàn về $0.00$. Chỉ những thuộc tính then chốt như Thuộc tính 1 ($+2.45$), Thuộc tính 3 ($-1.80$), hay Thuộc tính $D$ ($+3.12$) là giữ lại giá trị số thực.
+                    </p>
+                    <p>
+                        Do đó, Feature Transformer tiếp nhận một vector $D$ chiều có mật độ thông tin thưa. Khối này phải ánh xạ các điểm dữ liệu thưa thớt này vào một không gian đa chiều mới (latent space) để bắt đầu quá trình trích xuất quan hệ tương tác.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 03: TẦNG FC & MA TRẬN TRỌNG SỐ W
+             ============================================================== -->
+        <section id="step-03" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 03 / 18</span>
+                    <span class="step-tag-badge">FC LAYER & WEIGHT MATRIX</span>
+                </div>
+            </div>
+            <h2 class="step-title">Tầng Tuyến Tính FC (D → 2H): Phép Chiếu Affine & Tổ Hợp Tuyến Tính Đặc Trưng</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 420" class="whiteboard-svg">
+                    <text x="480" y="35" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">GIẢI PHẪU TẦNG FULLY CONNECTED (FC): NƠ-RON, DÂY NỐI & MA TRẬN TRỌNG SỐ W</text>
+
+                    <g transform="translate(50, 50)">
+                        <text x="90" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">D NƠ-RON ĐẦU VÀO</text>
+                        <circle cx="90" cy="70" r="16" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="90" y="74" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">x₁</text>
+
+                        <circle cx="90" cy="110" r="16" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="90" y="114" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">x₂</text>
+
+                        <circle cx="90" cy="150" r="16" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="90" y="154" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">x₃</text>
+
+                        <circle cx="90" cy="190" r="16" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="90" y="194" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">x_D</text>
+
+                        <line x1="106" y1="70" x2="350" y2="80" stroke="#F59E0B" stroke-width="2.5" />
+                        <line x1="106" y1="110" x2="350" y2="80" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                        <line x1="106" y1="150" x2="350" y2="80" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                        <line x1="106" y1="190" x2="350" y2="80" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+
+                        <rect x="180" y="60" width="100" height="24" rx="4" fill="#2E1C0C" stroke="#F59E0B" />
+                        <text x="230" y="76" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="10" font-weight="700">Trọng số w_ij</text>
+
+                        <text x="370" y="25" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="12" font-weight="700">2H NƠ-RON ĐẦU RA</text>
+                        <circle cx="370" cy="50" r="14" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="370" y="54" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">z₁</text>
+
+                        <circle cx="370" cy="80" r="14" fill="#0F2D24" stroke="#F59E0B" stroke-width="2.5" />
+                        <text x="370" y="84" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="10" font-weight="700">z_i</text>
+
+                        <circle cx="370" cy="110" r="14" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="370" y="114" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">z₃</text>
+
+                        <circle cx="370" cy="140" r="14" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="370" y="144" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">z₄</text>
+
+                        <circle cx="370" cy="170" r="14" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="370" y="174" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">z₅</text>
+
+                        <circle cx="370" cy="200" r="14" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="370" y="204" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="9">z_2H</text>
+
+                        <g transform="translate(440, 25)">
+                            <rect width="420" height="200" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+                            <text x="210" y="26" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="12" font-weight="700">MA TRẬN TRỌNG SỐ W LÀ GÌ?</text>
+                            <text x="20" y="55" fill="#E4E4E7" font-family="Inter" font-size="11">• Là bảng gom toàn bộ các trọng số $w_{ij}$ của các dây nối giữa 2 tầng nơ-ron.</text>
+                            <text x="20" y="78" fill="#E4E4E7" font-family="Inter" font-size="11">• Kích thước: Có $2H$ hàng và $D$ cột: $W \in \mathbb{R}^{2H \times D}$.</text>
+                            <line x1="20" y1="92" x2="400" y2="92" stroke="#334155" />
+                            <text x="210" y="115" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">z_i = ∑_{j=1}^D (w_{ij} · x_j) + b_i</text>
+                            <text x="210" y="142" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="800">Vector z = W · x + b ∈ ℝ^{2H}</text>
+                            <text x="210" y="175" text-anchor="middle" fill="#A7F3D0" font-family="Inter" font-size="11">H là số chiều ẩn do kỹ sư chọn (ví dụ H=4 → 2H=8 nơ-ron)</text>
+                        </g>
+                    </g>
+
+                    <g transform="translate(100, 310)">
+                        <rect width="760" height="70" rx="8" fill="#111827" stroke="#374151" />
+                        <text x="20" y="26" fill="#34D399" font-family="Inter" font-size="12" font-weight="700">Tại sao lại cần mở rộng số chiều lên gấp đôi (2H)?</text>
+                        <text x="20" y="48" fill="#CBD5E1" font-family="Inter" font-size="12">Bởi vì ở ngay bước tiếp theo (khối GLU), ta cần chia $2H$ nơ-ron này thành 2 nửa bằng nhau: $H$ nơ-ron mang nội dung dữ liệu và $H$ nơ-ron điều khiển cổng van!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học bước biến đổi đầu tiên: Lớp Tuyến Tính Fully Connected (FC).
+                    </p>
+                    <p>
+                        Mỗi một khối con bên trong Feature Transformer luôn khởi đầu bằng một lớp Fully Connected. Ký hiệu $H$ là số chiều ẩn (Hidden Dimension), vốn được định nghĩa bằng tổng số chiều quyết định $N_d$ và số chiều chú ý $N_a$ ($H = N_d + N_a$, ví dụ trong thực nghiệm thường chọn $H = 64$ hoặc $128$).
+                    </p>
+                    <p>
+                        Một câu hỏi tự nhiên đặt ra: Tại sao tầng FC này lại chiếu từ $D$ lên $2H$ thay vì $H$? Lời giải thích nằm ở kiến trúc GLU ngay phía sau: khối kích hoạt này cần chẻ đôi vector thành hai nửa bằng nhau, mỗi nửa có độ dài $H$. Do đó, tầng FC bắt buộc phải sinh ra không gian $2H$ chiều.
+                    </p>
+                    <p>
+                        Về mặt đại số tuyến tính, phép biến đổi thực hiện phép nhân ma trận kết hợp cộng bias:
+                    </p>
+                    $$\boxed{ \mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b} } \qquad \text{hoặc theo batch} \qquad \boxed{ \mathbf{Z} = \mathbf{X}\mathbf{W}^T + \mathbf{1}\mathbf{b}^T }$$
+                    <p>
+                        Trong đó ma trận trọng số $\mathbf{W} \in \mathbb{R}^{2H \times D}$ chứa $(2H \times D)$ tham số học được. Mỗi nơ-ron $z_i$ ở đầu ra là một tổ hợp tuyến tính hòa trộn thông tin từ toàn bộ các đặc trưng thưa ở đầu vào.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Deep Content Mapped from Section III -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">📝 Ví Dụ Tính Tay Số Học Lớp Tuyến Tính FC (Mục 3.1)</div>
+                <div class="hand-calc-box">
+                    <div class="hand-calc-title">Bài toán số học cụ thể:</div>
+                    <p>Xét trường hợp đồ chơi với $D = 2$ đặc trưng đầu vào sau mặt nạ: $x = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$.</p>
+                    <p>Ma trận trọng số học được $W \in \mathbb{R}^{2 \times 2}$ và vector bias $b \in \mathbb{R}^2$ có giá trị:</p>
+                    $$W = \begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix}, \qquad b = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$$
+                    <p>Phép biến đổi affine sinh ra vector kích hoạt thô $z$:</p>
+                    $$z = W x + b = \begin{bmatrix} 1 \cdot 2 + 2 \cdot 3 + 0 \\ -1 \cdot 2 + 1 \cdot 3 + 1 \end{bmatrix} = \begin{bmatrix} 2 + 6 + 0 \\ -2 + 3 + 1 \end{bmatrix} = \begin{bmatrix} 8 \\ 2 \end{bmatrix}$$
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary);">
+                        <strong>Bản chất hình học:</strong> Biểu diễn mới $z = [8, 2]^T$ không còn là các thuộc tính đơn lẻ, mà là một phép quay và co giãn không gian, kết hợp thông tin tương quan giữa hai chiều dữ liệu ban đầu.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 04: GHOST BATCH NORMALIZATION
+             ============================================================== -->
+        <section id="step-04" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 04 / 18</span>
+                    <span class="step-tag-badge">SUB-BATCH NORMALIZATION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Ghost Batch Normalization (GBN): Chuẩn Hóa Lô Con Ảo & Giải Quyết Nghịch Lý Dữ Liệu Bảng</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">THÀNH PHẦN CON 2: GHOST BATCH NORMALIZATION (GBN)</text>
+
+                    <g transform="translate(120, 95)">
+                        <rect x="0" y="20" width="200" height="170" rx="8" fill="#131B2E" stroke="#334155" stroke-width="1.5" />
+                        <text x="100" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" font-weight="700">MINI-BATCH LỚN (B=128)</text>
+                        
+                        <rect x="15" y="60" width="170" height="24" rx="4" fill="#1E293B" stroke="#38BDF8" />
+                        <text x="100" y="76" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="10">Sub-batch 1: 32 mẫu</text>
+
+                        <rect x="15" y="90" width="170" height="24" rx="4" fill="#1E293B" stroke="#38BDF8" />
+                        <text x="100" y="106" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="10">Sub-batch 2: 32 mẫu</text>
+
+                        <rect x="15" y="120" width="170" height="24" rx="4" fill="#1E293B" stroke="#38BDF8" />
+                        <text x="100" y="136" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="10">Sub-batch 3: 32 mẫu</text>
+
+                        <rect x="15" y="150" width="170" height="24" rx="4" fill="#1E293B" stroke="#38BDF8" />
+                        <text x="100" y="166" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="10">Sub-batch 4: 32 mẫu</text>
+
+                        <line x1="220" y1="105" x2="300" y2="105" stroke="#38BDF8" stroke-width="2" />
+
+                        <rect x="300" y="20" width="400" height="170" rx="8" fill="#0E2338" stroke="#0284C7" stroke-width="2" />
+                        <text x="500" y="48" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">CÔNG THỨC CHUẨN HÓA TỪNG SUB-BATCH</text>
+                        
+                        <g transform="translate(420, 80)">
+                            <text x="0" y="18" fill="#FFFFFF" font-family="JetBrains Mono" font-size="18" font-weight="700">x̂ = </text>
+                            <text x="60" y="6" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">x - μ_ghost</text>
+                            <line x1="15" y1="13" x2="105" y2="13" stroke="#FFFFFF" stroke-width="2" />
+                            <text x="60" y="32" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">√(σ²_ghost + ε)</text>
+                        </g>
+
+                        <text x="500" y="145" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="13">y = γ · x̂ + β</text>
+                        <text x="500" y="170" text-anchor="middle" fill="#A7F3D0" font-family="Inter" font-size="11">✓ Đầu ra: Tensor [B, 2H] đã chuẩn hóa ổn định</text>
+                    </g>
+
+                    <g transform="translate(120, 310)">
+                        <rect width="700" height="80" rx="8" fill="#1A1F2C" stroke="#2B3A55" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Tại sao dùng Ghost BN thay vì Standard BN?</text>
+                        <text x="20" y="50" fill="#CBD5E1" font-family="Inter" font-size="12">• Tránh việc các thống kê μ và σ bị triệt tiêu hết độ nhiễu ngẫu nhiên khi kích thước batch quá lớn.</text>
+                        <text x="20" y="70" fill="#CBD5E1" font-family="Inter" font-size="12">• Tạo ra độ nhiễu thống kê có lợi giữa các sub-batch, giúp mô hình dữ liệu bảng khái quát hóa tốt hơn.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học bước thứ hai: Ổn định phân phối dữ liệu qua Ghost Batch Normalization.
+                    </p>
+                    <p>
+                        Sau khi đi qua tầng FC, các giá trị kích hoạt $\mathbf{z}$ rất dễ bị trôi lệch phân phối giữa các lần cập nhật trọng số — một hiện tượng kinh điển được Ioffe & Szegedy (2015) định nghĩa là <em>Internal Covariate Shift</em>. Để giữ cho quá trình huấn luyện hội tụ ổn định, bắt buộc phải có một lớp chuẩn hóa.
+                    </p>
+                    <p>
+                        Tuy nhiên, đối với dữ liệu bảng, một nghịch lý lớn nảy sinh: Để tận dụng sức mạnh tính toán song song của GPU hiện đại, TabNet thường được huấn luyện với kích thước batch khổng lồ ($B = 4096$ hoặc thậm chí $8192$ dòng dữ liệu). Nếu sử dụng Batch Normalization truyền thống trên toàn bộ batch này, giá trị trung bình $\mu_B$ và phương sai $\sigma_B^2$ sẽ trở nên quá mịn và triệt tiêu sạch tính ngẫu nhiên (stochastic regularizing noise). Mạng sẽ mất khả năng khái quát hóa và rất dễ rơi vào quá khớp (overfitting).
+                    </p>
+                    <p>
+                        Để khắc phục triệt để, kiến trúc áp dụng <strong>Ghost Batch Normalization (Hoffer et al. 2017)</strong>: Mini-batch lớn $B$ được chia nhỏ thành các batch ảo độc lập $B_V$ (Virtual Batch Size, thường bằng $128$ hoặc $256$). Mỗi batch ảo tự tính toán trung bình và phương sai riêng:
+                    </p>
+                    $$\mu_{B_V} = \frac{1}{|B_V|} \sum_{i \in B_V} z_i, \qquad \sigma_{B_V}^2 = \frac{1}{|B_V|} \sum_{i \in B_V} (z_i - \mu_{B_V})^2$$
+                    $$\hat{z}_i = \frac{z_i - \mu_{B_V}}{\sqrt{\sigma_{B_V}^2 + \epsilon}} \implies \text{GBN}(z_i) = \alpha \hat{z}_i + \beta$$
+                    <p>
+                        Nhờ thiết kế này, GPU vẫn nạp toàn bộ batch $B$ để tính toán song song với tốc độ tối đa, nhưng thuật toán chuẩn hóa lại vận hành như thể đang huấn luyện trên các batch nhỏ, duy trì độ nhiễu chính quy hóa quý giá giúp mô hình khái quát hóa vượt trội.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Callout Mapped from Section III -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">⚡ Quy Tắc Kiến Trúc Độc Đáo Trong Bài Báo TabNet (Mục 3.2)</div>
+                <p style="font-size: 0.94rem; line-height: 1.7; color: var(--text-secondary); margin: 0;">
+                    Trong mã nguồn chính thức của TabNet: Tầng BatchNorm đầu tiên áp dụng cho vector đặc trưng thô ban đầu sử dụng <strong>Standard BN</strong> (với momentum chuẩn để giữ phương sai thấp, neo chặt thang đo của các cột dữ liệu). Ngược lại, <strong>toàn bộ các tầng chuẩn hóa bên trong Feature Transformer đều bắt buộc sử dụng Ghost BN</strong> với hệ số suy giảm momentum $m_B = 0.02$.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 05: TRÁI TIM GLU - CẮT ĐÔI MẢNG
+             ============================================================== -->
+        <section id="step-05" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 05 / 18</span>
+                    <span class="step-tag-badge">GLU VECTOR SPLIT</span>
+                </div>
+            </div>
+            <h2 class="step-title">Trái Tim GLU: Cắt Đôi Mảng Không Gian Ẩn 2H Thành 2 Nhánh H [z_A, z_B]</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">TRÁI TIM GLU: MẢNG 8 Ô SỐ ĐƯỢC CẮT ĐÔI THÀNH 2 MẢNG 4 Ô NHƯ THẾ NÀO?</text>
+
+                    <g transform="translate(140, 110)">
+                        <text x="340" y="25" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12">MẢNG VECTOR BAN ĐẦU: 2H = 8 Ô SỐ</text>
+
+                        <g transform="translate(-20, 45)">
+                            <rect x="0" y="0" width="75" height="60" rx="4" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                            <text x="37" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">+2.1</text>
+
+                            <rect x="80" y="0" width="75" height="60" rx="4" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                            <text x="117" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">-0.5</text>
+
+                            <rect x="160" y="0" width="75" height="60" rx="4" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                            <text x="197" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">+3.4</text>
+
+                            <rect x="240" y="0" width="75" height="60" rx="4" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                            <text x="277" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">+1.2</text>
+
+                            <text x="157" y="85" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="14" font-weight="700">MẢNG z_A [H=4 Ô]</text>
+                            <text x="157" y="105" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">(Nhánh nội dung dữ liệu)</text>
+                        </g>
+
+                        <line x1="335" y1="35" x2="335" y2="120" stroke="#EF4444" stroke-width="3" stroke-dasharray="4 4" />
+                        <text x="335" y="28" text-anchor="middle" fill="#EF4444" font-family="Inter" font-size="16">✂️ Cắt đôi</text>
+
+                        <g transform="translate(20, 45)">
+                            <rect x="355" y="0" width="75" height="60" rx="4" fill="#24113D" stroke="#C084FC" stroke-width="1.5" />
+                            <text x="392" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">+0.8</text>
+
+                            <rect x="435" y="0" width="75" height="60" rx="4" fill="#24113D" stroke="#C084FC" stroke-width="1.5" />
+                            <text x="472" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">-2.1</text>
+
+                            <rect x="515" y="0" width="75" height="60" rx="4" fill="#24113D" stroke="#C084FC" stroke-width="1.5" />
+                            <text x="552" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">+1.5</text>
+
+                            <rect x="595" y="0" width="75" height="60" rx="4" fill="#24113D" stroke="#C084FC" stroke-width="1.5" />
+                            <text x="632" y="36" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14" font-weight="700">-0.4</text>
+
+                            <text x="512" y="85" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="14" font-weight="700">MẢNG z_B [H=4 Ô]</text>
+                            <text x="512" y="105" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">(Nhánh điều khiển cổng van)</text>
+                        </g>
+                    </g>
+
+                    <g transform="translate(140, 290)">
+                        <rect width="680" height="90" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="JetBrains Mono" font-size="13">Thao tác trong mã nguồn:</text>
+                        <text x="20" y="54" fill="#F8FAFC" font-family="JetBrains Mono" font-size="14">z_A, z_B = torch.chunk(gbn_output, chunks=2, dim=-1)</text>
+                        <text x="20" y="76" fill="#94A3B8" font-family="Inter" font-size="11">Hàm chunk chia đôi mảng theo trục cuối cùng, tách thành 2 vector con có chiều dài đúng bằng H.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Tiến vào trái tim phi tuyến của khối: Cơ chế phân tách trong Gated Linear Unit (GLU).
+                    </p>
+                    <p>
+                        Khối GLU được đề xuất bởi Yann N. Dauphin et al. (2016) trong công trình kinh điển <em>Language Modeling with Gated Convolutional Networks</em>. Thay vì áp dụng một hàm phi tuyến tĩnh như ReLU hay GeLU lên toàn bộ vector, GLU phân rã vector $2H$ chiều thành hai vai trò ngữ nghĩa độc lập.
+                    </p>
+                    <p>
+                        Trong hình vẽ minh họa trực quan với trường hợp $H = 4$ (tức vector ban đầu gồm $2H = 8$ ô số), một nhát cắt chính xác ở trục cuối cùng chia vector thành:
+                    </p>
+                    <p>
+                        - <span class="math-anchor-pill">$\mathbf{z}_A \in \mathbb{R}^H$</span>: Nửa đầu tiên gồm 4 phần tử ($[+2.1, -0.5, +3.4, +1.2]$), đóng vai trò là <strong>Dòng Dữ Liệu Nội Dung (Content Stream)</strong>. Đây chính là thông tin biểu diễn thuộc tính đã qua các phép biến đổi affine.<br>
+                        - <span class="math-anchor-pill">$\mathbf{z}_B \in \mathbb{R}^H$</span>: Nửa thứ hai gồm 4 phần tử ($[+0.8, -2.1, +1.5, -0.4]$), đóng vai trò là <strong>Dòng Điều Khiển Cổng (Gating Stream)</strong>. Tín hiệu này không mang nội dung trực tiếp mà có nhiệm vụ phán đoán xem nơ-ron tương ứng bên nhánh $\mathbf{z}_A$ có đáng tin cậy hay không.
+                    </p>
+                    <p>
+                        Trong mã nguồn PyTorch, thao tác này được thực hiện gọn gàng bằng lệnh <code>torch.chunk(z, chunks=2, dim=-1)</code> với chi phí tính toán gần như bằng 0 trên bộ nhớ.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 06: VAN SIGMOID
+             ============================================================== -->
+        <section id="step-06" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 06 / 18</span>
+                    <span class="step-tag-badge">SIGMOID VALVE DYNAMICS</span>
+                </div>
+            </div>
+            <h2 class="step-title">Nhánh Cổng: Van Sigmoid σ(z_B) Hoạt Động Ra Sao Với Các Số Cụ Thể?</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">HOẠT ĐỘNG CỦA VAN SIGMOID σ(z_B) VỚI CÁC SỐ THỰC TẾ</text>
+
+                    <g transform="translate(100, 95)">
+                        <rect x="0" y="10" width="160" height="170" rx="8" fill="#1E293B" stroke="#C084FC" stroke-width="1.5" />
+                        <text x="80" y="35" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">Vector z_B</text>
+                        <text x="80" y="70" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_B[1] = +2.50</text>
+                        <text x="80" y="110" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_B[2] = 0.00</text>
+                        <text x="80" y="150" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_B[3] = -3.00</text>
+
+                        <line x1="170" y1="95" x2="230" y2="95" stroke="#C084FC" stroke-width="2" />
+
+                        <rect x="230" y="10" width="220" height="170" rx="8" fill="#24113D" stroke="#A855F7" stroke-width="2" />
+                        <text x="340" y="38" text-anchor="middle" fill="#F3E8FF" font-family="JetBrains Mono" font-size="13" font-weight="700">HÀM SIGMOID σ(x)</text>
+                        
+                        <g transform="translate(290, 75)">
+                            <text x="50" y="-8" text-anchor="middle" fill="#D8B4FE" font-family="JetBrains Mono" font-size="18" font-weight="700">1</text>
+                            <line x1="15" y1="0" x2="85" y2="0" stroke="#D8B4FE" stroke-width="2" />
+                            <text x="50" y="24" text-anchor="middle" fill="#D8B4FE" font-family="JetBrains Mono" font-size="15" font-weight="700">1 + e^-x</text>
+                        </g>
+                        <text x="340" y="135" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">Nén mọi số về khoảng (0, 1)</text>
+                        <text x="340" y="160" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono" font-size="11">Luôn nhận giá trị DƯƠNG</text>
+
+                        <line x1="460" y1="95" x2="520" y2="95" stroke="#C084FC" stroke-width="2" />
+
+                        <rect x="520" y="10" width="240" height="170" rx="8" fill="#131B2E" stroke="#10B981" stroke-width="2" />
+                        <text x="640" y="35" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="12" font-weight="700">Độ Mở Cổng Van σ(z_B)</text>
+                        <text x="640" y="70" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="14" font-weight="700">0.924 (Mở 92.4%) ★</text>
+                        <text x="640" y="110" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="14">0.500 (Mở 50.0%)</text>
+                        <text x="640" y="150" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="14">0.047 (Chặn 95.3%)</text>
+                    </g>
+
+                    <g transform="translate(100, 290)">
+                        <rect width="760" height="95" rx="8" fill="#111827" stroke="#374151" />
+                        <text x="20" y="28" fill="#34D399" font-family="Inter" font-size="13" font-weight="700">Ý nghĩa thực tiễn:</text>
+                        <text x="20" y="52" fill="#E5E7EB" font-family="Inter" font-size="12">• Nếu mạng nhận thấy thông tin tại nơ-ron này quan trọng, nó điều chỉnh để $z_B > 0$, van mở cho tín hiệu đi qua.</text>
+                        <text x="20" y="74" fill="#E5E7EB" font-family="Inter" font-size="12">• Nếu nhận diện là nhiễu, mạng điều chỉnh để $z_B < 0$, van lập tức khép lại chặn đứng luồng thông tin thừa.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học cơ chế cổng van điều áp Sigmoid.
+                    </p>
+                    <p>
+                        Nhánh $\mathbf{z}_B$ được đưa qua hàm Sigmoid $\sigma(t) = \frac{1}{1 + e^{-t}}$. Về mặt giải tích, hàm này nén toàn bộ trục số thực $(-\infty, +\infty)$ vào một khoảng mở liên tục $(0, 1)$. Giá trị này biểu thị tỷ lệ phần trăm độ mở của van điều tiết:
+                    </p>
+                    <p>
+                        - Khi $z_B = +2.50$, giá trị hàm đạt $\sigma(2.50) = \frac{1}{1 + e^{-2.5}} \approx 0.924$ (van mở tới $92.4\%$). Điều này đồng nghĩa mô hình khẳng định tín hiệu ở nhánh dữ liệu $z_A$ mang thông tin rất hữu ích và cho phép hơn $92\%$ biên độ đi qua.<br>
+                        - Khi $z_B = 0.00$, $\sigma(0.00) = 0.500$ (van mở đúng $50\%$).<br>
+                        - Khi $z_B = -3.00$, $\sigma(-3.00) = \frac{1}{1 + e^{3.0}} \approx 0.047$ (van chỉ mở vỏn vẹn $4.7\%$, tức chặn đứng hơn $95\%$ tín hiệu).
+                    </p>
+                    <p>
+                        Như vậy, thay vì quyết định cắt bỏ cứng nhắc như ngưỡng $0$ của ReLU, Sigmoid trao cho mạng khả năng điều áp mượt mà (smooth continuous throttling), cho phép mỗi nơ-ron tự điều chỉnh mức độ biểu đạt tùy thuộc vào ngữ cảnh.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 07: PHÉP NHÂN HADAMARD & TÍNH TAY GLU
+             ============================================================== -->
+        <section id="step-07" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 07 / 18</span>
+                    <span class="step-tag-badge">HADAMARD GATING & CALCULATION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Phép Nhân Hadamard: Lọc Và Điều Áp Thông Tin Số Học & Tính Tay Chi Tiết</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">PHÉP NHÂN HADAMARD TỪNG PHẦN TỬ: z_A ⊗ σ(z_B)</text>
+
+                    <g transform="translate(80, 100)">
+                        <rect x="0" y="10" width="180" height="160" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                        <text x="90" y="35" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">Dữ Liệu z_A</text>
+                        <text x="90" y="70" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_A[1] = +4.00</text>
+                        <text x="90" y="105" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_A[2] = +2.00</text>
+                        <text x="90" y="140" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z_A[3] = +10.0</text>
+
+                        <text x="215" y="95" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="24" font-weight="700">⊗</text>
+
+                        <rect x="250" y="10" width="180" height="160" rx="8" fill="#24113D" stroke="#C084FC" stroke-width="1.5" />
+                        <text x="340" y="35" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">Cổng Van σ(z_B)</text>
+                        <text x="340" y="70" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">0.92 (Van mở)</text>
+                        <text x="340" y="105" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">0.50 (Mở 50%)</text>
+                        <text x="340" y="140" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">0.05 (Van đóng)</text>
+
+                        <text x="465" y="95" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="24">=</text>
+
+                        <rect x="500" y="10" width="280" height="160" rx="8" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="640" y="35" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="12" font-weight="700">KẾT QUẢ ĐẦU RA GLU</text>
+                        <text x="640" y="70" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="15" font-weight="700">4.00 × 0.92 = 3.68</text>
+                        <text x="640" y="105" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="15">2.00 × 0.50 = 1.00</text>
+                        <text x="640" y="140" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="15">10.0 × 0.05 = 0.50 ❌</text>
+                    </g>
+
+                    <g transform="translate(80, 290)">
+                        <rect width="800" height="95" rx="8" fill="#18181B" stroke="#3F3F46" />
+                        <text x="20" y="28" fill="#FCD34D" font-family="Inter" font-size="13" font-weight="700">Quan sát kỹ thuật quan trọng:</text>
+                        <text x="20" y="52" fill="#E4E4E7" font-family="Inter" font-size="12">• Phần tử thứ 3 có giá trị rất lớn (10.0), nhưng do gặp van đóng (0.05) nên bị dập tắt chỉ còn 0.50.</text>
+                        <text x="20" y="74" fill="#E4E4E7" font-family="Inter" font-size="12">• Nhờ đó, mạng có khả năng khống chế các mẫu ngoại lai (outliers) mà không làm lệch lạc không gian đặc trưng.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Hòa trộn dòng nội dung và van điều khiển bằng phép nhân Hadamard từng phần tử:
+                    </p>
+                    <p>
+                        Công thức định nghĩa toàn bộ khối GLU được biểu diễn ngắn gọn:
+                    </p>
+                    $$\boxed{ \text{GLU}(\mathbf{z}) = \mathbf{z}_A \odot \sigma(\mathbf{z}_B) }$$
+                    <p>
+                        Hãy chú ý vào ví dụ số học thực tế trên sơ đồ:
+                    </p>
+                    <p>
+                        - Ở chiều thứ nhất: $z_A[1] = +4.00$ gặp cổng van mở $0.92$, cho ra kết quả $4.00 \times 0.92 = 3.68$. Thông tin được truyền qua gần như trọn vẹn.<br>
+                        - Ở chiều thứ hai: $z_A[2] = +2.00$ gặp cổng mở $0.50$, cho ra $1.00$.<br>
+                        - Đặc biệt ở chiều thứ ba: $z_A[3] = +10.0$ là một giá trị rất lớn (có thể là một biến ngoại lai hoặc điểm dữ liệu gây nhiễu). Nếu đi qua ReLU, giá trị này sẽ được giữ nguyên là $10.0$ và có thể làm lệch pha lan truyền ngược. Nhưng trong GLU, vì mạng nhận thấy chiều này không tương thích với ngữ cảnh hiện tại nên đặt $z_B[3] = -3.0$, khiến van đóng chặt ở mức $0.05$. Kết quả bị dập tắt xuống chỉ còn $0.50$!
+                    </p>
+                    <p>
+                        Đây chính là cơ chế bảo vệ tự nhiên của TabNet trước các giá trị ngoại lai thường gặp trong dữ liệu bảng.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Deep Content Mapped from Section III Hand Calculation -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">📐 Ví Dụ Tính Tay Số Học Toàn Bộ Khối GLU Từng Bước (Mục 4)</div>
+                <div class="hand-calc-box">
+                    <p>Giả sử đầu vào sau khi chọn đặc trưng là vector 2 chiều $x = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$.</p>
+                    <p>Lớp FC có 4 đầu ra (để chẻ thành hai nhánh 2 chiều) với ma trận trọng số $W$ và bias $b = 0$:</p>
+                    $$W = \begin{bmatrix} 1 & 0 \\ 0 & 2 \\ 0 & -2 \\ -1 & 0 \end{bmatrix} \implies Wx = \begin{bmatrix} 1 \cdot 2 + 0 \cdot 1 \\ 0 \cdot 2 + 2 \cdot 1 \\ 0 \cdot 2 - 2 \cdot 1 \\ -1 \cdot 2 + 0 \cdot 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \\ -2 \\ -2 \end{bmatrix}$$
+                    
+                    <div style="margin: 12px 0; padding: 12px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 1: Chẻ đôi vector $z \in \mathbb{R}^4$ thành hai nhánh $z_A, z_B \in \mathbb{R}^2$:</strong>
+                        $$z_A = [2, \quad 2]^T, \qquad z_B = [-2, \quad -2]^T$$
+                    </div>
+
+                    <div style="margin: 12px 0; padding: 12px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 2: Tính Sigmoid của nhánh điều khiển cổng $z_B$:</strong>
+                        $$\sigma(-2) = \frac{1}{1 + e^{-(-2)}} = \frac{1}{1 + e^2} \approx \frac{1}{1 + 7.389} \approx 0.1192 \implies \sigma(z_B) = [0.1192, \quad 0.1192]^T$$
+                    </div>
+
+                    <div style="margin: 12px 0; padding: 12px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 3: Nhân Hadamard từng phần tử giữa $z_A$ và $\sigma(z_B)$:</strong>
+                        $$\text{GLU}(z) = z_A \odot \sigma(z_B) = [2, \quad 2] \odot [0.1192, \quad 0.1192] = \boxed{ [0.2384, \quad 0.2384] }$$
+                    </div>
+                    <p style="font-size: 0.90rem; color: var(--text-secondary); margin-top: 8px;">
+                        <strong>Nhận xét quan trọng:</strong> Tín hiệu $z_A$ ban đầu mang năng lượng lớn ($2.0$), nhưng vì cổng $z_B = -2.0$ âm, van chỉ mở $11.92\%$, dìm giá trị đầu ra xuống chỉ còn $0.2384$. Nếu $z_B = +4.0$, van sẽ mở $\approx 98.2\%$, cho phép gần như toàn bộ thông tin đi qua!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 08: ĐẠO HÀM GLU VS RELU
+             ============================================================== -->
+        <section id="step-08" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 08 / 18</span>
+                    <span class="step-tag-badge">MATHEMATICAL PROOF</span>
+                </div>
+            </div>
+            <h2 class="step-title">So Sánh Toán Học: Vì Sao GLU Triệt Tiêu Dying ReLU & Giữ Gradient Ổn Định?</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 410" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">SO SÁNH TOÁN HỌC: TẠI SAO GLU TRIỆT TIÊU DYING NEURONS CỦA RELU?</text>
+
+                    <g transform="translate(60, 85)">
+                        <rect x="0" y="10" width="400" height="195" rx="8" fill="#1F1515" stroke="#EF4444" stroke-width="1.5" />
+                        <text x="200" y="38" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="13" font-weight="700">❌ HÀM KÍCH HOẠT RELU KINH ĐIỂN</text>
+                        
+                        <text x="30" y="75" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">ReLU(x) = { x  (khi x &gt; 0)</text>
+                        <text x="110" y="95" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">{ 0  (khi x ≤ 0)</text>
+                        
+                        <text x="30" y="130" fill="#FCA5A5" font-family="JetBrains Mono" font-size="13" font-weight="700">d(ReLU)/dx = { 1  (khi x &gt; 0)</text>
+                        <text x="145" y="150" fill="#EF4444" font-family="JetBrains Mono" font-size="14" font-weight="800">{ 0  (khi x &lt; 0) ⚠️</text>
+                        
+                        <text x="200" y="185" text-anchor="middle" fill="#F87171" font-family="Inter" font-size="11">Ví dụ: x = -2.5 → Đạo hàm = 0 → CHẾT NƠ-RON!</text>
+
+                        <rect x="430" y="10" width="410" height="195" rx="8" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="635" y="38" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="13" font-weight="700">✓ VAN ĐIỀU ÁP GATED LINEAR UNIT (GLU)</text>
+                        
+                        <g transform="translate(480, 70)">
+                            <text x="0" y="14" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">GLU(z_A, z_B) = </text>
+                            <text x="180" y="2" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">z_A</text>
+                            <line x1="140" y1="8" x2="220" y2="8" stroke="#FFFFFF" stroke-width="1.5" />
+                            <text x="180" y="24" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">1 + e^-z_B</text>
+                        </g>
+
+                        <g transform="translate(460, 125)">
+                            <text x="0" y="14" fill="#34D399" font-family="JetBrains Mono" font-size="13" font-weight="700">∂GLU / ∂z_A = </text>
+                            <text x="160" y="2" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="13" font-weight="700">1</text>
+                            <line x1="120" y1="8" x2="200" y2="8" stroke="#34D399" stroke-width="1.5" />
+                            <text x="160" y="24" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="13" font-weight="700">1 + e^-z_B</text>
+                            <text x="220" y="14" fill="#34D399" font-family="JetBrains Mono" font-size="15" font-weight="800">&gt; 0 ★</text>
+                        </g>
+
+                        <text x="635" y="185" text-anchor="middle" fill="#A7F3D0" font-family="Inter" font-size="11">Ví dụ: z_A = -2.5, z_B = 1.0 → Đạo hàm = 0.731 &gt; 0 (SỐNG!)</text>
+                    </g>
+
+                    <g transform="translate(60, 305)">
+                        <rect width="840" height="80" rx="8" fill="#131B2E" stroke="#38BDF8" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Kết luận học thuật:</text>
+                        <text x="20" y="52" fill="#E2E8F0" font-family="Inter" font-size="12">Do hàm Sigmoid luôn nhận giá trị dương $> 0$ với mọi số thực, gradient luôn có đường truyền thông suốt để quay về cập nhật các nơ-ron phía trước, triệt tiêu hoàn toàn vấn đề Dying Neurons!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Chứng minh giải tích về sự ưu việt của GLU so với hàm kích hoạt truyền thống:
+                    </p>
+                    <p>
+                        Trong các buổi phản biện học thuật, một câu hỏi kinh điển luôn được đặt ra: <em>"Tại sao TabNet không dùng ReLU cho đơn giản và nhanh chóng mà lại phức tạp hóa bằng GLU?"</em>. Câu trả lời chuẩn mực nằm ở hành vi lan truyền ngược gradient.
+                    </p>
+                    <p>
+                        Với hàm ReLU: $\text{ReLU}(x) = \max(0, x)$, đạo hàm của nó là hàm chỉ thị $\frac{d\text{ReLU}}{dx} = \mathbb{I}(x > 0)$. Bất cứ khi nào giá trị kích hoạt rơi vào miền âm ($x \le 0$), đạo hàm lập tức bằng đúng $0$. Nếu một nơ-ron nhận giá trị âm liên tục qua vài bước cập nhật, gradient lan truyền qua nó bị triệt tiêu hoàn toàn về $0$, khiến các trọng số phía trước không còn cơ hội học tiếp — đây chính là hiện tượng <strong>Chết Nơ-ron (Dying ReLU)</strong>.
+                    </p>
+                    <p>
+                        Ngược lại hoàn toàn, hãy lấy đạo hàm riêng của $\text{GLU}(\mathbf{z}) = \mathbf{z}_A \odot \sigma(\mathbf{z}_B)$ theo từng nhánh:
+                    </p>
+                    $$\frac{\partial \, \text{GLU}(\mathbf{z})}{\partial \mathbf{z}_A} = \sigma(\mathbf{z}_B) = \frac{1}{1 + e^{-\mathbf{z}_B}}$$
+                    $$\frac{\partial \, \text{GLU}(\mathbf{z})}{\partial \mathbf{z}_B} = \mathbf{z}_A \odot \sigma(\mathbf{z}_B) \big(1 - \sigma(\mathbf{z}_B)\big)$$
+                    <p>
+                        Một kết quả giải tích tuyệt đẹp xuất hiện: <span class="math-anchor-pill">Đạo hàm theo nhánh dữ liệu $\frac{\partial \text{GLU}}{\partial \mathbf{z}_A}$ hoàn toàn không phụ thuộc vào chính $\mathbf{z}_A$</span>, mà phụ thuộc vào $\sigma(\mathbf{z}_B)$. Vì hàm Sigmoid có miền giá trị là khoảng mở $(0, 1)$, nên $\sigma(\mathbf{z}_B) > 0$ với mọi số thực hữu hạn.
+                    </p>
+                    <p>
+                        Điều này tạo nên một <strong>đường cao tốc gradient tuyến tính (Linear Gradient Highway)</strong>. Gradient luôn luôn có một con đường lưu thông với giá trị dương để quay ngược về cập nhật các tầng trước, loại bỏ hoàn toàn nguy cơ nơ-ron bị đóng băng!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 09: HOÀN TẤT TẦNG 1
+             ============================================================== -->
+        <section id="step-09" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 09 / 18</span>
+                    <span class="step-tag-badge">LAYER 1 OUTPUT</span>
+                </div>
+            </div>
+            <h2 class="step-title">Hoàn Tất Tầng 1: Đóng Gói Khối FC → GBN → GLU & Chuẩn Bị Sang Tầng 2</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 390" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">HOÀN TẤT TẦNG 1: VECTOR BIỂU DIỄN ẨN h_1 SẴN SÀNG SANG TẦNG 2</text>
+
+                    <g transform="translate(120, 100)">
+                        <rect x="0" y="10" width="340" height="180" rx="10" fill="#111827" stroke="#38BDF8" stroke-width="2" />
+                        <rect x="0" y="10" width="340" height="30" rx="10" fill="#0369A1" />
+                        <text x="170" y="30" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11" font-weight="700">TẦNG 1 (SHARED LAYER 1)</text>
+
+                        <text x="170" y="75" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12">Tầng FC (D → 2H)</text>
+                        <text x="170" y="100" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">↓</text>
+                        <text x="170" y="125" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12">Ghost BatchNorm (GBN)</text>
+                        <text x="170" y="150" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">↓</text>
+                        <text x="170" y="175" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">GLU (2H → H)</text>
+
+                        <line x1="340" y1="100" x2="450" y2="100" stroke="#38BDF8" stroke-width="3" />
+
+                        <rect x="450" y="25" width="270" height="150" rx="8" fill="#0C2836" stroke="#10B981" stroke-width="2" />
+                        <text x="585" y="55" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="14" font-weight="700">OUTPUT TẦNG 1: VECTOR h_1</text>
+                        <text x="585" y="90" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="18" font-weight="800">Kích thước: [Batch, H]</text>
+                        <text x="585" y="120" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">Phương sai chuẩn tắc: Var(h_1) = 1.00</text>
+                        <text x="585" y="148" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="12">→ Chuyển tiếp vào Tầng 2!</text>
+                    </g>
+
+                    <g transform="translate(120, 310)">
+                        <rect width="720" height="60" rx="8" fill="#1A1F2C" stroke="#2B3A55" />
+                        <text x="20" y="26" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Điểm cần lưu ý khi sang Tầng 2:</text>
+                        <text x="20" y="48" fill="#CBD5E1" font-family="Inter" font-size="12">Tại Tầng 1 không có kết nối tắt Residual. Bắt đầu từ Tầng 2 trở đi, kết nối tắt Residual mới chính thức xuất hiện!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Tổng kết đơn vị khối cơ sở (Building Block) của TabNet:
+                    </p>
+                    <p>
+                        Như vậy, bộ ba phép toán <span class="math-anchor-pill">$\text{FC} \to \text{GBN} \to \text{GLU}$</span> kết hợp lại tạo thành một tầng nơ-ron hoàn chỉnh (gọi là một Block).
+                    </p>
+                    <p>
+                        Tại Tầng 1 (Shared Layer 1), khối này tiếp nhận vector thưa $D$ chiều và chuyển hóa nó thành vector biểu diễn ẩn $\mathbf{h}_1$ có kích thước chính xác là $[B, H]$. Nhờ lớp chuẩn hóa Ghost BN và hàm Sigmoid điều tiết, phân phối của $\mathbf{h}_1$ có giá trị trung bình xấp xỉ $0$ và phương sai được chuẩn hóa $\text{Var}(\mathbf{h}_1) \approx 1.00$.
+                    </p>
+                    <p>
+                        Một chi tiết kiến trúc cần ghi nhớ: Tại Tầng 1, do kích thước đầu vào ($D$) và kích thước đầu ra ($H$) khác nhau, không thể thực hiện phép cộng tắt trực tiếp. Do đó, Tầng 1 là một khối biến đổi đơn. Bắt đầu từ Tầng 2 trở đi, khi kích thước đầu vào và đầu ra đã đồng nhất ở mức $H$, các kết nối tắt Residual mới chính thức xuất hiện.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 10: TẦNG 2 & RESIDUAL SKIP
+             ============================================================== -->
+        <section id="step-10" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 10 / 18</span>
+                    <span class="step-tag-badge">RESIDUAL CONNECTION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Tầng 2 & Cơ Chế Kết Nối Tắt Residual (Skip Connection): Động Lực Học Sâu</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">TẦNG 2 VÀ CƠ CHẾ KẾT NỐI TẮT RESIDUAL (SKIP CONNECTION)</text>
+
+                    <g transform="translate(100, 100)">
+                        <rect x="0" y="70" width="90" height="60" rx="6" fill="#0C2836" stroke="#38BDF8" stroke-width="1.5" />
+                        <text x="45" y="105" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">h_1 [H]</text>
+
+                        <line x1="90" y1="100" x2="150" y2="100" stroke="#38BDF8" stroke-width="2.5" />
+                        <circle cx="150" cy="100" r="5" fill="#38BDF8" />
+
+                        <path d="M 150 100 L 150 25 L 500 25 L 500 80" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 4" />
+                        <text x="325" y="18" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="11" font-weight="700">ĐƯỜNG TẮT RESIDUAL (Giữ nguyên h_1)</text>
+
+                        <line x1="150" y1="100" x2="220" y2="100" stroke="#38BDF8" stroke-width="2" />
+                        <rect x="220" y="65" width="200" height="70" rx="8" fill="#131B2E" stroke="#C084FC" stroke-width="2" />
+                        <text x="320" y="95" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">KHỐI TẦNG 2</text>
+                        <text x="320" y="115" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">FC + GBN + GLU → Δh_2</text>
+
+                        <line x1="420" y1="100" x2="480" y2="100" stroke="#C084FC" stroke-width="2" />
+
+                        <circle cx="500" cy="100" r="20" fill="#1E293B" stroke="#F59E0B" stroke-width="2" />
+                        <text x="500" y="107" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono" font-size="20" font-weight="700">+</text>
+
+                        <line x1="520" y1="100" x2="590" y2="100" stroke="#F59E0B" stroke-width="2.5" />
+                        <rect x="590" y="65" width="170" height="70" rx="8" fill="#241B0E" stroke="#F59E0B" stroke-width="2" />
+                        <text x="675" y="95" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="12" font-weight="700">TỔNG RESIDUAL</text>
+                        <text x="675" y="118" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">h_1 + Δh_2</text>
+                    </g>
+
+                    <g transform="translate(100, 290)">
+                        <rect width="760" height="95" rx="8" fill="#261214" stroke="#EF4444" stroke-width="1.5" />
+                        <text x="20" y="28" fill="#F87171" font-family="Inter" font-size="13" font-weight="700">⚠️ Vấn đề toán học xuất hiện ngay tại nút cộng này:</text>
+                        <text x="20" y="52" fill="#FECACA" font-family="Inter" font-size="12">• Cả hai tín hiệu h_1 và Δh_2 đều có phương sai chuẩn hóa ban đầu là Var = 1.0.</text>
+                        <text x="20" y="74" fill="#FECACA" font-family="Inter" font-size="12">• Khi cộng trực tiếp lại với nhau, phương sai mới của tổng sẽ tăng vọt lên 2.0!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Tại sao mạng sâu bắt buộc phải dùng kết nối tắt Residual?
+                    </p>
+                    <p>
+                        Kể từ công trình đột phá ResNet của Kaiming He et al. (2016), kết nối tắt Residual đã trở thành tiêu chuẩn vàng trong học sâu. Nếu chỉ xếp chồng tuần tự các lớp nơ-ron theo dạng $\mathbf{h}_2 = F(\mathbf{h}_1)$, khi mạng càng sâu, tín hiệu gradient lan truyền ngược sẽ bị phân rã lũy thừa qua các ma trận trọng số, dẫn đến hiện tượng triệt tiêu gradient (vanishing gradient).
+                    </p>
+                    <p>
+                        Nhánh tắt Residual khắc phục điều này bằng cách tạo ra một lối rẽ song song:
+                    </p>
+                    $$\mathbf{y}_{\text{raw}} = \mathbf{h}_1 + F(\mathbf{h}_1)$$
+                    <p>
+                        Lớp nơ-ron $F$ giờ đây không cần phải học lại toàn bộ biểu diễn từ đầu, mà chỉ cần học **phần chênh lệch dư thừa (residual modification)** $\Delta \mathbf{h}_2$. Nếu lớp $F$ không tìm thấy tương tác mới hữu ích, các trọng số chỉ cần tiến về $0$, tín hiệu $\mathbf{h}_1$ vẫn được giữ nguyên vẹn qua nhánh tắt để đi tiếp sang các tầng sau.
+                    </p>
+                    <p>
+                        Tuy nhiên, ngay tại nút cộng này, một vấn đề nghiêm trọng về mặt lý thuyết xác suất và bảo toàn năng lượng tín hiệu lập tức phát sinh!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 11: NỔ PHƯƠNG SAI
+             ============================================================== -->
+        <section id="step-11" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 11 / 18</span>
+                    <span class="step-tag-badge">VARIANCE DRIFT RISK</span>
+                </div>
+            </div>
+            <h2 class="step-title">Nguy Cơ Bùng Nổ Phương Sai: Quy Luật Cộng Phương Sai Trong Xác Suất</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 380" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">BÙNG NỔ PHƯƠNG SAI NẾU KHÔNG CÓ HỆ SỐ CHUẨN HÓA</text>
+
+                    <g transform="translate(120, 85)">
+                        <rect x="0" y="10" width="720" height="110" rx="8" fill="#18181B" stroke="#71717A" stroke-width="1.5" />
+                        <text x="360" y="40" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono" font-size="13" font-weight="700">ĐỊNH LÝ TỔNG HAI BIẾN ĐỘC LẬP (VARIANCE ADDITION)</text>
+                        <text x="360" y="75" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="18" font-weight="700">Var(X + Y) = Var(X) + Var(Y) = 1.0 + 1.0 = 2.0</text>
+                        <text x="360" y="102" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">Mỗi lần đi qua một kết nối tắt Residual, phương sai bị nhân đôi!</text>
+                    </g>
+
+                    <g transform="translate(120, 220)">
+                        <text x="0" y="0" fill="#EF4444" font-family="JetBrains Mono" font-size="13" font-weight="700">Sự bùng nổ phương sai qua 4 tầng nếu không nhân hệ số:</text>
+
+                        <rect x="0" y="15" width="160" height="40" rx="6" fill="#1E293B" stroke="#64748B" />
+                        <text x="80" y="40" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12">Tầng 1: Var = 1.0</text>
+
+                        <rect x="180" y="15" width="160" height="40" rx="6" fill="#3D1A1E" stroke="#EF4444" />
+                        <text x="260" y="40" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono" font-size="12">Tầng 2: Var = 2.0</text>
+
+                        <rect x="360" y="15" width="160" height="40" rx="6" fill="#52151B" stroke="#EF4444" />
+                        <text x="440" y="40" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="12">Tầng 3: Var = 4.0</text>
+
+                        <rect x="540" y="15" width="180" height="40" rx="6" fill="#751119" stroke="#EF4444" stroke-width="2" />
+                        <text x="630" y="40" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12" font-weight="800">Tầng 4: Var = 8.0 ⚠️</text>
+                    </g>
+
+                    <g transform="translate(120, 305)">
+                        <text x="360" y="30" text-anchor="middle" fill="#F87171" font-family="Inter" font-size="13" font-weight="600">Hậu quả: Năng lượng tín hiệu bùng nổ theo cấp số nhân 2^L khiến gradient rung lắc dữ dội.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Phân tích cạm bẫy toán học phát sinh khi cộng tín hiệu:
+                    </p>
+                    <p>
+                        Xét hai biến ngẫu nhiên đại diện cho tín hiệu đầu vào $\mathbf{x}$ và tín hiệu sinh ra từ khối biến đổi $F(\mathbf{x})$. Cả hai tín hiệu này đều đã được chuẩn hóa bởi các lớp BatchNorm phía trước, nghĩa là:
+                    </p>
+                    $$\text{Var}(\mathbf{x}) = 1.0, \qquad \text{Var}(F(\mathbf{x})) = 1.0$$
+                    <p>
+                        Theo định lý cơ bản về phương sai của tổng hai biến ngẫu nhiên:
+                    </p>
+                    $$\text{Var}(\mathbf{x} + F(\mathbf{x})) = \text{Var}(\mathbf{x}) + \text{Var}(F(\mathbf{x})) + 2\,\text{Cov}(\mathbf{x}, F(\mathbf{x}))$$
+                    <p>
+                        Trong không gian nhiều chiều, giả định hai nhánh không tương quan chặt chẽ ($\text{Cov} \approx 0$). Khi đó:
+                    </p>
+                    $$\text{Var}(\mathbf{x} + F(\mathbf{x})) = 1.0 + 1.0 = 2.0$$
+                    <p>
+                        Hãy hình dung điều gì xảy ra nếu mạng tiếp tục xếp chồng $L$ tầng mà không có biện pháp can thiệp:
+                    </p>
+                    <p>
+                        - Sau Tầng 1: Phương sai bằng $1.0$.<br>
+                        - Sau Tầng 2: Phương sai tăng lên $2.0$.<br>
+                        - Sau Tầng 3: Phương sai nhân đôi lên $4.0$.<br>
+                        - Sau Tầng 4: Phương sai bùng nổ lên $8.0$!<br>
+                        Tổng quát qua $L$ tầng sâu, phương sai tăng theo cấp số nhân <span class="math-anchor-pill">$2^L \to \infty$</span>. Năng lượng tín hiệu bùng nổ khiến các giá trị activations vọt lên cực lớn, đẩy gradient vào vùng bão hòa hoặc rung lắc mất kiểm soát (exploding variance & gradients).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 12: BÍ MẬT CĂN 0.5
+             ============================================================== -->
+        <section id="step-12" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 12 / 18</span>
+                    <span class="step-tag-badge">ENERGY PRESERVATION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Bí Quyết Căn Bậc Hai 0.5 (√0.5): Bảo Toàn Năng Lượng & Chứng Minh Toán Học Chặt Chẽ</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 410" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">BÍ MẬT HỆ SỐ CĂN 0.5 (√0.5): BẢO TOÀN PHƯƠNG SAI 1.0 HOÀN HẢO</text>
+
+                    <g transform="translate(120, 85)">
+                        <rect x="0" y="10" width="720" height="150" rx="10" fill="#0E2D20" stroke="#10B981" stroke-width="2.5" />
+                        <text x="360" y="45" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="13" font-weight="700">ĐỊNH LÝ GEHRING ET AL. 2017 TRONG CONVSEQ2SEQ & TABNET</text>
+                        
+                        <text x="360" y="85" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="18" font-weight="800">h_next = √(0.5) × (h + Δh)</text>
+                        
+                        <text x="360" y="125" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono" font-size="16">Var(h_next) = [√(0.5)]² × Var(h + Δh) = 0.5 × 2.0 = 1.00 ★</text>
+                        <text x="360" y="148" text-anchor="middle" fill="#6EE7B7" font-family="Inter" font-size="11">Phương sai được nén trở lại chính xác 1.00 chuẩn tắc!</text>
+                    </g>
+
+                    <g transform="translate(200, 260)">
+                        <circle cx="50" cy="50" r="18" fill="#1E293B" stroke="#F59E0B" stroke-width="2" />
+                        <text x="50" y="56" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono" font-size="16" font-weight="700">+</text>
+                        <text x="50" y="85" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="10">Var = 2.0</text>
+
+                        <line x1="70" y1="50" x2="150" y2="50" stroke="#10B981" stroke-width="3" />
+
+                        <rect x="150" y="25" width="140" height="50" rx="8" fill="#047857" stroke="#34D399" stroke-width="2" />
+                        <text x="220" y="55" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="800">× √(0.5)</text>
+
+                        <line x1="290" y1="50" x2="370" y2="50" stroke="#10B981" stroke-width="3" />
+
+                        <rect x="370" y="25" width="170" height="50" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="455" y="47" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">TÍN HIỆU ỔN ĐỊNH</text>
+                        <text x="455" y="65" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12" font-weight="700">Var = 1.00</text>
+                    </g>
+
+                    <g transform="translate(120, 360)">
+                        <text x="360" y="25" text-anchor="middle" fill="#A7F3D0" font-family="Inter" font-size="12">Nhờ nhân với √(0.5) ≈ 0.7071, mô hình có thể xếp chồng bao nhiêu tầng tùy ý mà năng lượng không bao giờ bị trôi!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học bí mật của hệ số căn bậc hai 0.5:
+                    </p>
+                    <p>
+                        Quan sát kỹ công thức trong Hình 4(c) của bài báo TabNet, các kết nối tắt không thực hiện $y = x + F(x)$ đơn thuần, mà luôn gắn liền với một hệ số nhân:
+                    </p>
+                    $$\boxed{ \mathbf{y} = \sqrt{0.5} \cdot [\mathbf{x} + F(\mathbf{x})] } \qquad \text{với } \sqrt{0.5} = \frac{1}{\sqrt{2}} \approx 0.707106$$
+                    <p>
+                        Kỹ thuật này được Google Cloud AI kế thừa trực tiếp từ công trình đột phá <em>Convolutional Sequence to Sequence Learning</em> của Gehring et al. (Facebook AI Research, ICML 2017).
+                    </p>
+                    <p>
+                        Theo định lý cơ bản về biến ngẫu nhiên nhân với hằng số $c$: $\text{Var}(c \cdot Z) = c^2 \cdot \text{Var}(Z)$. Với tổng $Z = \mathbf{x} + F(\mathbf{x})$ có phương sai bằng $2.0$:
+                    </p>
+                    $$\text{Var}(\mathbf{y}) = c^2 \cdot \text{Var}(\mathbf{x} + F(\mathbf{x})) = c^2 \cdot 2.0$$
+                    <p>
+                        Để phương sai đầu ra được bảo toàn đúng bằng phương sai chuẩn tắc ban đầu ($\text{Var}(\mathbf{y}) = 1.0$), ta giải phương trình:
+                    </p>
+                    $$2.0 \cdot c^2 = 1.0 \iff c^2 = \frac{1}{2} = 0.5 \iff \boxed{ c = \frac{1}{\sqrt{2}} = \sqrt{0.5} \approx 0.707106 }$$
+                    <p>
+                        Hệ số $\sqrt{0.5}$ đóng vai trò như một bộ ổn áp hoàn hảo: sau mỗi nút cộng, năng lượng tín hiệu được kéo trở về chính xác mức $1.00$. Nhờ đó, mạng có thể xếp chồng bao nhiêu tầng sâu tùy ý mà không bao giờ gặp nguy cơ bùng nổ hay suy hao năng lượng.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Deep Content Mapped from Section IV (Proof & Comparison Table) -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">📊 Bảng So Sánh 3 Kịch Bản Hệ Số Residual Qua L Tầng Sâu (Mục 5)</div>
+                <div class="table-container">
+                    <table class="scenario-table">
+                        <thead>
+                            <tr>
+                                <th>Hệ Số $c$ Áp Dụng</th>
+                                <th>Phương Sai Sau 1 Khối</th>
+                                <th>Phương Sai Sau $L$ Tầng</th>
+                                <th>Hậu Quả Đối Với Mô Hình</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 700; color: var(--accent);">Không nhân ($c = 1.0$)</td>
+                                <td style="font-family: var(--font-mono);">$2.0$</td>
+                                <td style="font-family: var(--font-mono);">$2^L \to \infty$</td>
+                                <td style="color: var(--accent);"><strong>Bùng nổ phương sai & gradient!</strong> Các giá trị activations tăng gấp đôi sau mỗi tầng, khiến mạng sâu cực kỳ bất ổn định khi huấn luyện.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700; color: var(--data-3);">Trung bình cộng ($c = 0.5$)</td>
+                                <td style="font-family: var(--font-mono);">$0.5$</td>
+                                <td style="font-family: var(--font-mono);">$(0.5)^L \to 0$</td>
+                                <td style="color: var(--data-3);"><strong>Triệt tiêu tín hiệu (Signal Vanishing)!</strong> Năng lượng activations bị giảm một nửa sau mỗi khối, thông tin từ các tầng đầu tắt dần khi đến các tầng sau.</td>
+                            </tr>
+                            <tr style="background: rgba(16, 185, 129, 0.08);">
+                                <td style="font-weight: 700; color: var(--data-4);">$c = \sqrt{0.5} \approx 0.7071$</td>
+                                <td style="font-family: var(--font-mono); font-weight: 700; color: var(--data-4);">$1.0$</td>
+                                <td style="font-family: var(--font-mono); font-weight: 700; color: var(--data-4);">$1.0$ (Bảo toàn)</td>
+                                <td style="color: var(--data-4);"><strong>Trạng thái cân bằng vàng!</strong> Phương sai được giữ nguyên ở mức 1.0 qua vô hạn tầng, gradient lan truyền hoàn hảo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="hand-calc-box">
+                    <div class="hand-calc-title">📝 Ví dụ tính tay số học phép cộng chuẩn hóa Residual:</div>
+                    <p>Cho vector đầu vào $x = [2.0, \quad 4.0]$ và đầu ra của nhánh biến đổi GLU là $F(x) = [4.0, \quad 0.0]$.</p>
+                    <p>- Tổng thô trước chuẩn hóa: $x + F(x) = [2 + 4, \quad 4 + 0] = [6.0, \quad 4.0]$.</p>
+                    <p>- Nhân với hệ số chuẩn hóa $\sqrt{0.5}$:</p>
+                    $$y = \sqrt{0.5} \cdot [6.0, \quad 4.0] \approx [6.0 \times 0.7071, \quad 4.0 \times 0.7071] \approx \mathbf{[4.2426, \quad 2.8284]}$$
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 13: SO SÁNH KIẾN TRÚC TABNET VS MLP VS CNN
+             ============================================================== -->
+        <section id="step-13" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 13 / 18</span>
+                    <span class="step-tag-badge">ARCHITECTURE STRATEGY</span>
+                </div>
+            </div>
+            <h2 class="step-title">Cơ Chế Phân Tầng: 2 Lớp Dùng Chung vs 2 Lớp Riêng Biệt & Nghịch Lý FLOPs</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 410" class="whiteboard-svg">
+                    <text x="480" y="40" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">SO SÁNH KIẾN TRÚC: TABNET VS MLP VS CNN</text>
+
+                    <g transform="translate(60, 75)">
+                        <rect x="0" y="10" width="260" height="210" rx="8" fill="#131B2E" stroke="#334155" stroke-width="1.5" />
+                        <text x="130" y="38" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="13" font-weight="700">1. MẠNG MLP KINH ĐIỂN</text>
+                        <text x="20" y="70" fill="#E2E8F0" font-family="Inter" font-size="11">• Mỗi tầng có ma trận W độc lập.</text>
+                        <text x="20" y="95" fill="#E2E8F0" font-family="Inter" font-size="11">• Không chia sẻ trọng số nào.</text>
+                        <text x="20" y="120" fill="#F87171" font-family="Inter" font-size="11">• Rất nhanh bị phình to tham số.</text>
+                        <text x="20" y="145" fill="#F87171" font-family="Inter" font-size="11">• Dễ bị Overfitting trên bảng.</text>
+                        <rect x="20" y="165" width="220" height="36" rx="4" fill="#1E293B" />
+                        <text x="130" y="188" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="11">Params: O(L · H²)</text>
+
+                        <rect x="290" y="10" width="260" height="210" rx="8" fill="#17112E" stroke="#7C3AED" stroke-width="1.5" />
+                        <text x="420" y="38" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="13" font-weight="700">2. MẠNG CNN (IMAGE)</text>
+                        <text x="310" y="70" fill="#E2E8F0" font-family="Inter" font-size="11">• Chia sẻ trọng số qua KHÔNG GIAN.</text>
+                        <text x="310" y="95" fill="#E2E8F0" font-family="Inter" font-size="11">• Filter nhỏ quét qua toàn bộ ảnh.</text>
+                        <text x="310" y="120" fill="#34D399" font-family="Inter" font-size="11">• Rất ít tham số, chống dịch chuyển.</text>
+                        <text x="310" y="145" fill="#EF4444" font-family="Inter" font-size="11">• Không dùng trực tiếp cho bảng được.</text>
+                        <rect x="310" y="165" width="220" height="36" rx="4" fill="#24113D" />
+                        <text x="420" y="188" text-anchor="middle" fill="#D8B4FE" font-family="JetBrains Mono" font-size="11">Spatial Weight Sharing</text>
+
+                        <rect x="580" y="10" width="260" height="210" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="710" y="38" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">3. TABNET (HYBRID)</text>
+                        <text x="600" y="70" fill="#E2E8F0" font-family="Inter" font-size="11">• 2 Tầng SHARED: Chia sẻ trọng số</text>
+                        <text x="600" y="90" fill="#38BDF8" font-family="Inter" font-size="11">  qua các DECISION STEPS.</text>
+                        <text x="600" y="115" fill="#E2E8F0" font-family="Inter" font-size="11">• 2 Tầng INDEP: Trọng số riêng</text>
+                        <text x="600" y="135" fill="#FCD34D" font-family="Inter" font-size="11">  để chuyên biệt hóa quy tắc.</text>
+                        <rect x="600" y="165" width="220" height="36" rx="4" fill="#0284C7" />
+                        <text x="710" y="188" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11" font-weight="700">★ Tiết Kiệm 40% Tham Số!</text>
+                    </g>
+
+                    <g transform="translate(60, 305)">
+                        <rect width="840" height="85" rx="8" fill="#18181B" stroke="#3F3F46" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Kết luận cho nhóm nghiên cứu:</text>
+                        <text x="20" y="52" fill="#E4E4E7" font-family="Inter" font-size="12">TabNet kết hợp điểm mạnh của cả hai mô hình: lấy khả năng tiết kiệm tham số của CNN (thông qua 2 tầng Shared dùng chung) kết hợp với năng lực học quy tắc cục bộ của MLP (thông qua 2 tầng Indep riêng biệt).</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu chiến lược thiết kế kết hợp: Tại sao lại là 2 Tầng Dùng Chung + 2 Tầng Riêng Biệt?
+                    </p>
+                    <p>
+                        Trong cấu trúc Feature Transformer gồm 4 tầng nơ-ron, nhóm tác giả Google Cloud AI đưa ra một quyết định kiến trúc rất tinh tế: Thay vì dùng chung toàn bộ trọng số (như mô hình hồi quy RNN) hoặc tách riêng toàn bộ trọng số (như MLP độc lập qua từng bước), mô hình kết hợp theo công thức hàm ghép:
+                    </p>
+                    $$\boxed{ f_i(\mathbf{x}) = F_{\text{ind}, i} \Big( F_{\text{shared}}(\mathbf{x}) \Big) }$$
+                    <p>
+                        <strong>1. Hai Tầng Dùng Chung (2 Shared Layers):</strong> Tất cả các decision steps đều nhận dữ liệu được trích xuất từ cùng một bảng. 2 tầng đầu tiên chia sẻ chung bộ trọng số $\mathbf{W}_{\text{shared}}$, học các mẫu tương quan phổ quát và cấu trúc hình học tổng thể của dataset. Gradient từ mọi bước đều đổ về cập nhật cho bộ trọng số này, giúp nó học rất vững chắc đồng thời tiết kiệm hơn $40\%$ dung lượng tham số trên bộ nhớ.
+                    </p>
+                    <p>
+                        <strong>2. Hai Tầng Riêng Biệt (2 Step-Dependent Layers):</strong> Mỗi bước quyết định sở hữu một bộ trọng số $\mathbf{W}_{\text{ind}, i}$ riêng biệt. Bước 1 có thể tập trung phân tích quan hệ giữa Thu Nhập và Vốn Vay; Bước 2 tập trung phân tích Học Vấn và Nghề Nghiệp. Điều này mô phỏng các nhánh rẽ sâu trong Cây Quyết Định (Decision Tree), mang lại dung lượng biểu diễn (capacity) đa dạng cho mô hình.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Callout Mapped from Section IV Flops vs Params -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">⚠️ Điểm Tinh Tế Cần Nhớ Khi Trả Lời Giảng Viên & Phản Biện (Mục 6)</div>
+                <p style="font-weight: 700; color: var(--accent); margin-bottom: 8px;">
+                    "Việc chia sẻ tham số (Shared Layers) có làm giảm thời gian tính toán hoặc số phép tính FLOPs hay không?"
+                </p>
+                <p style="font-size: 0.94rem; line-height: 1.7; color: var(--text-primary); margin: 0;">
+                    <strong>Câu trả lời chính xác:</strong> <span style="color: var(--accent); font-weight: 700;">HOÀN TOÀN KHÔNG!</span> Chia sẻ tham số giúp giảm <strong>dung lượng bộ nhớ mô hình (Model Size / Memory footprint)</strong>, nhưng <strong>số phép tính dấu phẩy động (FLOPs) vẫn giữ nguyên 100%</strong>. Lý do là tại mỗi bước $i$, vector đầu vào $\mathbf{M}[i] \odot \mathbf{f}$ là hoàn toàn khác biệt do mặt nạ chú ý thay đổi. Do đó, phần cứng GPU vẫn phải thực hiện phép nhân ma trận độc lập $N_{\text{steps}}$ lần cho tầng shared đó!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 14: KHỐI SPLIT
+             ============================================================== -->
+        <section id="step-14" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 14 / 18</span>
+                    <span class="step-tag-badge">DECOUPLED OUTPUTS</span>
+                </div>
+            </div>
+            <h2 class="step-title">Khối Split: Cắt Đôi Không Gian Chiều Thành [d[i], a[i]] & Triệt Tiêu Xung Đột Gradient</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">KHỐI SPLIT: NGUỒN GỐC VECTOR h VÀ CÁCH CHẺ ĐÔI [d[i], a[i]]</text>
+
+                    <g transform="translate(80, 100)">
+                        <rect x="0" y="20" width="400" height="90" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2" />
+                        <text x="200" y="12" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12">VECTOR h SAU TẦNG 4 [Chiều H = N_d + N_a = 8 Ô]</text>
+
+                        <g transform="translate(15, 35)">
+                            <rect x="0" y="0" width="42" height="40" rx="3" fill="#0C2836" stroke="#38BDF8" />
+                            <text x="21" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">d₁</text>
+
+                            <rect x="47" y="0" width="42" height="40" rx="3" fill="#0C2836" stroke="#38BDF8" />
+                            <text x="68" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">d₂</text>
+
+                            <rect x="94" y="0" width="42" height="40" rx="3" fill="#0C2836" stroke="#38BDF8" />
+                            <text x="115" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">d₃</text>
+
+                            <rect x="141" y="0" width="42" height="40" rx="3" fill="#0C2836" stroke="#38BDF8" />
+                            <text x="162" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">d_Nd</text>
+
+                            <line x1="187" y1="-10" x2="187" y2="50" stroke="#EF4444" stroke-width="3" stroke-dasharray="4 4" />
+
+                            <rect x="193" y="0" width="42" height="40" rx="3" fill="#24113D" stroke="#C084FC" />
+                            <text x="214" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">a₁</text>
+
+                            <rect x="240" y="0" width="42" height="40" rx="3" fill="#24113D" stroke="#C084FC" />
+                            <text x="261" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">a₂</text>
+
+                            <rect x="287" y="0" width="42" height="40" rx="3" fill="#24113D" stroke="#C084FC" />
+                            <text x="308" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">a₃</text>
+
+                            <rect x="334" y="0" width="42" height="40" rx="3" fill="#24113D" stroke="#C084FC" />
+                            <text x="355" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11">a_Na</text>
+                        </g>
+
+                        <path d="M 400 45 L 460 20 L 510 20" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+                        <path d="M 400 85 L 460 110 L 510 110" fill="none" stroke="#C084FC" stroke-width="2.5" />
+
+                        <rect x="510" y="0" width="280" height="50" rx="6" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="650" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">VECTOR d[i] ∈ ℝ^{N_d}</text>
+                        <text x="650" y="42" text-anchor="middle" fill="#E2E8F0" font-family="Inter" font-size="10">Phục vụ đưa ra quyết định phân loại</text>
+
+                        <rect x="510" y="85" width="280" height="50" rx="6" fill="#24113D" stroke="#C084FC" stroke-width="2" />
+                        <text x="650" y="110" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">VECTOR a[i] ∈ ℝ^{N_a}</text>
+                        <text x="650" y="127" text-anchor="middle" fill="#E2E8F0" font-family="Inter" font-size="10">Dẫn đường chú ý cho bước tiếp theo</text>
+                    </g>
+
+                    <g transform="translate(80, 280)">
+                        <rect width="800" height="95" rx="8" fill="#131B2E" stroke="#38BDF8" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Ý nghĩa phân rã nhiệm vụ:</text>
+                        <text x="20" y="52" fill="#E2E8F0" font-family="Inter" font-size="12">• Vector h của Tầng 4 có chiều dài đúng bằng N_d + N_a. Khối Split chỉ đơn giản là cắt đôi vector này.</text>
+                        <text x="20" y="74" fill="#E2E8F0" font-family="Inter" font-size="12">• Tách đôi [d, a] giúp việc ra quyết định và việc chọn đặc trưng bước sau không bị nhiễu loạn mục tiêu!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học khối phân tách Split Block:
+                    </p>
+                    <p>
+                        Sau khi hoàn thành 4 tầng Feature Transformer, đầu ra là một tensor biểu diễn ẩn kích thước $\mathbf{h}[i] \in \mathbb{R}^{B \times (N_d + N_a)}$. Khối Split thực hiện một phép cắt lát (slicing) trên chiều đặc trưng:
+                    </p>
+                    $$\mathbf{h}[i] \in \mathbb{R}^{B \times (N_d + N_a)} \quad \xrightarrow{\text{Split}} \quad \begin{cases} \mathbf{d}[i] = \mathbf{h}[i]_{[:, 0:N_d]} \in \mathbb{R}^{B \times N_d} & \text{(Nhánh Quyết Định)} \\ \mathbf{a}[i] = \mathbf{h}[i]_{[:, N_d:N_d+N_a]} \in \mathbb{R}^{B \times N_a} & \text{(Nhánh Dẫn Đường Chú Ý)} \end{cases}$$
+                    <p>
+                        <strong>Tại sao không dùng chung một vector cho cả hai mục đích?</strong>
+                    </p>
+                    <p>
+                        Đây là nguyên lý <strong>Phân tách trách nhiệm biểu diễn (Decoupling representations)</strong> nhằm triệt tiêu xung đột gradient (gradient interference):
+                    </p>
+                    <p>
+                        - Nhánh $\mathbf{d}[i]$ chịu áp lực trực tiếp từ hàm mất mát phân loại (Cross-Entropy Loss). Nhiệm vụ sống còn của nó là tổng hợp thông tin để phân loại chính xác mẫu dữ liệu.<br>
+                        - Nhánh $\mathbf{a}[i]$ chịu áp lực từ cơ chế định hướng chú ý. Nhiệm vụ của nó là phát tín hiệu cho Attentive Transformer ở bước sau biết: <em>"Đã khai thác xong nhóm đặc trưng này, bước tới hãy chuyển hướng tìm kiếm sang những cột đặc trưng bổ trợ khác"</em>.
+                    </p>
+                    <p>
+                        Nếu ép dùng chung một vector, gradient của bài toán phân loại và gradient của bài toán chú ý sẽ giằng co nhau, khiến quá trình tối ưu dao động mạnh. Tách làm hai nhánh độc lập giúp mỗi nhánh toàn tâm toàn ý tối ưu chức năng chuyên biệt.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Hand Calculation Mapped from Section V -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">📝 Ví Dụ Số Học Phép Tách Chiều (Mục 7)</div>
+                <div class="hand-calc-box">
+                    <p>Cấu hình mạng: $N_d = 2, N_a = 3 \implies \text{Tổng số chiều } H = 2 + 3 = 5$.</p>
+                    <p>Giả sử đầu ra sau Feature Transformer là vector 5 chiều: $h = [1.2, \quad -0.5, \quad 0.8, \quad 1.5, \quad -0.2]$.</p>
+                    <p>- $N_d = 2$ phần tử đầu tiên: $\mathbf{d}[i] = [1.2, \quad -0.5]$ (Chuyển sang Decision Aggregation).</p>
+                    <p>- $N_a = 3$ phần tử tiếp theo: $\mathbf{a}[i] = [0.8, \quad 1.5, \quad -0.2]$ (Chuyển sang Attentive Transformer $i+1$).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 15: ĐƯỜNG ĐI CỦA a[i]
+             ============================================================== -->
+        <section id="step-15" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 15 / 18</span>
+                    <span class="step-tag-badge">FEEDBACK HIGHWAY</span>
+                </div>
+            </div>
+            <h2 class="step-title">Đường Đi Của a[i]: Vòng Lặp Phản Hồi Sang Attentive Transformer Bước [i+1]</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 380" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">ĐƯỜNG ĐI CỦA a[i]: VÒNG HỒI QUY DẪN ĐƯỜNG CHO STEP [i+1]</text>
+
+                    <g transform="translate(100, 95)">
+                        <rect x="0" y="40" width="190" height="70" rx="8" fill="#131B2E" stroke="#C084FC" stroke-width="2" />
+                        <text x="95" y="68" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">FEATURE TR. STEP [i]</text>
+                        <text x="95" y="90" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">Sinh ra vector a[i]</text>
+
+                        <path d="M 190 75 C 290 75, 310 0, 480 0 C 620 0, 650 75, 720 75" fill="none" stroke="#A855F7" stroke-width="3" stroke-dasharray="8 4" />
+                        <text x="450" y="25" text-anchor="middle" fill="#D8B4FE" font-family="JetBrains Mono" font-size="12" font-weight="700">VÒNG HỒI QUY: a[i] dẫn đường</text>
+
+                        <rect x="540" y="40" width="220" height="70" rx="8" fill="#24113D" stroke="#A855F7" stroke-width="2" />
+                        <text x="650" y="68" text-anchor="middle" fill="#D8B4FE" font-family="JetBrains Mono" font-size="12" font-weight="700">ATTENTIVE TR. STEP [i+1]</text>
+                        <text x="650" y="90" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="11">Nhận a[i] để tạo mặt nạ M[i+1]</text>
+                    </g>
+
+                    <g transform="translate(100, 250)">
+                        <rect width="760" height="110" rx="8" fill="#1A1528" stroke="#7C3AED" />
+                        <text x="20" y="30" fill="#D8B4FE" font-family="Inter" font-size="13" font-weight="700">Tại sao Attentive Transformer bước sau cần a[i]?</text>
+                        <text x="20" y="55" fill="#E2E8F0" font-family="Inter" font-size="12">• Vector $a[i]$ tóm tắt toàn bộ bối cảnh những thuộc tính mà mạng đã khai thác được ở bước $i$.</text>
+                        <text x="20" y="77" fill="#E2E8F0" font-family="Inter" font-size="12">• Nhờ có $a[i]$, bước tiếp theo sẽ biết nên tránh các thuộc tính đã dùng quá nhiều và ưu tiên chọn các đặc trưng mới còn thiếu.</text>
+                        <text x="20" y="97" fill="#A855F7" font-family="JetBrains Mono" font-size="11">→ Tạo nên chuỗi suy luận tuần tự nhiều bước (Sequential Multi-step Processing)!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Cầu nối thông tin tuần tự khép kín giữa các bước quyết định:
+                    </p>
+                    <p>
+                        Vector $\mathbf{a}[i]$ không tham gia vào phép tính kết quả phân loại cuối cùng, mà đi theo một vòng hồi quy (feedback loop) quay ngược lại làm tín hiệu điều khiển cho khối Attentive Transformer ở bước $i+1$.
+                    </p>
+                    <p>
+                        Khối Attentive Transformer nhận vector $\mathbf{a}[i-1]$ từ bước trước, kết hợp với ma trận tích lũy Prior Scales $\mathbf{P}[i-1]$ (ghi nhớ tổng mức độ chú ý đã sử dụng trên từng đặc trưng qua các bước trước theo công thức $\mathbf{P}[i] = \prod_{j=1}^i (\gamma - \mathbf{M}[j])$).
+                    </p>
+                    <p>
+                        Nhờ tín hiệu dẫn đường $\mathbf{a}[i]$, Attentive Transformer bước sau hiểu được bối cảnh: <em>"Bước trước mô hình đã sử dụng những đặc trưng nào, thông tin gì đã được học, và hiện tại còn thiếu những khía cạnh nào để đưa ra kết luận chắc chắn"</em>. Từ đó, mặt nạ mới $\mathbf{M}[i+1]$ sẽ tự động dời sự tập trung sang các cột dữ liệu bổ trợ khác, tạo nên cơ chế suy luận tuần tự nhiều bước tương tự như cách con người lần giở từng trang hồ sơ để kiểm tra bằng chứng.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 16: ĐƯỜNG ĐI CỦA d[i] & RELU
+             ============================================================== -->
+        <section id="step-16" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 16 / 18</span>
+                    <span class="step-tag-badge">POSITIVE EVIDENCE FILTER</span>
+                </div>
+            </div>
+            <h2 class="step-title">Đường Đi Của d[i]: Bộ Lọc ReLU Loại Bỏ Giá Trị Âm & Cơ Chế Bỏ Phiếu Dương</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">ĐƯỜNG ĐI CỦA d[i]: BỘ LỌC RELU LOẠI BỎ GIÁ TRỊ ÂM</text>
+
+                    <g transform="translate(100, 100)">
+                        <rect x="0" y="10" width="180" height="160" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="90" y="35" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">Vector d[i] Thô</text>
+                        <text x="90" y="70" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="15">d[1] = +2.40</text>
+                        <text x="90" y="105" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="15">d[2] = -1.50 ❌</text>
+                        <text x="90" y="140" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="15">d[3] = +0.80</text>
+
+                        <line x1="190" y1="90" x2="270" y2="90" stroke="#38BDF8" stroke-width="2" />
+
+                        <rect x="270" y="30" width="180" height="120" rx="8" fill="#131B2E" stroke="#38BDF8" stroke-width="2" />
+                        <text x="360" y="65" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">HÀM RELU</text>
+                        <text x="360" y="95" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">max(0, d[i])</text>
+                        <text x="360" y="125" text-anchor="middle" fill="#94A3B8" font-family="Inter" font-size="10">Lọc sạch các giá trị âm</text>
+
+                        <line x1="460" y1="90" x2="540" y2="90" stroke="#10B981" stroke-width="2" />
+
+                        <rect x="540" y="10" width="200" height="160" rx="8" fill="#0F2D24" stroke="#10B981" stroke-width="2" />
+                        <text x="640" y="35" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="12" font-weight="700">Vector Sau ReLU</text>
+                        <text x="640" y="70" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="15" font-weight="700">+2.40 (Giữ nguyên)</text>
+                        <text x="640" y="105" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="15" font-weight="700">0.00 (Triệt tiêu số âm)</text>
+                        <text x="640" y="140" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="15" font-weight="700">+0.80 (Giữ nguyên)</text>
+                    </g>
+
+                    <g transform="translate(100, 290)">
+                        <rect width="740" height="95" rx="8" fill="#1E293B" stroke="#475569" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Triết lý toán học của phép lọc ReLU:</text>
+                        <text x="20" y="52" fill="#E2E8F0" font-family="Inter" font-size="12">• Mỗi bước quyết định đại diện cho một mệnh đề chứng minh. Giá trị âm mang ý nghĩa "không tìm thấy bằng chứng phù hợp".</text>
+                        <text x="20" y="74" fill="#E2E8F0" font-family="Inter" font-size="12">• Việc san bằng số âm về 0 bảo đảm các bước chỉ bổ sung bằng chứng tích cực vào tổng thể mà không làm phá hủy kết quả của bước khác.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học cơ chế bỏ phiếu tích cực (Positive Evidence Voting):
+                    </p>
+                    <p>
+                        Vector đóng góp quyết định thô $\mathbf{d}[i] \in \mathbb{R}^{B \times N_d}$ sau khối Split không được cộng thẳng ngay lập tức, mà bắt buộc phải đi qua hàm kích hoạt $\text{ReLU}$:
+                    </p>
+                    $$\mathbf{d}[i]_{\text{active}} = \mathrm{ReLU}(\mathbf{d}[i]) = \max(0, \mathbf{d}[i])$$
+                    <p>
+                        <strong>Tại sao lại cần áp dụng ReLU lên $\mathbf{d}[i]$ trước khi cộng dồn?</strong>
+                    </p>
+                    <p>
+                        Hàm $\text{ReLU}(z) = \max(0, z)$ đóng vai trò là một <strong>bộ lọc bằng chứng tích cực (positive evidence filter)</strong>:
+                    </p>
+                    <p>
+                        - Nếu một chiều $d[i]_j > 0$: Điều này biểu thị rằng tại bước $i$, tập đặc trưng được chọn lọc đã phát hiện ra các bằng chứng có giá trị xác thực cho một mẫu quyết định cụ thể. Tín hiệu dương này được giữ nguyên biên độ để đóng góp vào tổng phiếu bầu chung.<br>
+                        - Nếu một chiều $d[i]_j \le 0$: Điều này có nghĩa là bước $i$ không tìm thấy bằng chứng phù hợp (hoặc tập thuộc tính hiện tại không chứa thông tin hữu ích cho chiều đó). Hàm ReLU lập tức dập tắt nó về chính xác số $0$.
+                    </p>
+                    <p>
+                        Nếu không có ReLU, các giá trị âm ngẫu nhiên xuất hiện ở các bước kém tự tin có thể triệt tiêu (cancel out) các bằng chứng tích cực mà những bước khác đã dày công trích xuất được. Nhờ phép lọc ReLU, mỗi bước chỉ có thể làm tăng thêm độ tự tin cho phán quyết, tuyệt đối không phá hủy tri thức của các bước khác.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 17: DECISION AGGREGATION
+             ============================================================== -->
+        <section id="step-17" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 17 / 18</span>
+                    <span class="step-tag-badge">MULTI-STEP AGGREGATION</span>
+                </div>
+            </div>
+            <h2 class="step-title">Cơ Chế Decision Aggregation: Cộng Dồn Tuyệt Vời Của TabNet (Sum vs Concat)</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 400" class="whiteboard-svg">
+                    <text x="480" y="45" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">NGUỒN GỐC 3 STEP & CƠ CHẾ CỘNG DỒN DECISION AGGREGATION</text>
+
+                    <g transform="translate(100, 85)">
+                        <rect x="0" y="15" width="220" height="38" rx="6" fill="#131B2E" stroke="#38BDF8" />
+                        <text x="110" y="38" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">Step 1: ReLU(d[1]) = [2.0, 0.0]</text>
+
+                        <text x="110" y="72" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="16">+</text>
+
+                        <rect x="0" y="82" width="220" height="38" rx="6" fill="#131B2E" stroke="#A855F7" />
+                        <text x="110" y="105" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">Step 2: ReLU(d[2]) = [0.0, 3.0]</text>
+
+                        <text x="110" y="139" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="16">+</text>
+
+                        <rect x="0" y="149" width="220" height="38" rx="6" fill="#131B2E" stroke="#F59E0B" />
+                        <text x="110" y="172" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="12" font-weight="700">Step 3: ReLU(d[3]) = [1.0, 2.0]</text>
+
+                        <line x1="230" y1="100" x2="320" y2="100" stroke="#10B981" stroke-width="3" />
+
+                        <circle cx="360" cy="100" r="35" fill="#0F2D24" stroke="#10B981" stroke-width="3" />
+                        <text x="360" y="110" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono" font-size="30" font-weight="700">∑</text>
+
+                        <line x1="405" y1="100" x2="490" y2="100" stroke="#10B981" stroke-width="3" />
+
+                        <rect x="490" y="60" width="270" height="85" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="2.5" />
+                        <text x="625" y="90" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="13" font-weight="700">VECTOR TỔNG d_out ∈ ℝ^{N_d}</text>
+                        <text x="625" y="122" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="18" font-weight="800">[ 3.0, 5.0 ]</text>
+                    </g>
+
+                    <g transform="translate(100, 290)">
+                        <rect width="760" height="95" rx="8" fill="#18181B" stroke="#334155" />
+                        <text x="20" y="28" fill="#34D399" font-family="Inter" font-size="13" font-weight="700">Tại sao dùng Phép Cộng (Sum) thay vì Nối Chuỗi (Concat)?</text>
+                        <text x="20" y="52" fill="#E2E8F0" font-family="Inter" font-size="12">• Nếu dùng Concat, kích thước đầu ra sẽ là N_steps × N_d, khiến tầng phân loại cuối bị phình to khủng khiếp khi tăng số bước.</text>
+                        <text x="20" y="74" fill="#E2E8F0" font-family="Inter" font-size="12">• Dùng phép cộng (Sum) giữ kích thước d_out luôn cố định ở N_d, đồng thời mô phỏng cơ chế cộng dồn quyết định của các mô hình Boosting.</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học cơ chế tích lũy quyết định tổng thể (Decision Aggregation):
+                    </p>
+                    <p>
+                        Đây là chặng tổng kết của bộ mã hóa TabNet, lấy cảm hứng trực tiếp từ nguyên lý của các thuật toán Rừng Cây Quyết Định (Random Forest, Gradient Boosting Tree) — nơi mỗi cây đưa ra một đóng góp nhỏ và kết quả cuối cùng là tổng hợp gia số từ toàn bộ các cây:
+                    </p>
+                    $$\boxed{ \mathbf{d}_{\text{out}} = \sum_{i=1}^{N_{\text{steps}}} \mathrm{ReLU}(\mathbf{d}[i]) }$$
+                    <p>
+                        <strong>So sánh bản chất: Phép Cộng (Summation) vs Nối Chuỗi (Concatenation):</strong>
+                    </p>
+                    <p>
+                        - <strong>Nếu Nối Chuỗi (Concatenation):</strong> Vector đầu ra sẽ có dạng $[\mathbf{d}[1], \mathbf{d}[2], \dots, \mathbf{d}[N_{\text{steps}}]]$ với số chiều là $(N_{\text{steps}} \times N_d)$. Khi đó, ma trận phân loại cuối cùng $\mathbf{W}_{\text{final}} \in \mathbb{R}^{C \times (N_{\text{steps}} N_d)}$ sẽ bị phình to tuyến tính theo số bước. Khi kỹ sư muốn tăng $N_{\text{steps}}$ để mô hình suy luận sâu hơn, số lượng tham số ở tầng cuối sẽ nổ tung, dẫn đến nguy cơ quá khớp nghiêm trọng.<br>
+                        - <strong>Nếu Dùng Phép Cộng (Summation):</strong> Vector $\mathbf{d}_{\text{out}}$ luôn cố định ở số chiều $N_d$, hoàn toàn độc lập với việc mô hình chạy $3, 5$ hay $10$ bước! Lớp phân loại cuối cùng giữ được kích thước tối giản, đồng thời kế thừa trọn vẹn mô hình cộng (additive model) của Gradient Boosting: <em>"Mỗi bước ra quyết định đóng góp một lượng gia tăng độc lập vào phán quyết chung"</em>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP 18: TẦNG PHÂN LOẠI TUYẾN TÍNH & SOFTMAX
+             ============================================================== -->
+        <section id="step-18" class="lecture-step-card">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge">BƯỚC 18 / 18</span>
+                    <span class="step-tag-badge">CLASSIFICATION HEAD & SOFTMAX</span>
+                </div>
+            </div>
+            <h2 class="step-title">Tầng Phân Loại Tuyến Tính W_final & Phán Quyết Softmax: Tính Tay Trọn Vẹn Từ A Đến Z</h2>
+
+            <div class="whiteboard-stage">
+                <svg viewBox="0 0 960 410" class="whiteboard-svg">
+                    <text x="480" y="40" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" letter-spacing="1">TẦNG PHÂN LOẠI TUYẾN TÍNH W_final & PHÁN QUYẾT SOFTMAX</text>
+
+                    <g transform="translate(60, 75)">
+                        <rect x="0" y="30" width="130" height="90" rx="8" fill="#0C2836" stroke="#38BDF8" stroke-width="2" />
+                        <text x="65" y="60" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="12" font-weight="700">d_out</text>
+                        <text x="65" y="90" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">[ 3.0, 5.0 ]</text>
+
+                        <text x="160" y="80" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="20">×</text>
+
+                        <rect x="190" y="15" width="180" height="120" rx="8" fill="#1E293B" stroke="#C084FC" stroke-width="2" />
+                        <text x="280" y="42" text-anchor="middle" fill="#C084FC" font-family="JetBrains Mono" font-size="12" font-weight="700">MA TRẬN W_final</text>
+                        <text x="280" y="75" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">[ +1.0, -0.5 ]</text>
+                        <text x="280" y="105" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="13">[ -0.5, +1.0 ]</text>
+
+                        <text x="400" y="80" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="20">=</text>
+
+                        <rect x="430" y="20" width="160" height="110" rx="8" fill="#131B2E" stroke="#F59E0B" stroke-width="2" />
+                        <text x="510" y="50" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="12" font-weight="700">LOGITS (z)</text>
+                        <text x="510" y="80" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z₁ = +0.50</text>
+                        <text x="510" y="108" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14">z₂ = +3.50</text>
+
+                        <line x1="600" y1="75" x2="650" y2="75" stroke="#10B981" stroke-width="2" />
+
+                        <rect x="650" y="10" width="210" height="135" rx="8" fill="#0B132B" stroke="#10B981" stroke-width="2" />
+                        <text x="755" y="35" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="12" font-weight="700">XÁC SUẤT SOFTMAX</text>
+                        
+                        <text x="670" y="65" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">Class 1: 4.74%</text>
+                        <rect x="670" y="72" width="170" height="8" rx="4" fill="#1E293B" />
+                        <rect x="670" y="72" width="8" height="8" rx="4" fill="#EF4444" />
+
+                        <text x="670" y="102" fill="#34D399" font-family="JetBrains Mono" font-size="11" font-weight="700">Class 2: 95.26% ★</text>
+                        <rect x="670" y="110" width="170" height="10" rx="5" fill="#1E293B" />
+                        <rect x="670" y="110" width="162" height="10" rx="5" fill="#10B981" />
+                    </g>
+
+                    <g transform="translate(60, 260)">
+                        <rect width="840" height="115" rx="8" fill="#0C2836" stroke="#38BDF8" />
+                        <text x="20" y="28" fill="#38BDF8" font-family="Inter" font-size="13" font-weight="700">Công thức tính tay chi tiết của hàm Softmax:</text>
+                        <text x="20" y="55" fill="#E2E8F0" font-family="JetBrains Mono" font-size="12">P(Class 1) = e^{0.50} / (e^{0.50} + e^{3.50}) = 1.649 / (1.649 + 33.115) = 4.74%</text>
+                        <text x="20" y="80" fill="#34D399" font-family="JetBrains Mono" font-size="12" font-weight="700">P(Class 2) = e^{3.50} / (e^{0.50} + e^{3.50}) = 33.115 / 34.764 = 95.26% ★</text>
+                        <text x="20" y="102" fill="#A7F3D0" font-family="Inter" font-size="11">→ Mô hình đưa ra phán quyết: Mẫu dữ liệu thuộc về Lớp 2 với xác suất tin cậy 95.26%!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Speech Presentation Narration -->
+            <div class="speech-script-card">
+                <div class="speech-script-label">🎙️ Kịch Bản Thuyết Minh & Giảng Giải Tự Nhiên</div>
+                <div class="script-body">
+                    <p class="script-lead">
+                        Giải phẫu toán học bước cuối cùng: Ánh xạ tuyến tính sang không gian nhãn và tính xác suất Softmax.
+                    </p>
+                    <p>
+                        Từ vector tổng hợp quyết định $\mathbf{d}_{\text{out}} \in \mathbb{R}^{N_d}$, mô hình chỉ cần một phép nhân tuyến tính duy nhất qua ma trận trọng số $\mathbf{W}_{\text{final}} \in \mathbb{R}^{C \times N_d}$ (với $C$ là số lớp mục tiêu):
+                    </p>
+                    $$\text{Logits} = \mathbf{W}_{\text{final}} \mathbf{d}_{\text{out}}$$
+                    <p>
+                        - Đối với bài toán hồi quy (Regression): Kết quả dự đoán số thực chính là $\hat{y} = \mathbf{W}_{\text{final}} \mathbf{d}_{\text{out}}$.<br>
+                        - Đối với bài toán phân loại đa lớp (Classification): Vector Logits được chuẩn hóa qua hàm Softmax để sinh ra phân phối xác suất hợp lệ: $\hat{y} = \text{softmax}(\mathbf{W}_{\text{final}} \mathbf{d}_{\text{out}})$.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technical Deep Content Mapped from Section V Hand Calculation -->
+            <div class="technical-deep-box">
+                <div class="technical-deep-title">📝 Ví Dụ Tính Tay Số Học Trọn Vẹn Từ A Đến Z (Mục 8)</div>
+                <div class="hand-calc-box">
+                    <p>Giả sử mô hình TabNet được cấu hình với $N_{\text{steps}} = 3$ bước và số chiều quyết định $N_d = 2$. Các vector quyết định thô thu được tại từng bước là:</p>
+                    $$\mathbf{d}[1] = [2.0, \quad -1.0], \qquad \mathbf{d}[2] = [-0.5, \quad 3.0], \qquad \mathbf{d}[3] = [1.0, \quad 2.0]$$
+
+                    <div style="margin: 10px 0; padding: 10px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 1: Áp dụng bộ lọc ReLU loại bỏ các giá trị âm:</strong>
+                        <ul>
+                            <li>$\text{ReLU}(\mathbf{d}[1]) = [\max(0, 2.0), \quad \max(0, -1.0)] = [2.0, \quad 0.0]$</li>
+                            <li>$\text{ReLU}(\mathbf{d}[2]) = [\max(0, -0.5), \quad \max(0, 3.0)] = [0.0, \quad 3.0]$</li>
+                            <li>$\text{ReLU}(\mathbf{d}[3]) = [\max(0, 1.0), \quad \max(0, 2.0)] = [1.0, \quad 2.0]$</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin: 10px 0; padding: 10px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 2: Cộng dồn tích lũy Decision Aggregation:</strong>
+                        $$\mathbf{d}_{\text{out}} = [2.0, \quad 0.0] + [0.0, \quad 3.0] + [1.0, \quad 2.0] = \mathbf{[3.0, \quad 5.0]}$$
+                    </div>
+
+                    <div style="margin: 10px 0; padding: 10px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 3: Chiếu qua ma trận phân loại $\mathbf{W}_{\text{final}}$ (bài toán 2 lớp $C=2$):</strong>
+                        $$\mathbf{W}_{\text{final}} = \begin{bmatrix} 1.0 & -0.5 \\ -0.5 & 1.0 \end{bmatrix} \implies \text{Logits} = \begin{bmatrix} 1.0 \cdot 3.0 - 0.5 \cdot 5.0 \\ -0.5 \cdot 3.0 + 1.0 \cdot 5.0 \end{bmatrix} = \begin{bmatrix} 3.0 - 2.5 \\ -1.5 + 5.0 \end{bmatrix} = \mathbf{\begin{bmatrix} 0.50 \\ 3.50 \end{bmatrix}}$$
+                    </div>
+
+                    <div style="margin: 10px 0; padding: 10px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+                        <strong>Bước 4: Tính phân phối xác suất qua hàm Softmax:</strong>
+                        $$e^{0.50} \approx 1.6487, \qquad e^{3.50} \approx 33.1154 \implies \text{Tổng Mẫu Số} = 1.6487 + 33.1154 = 34.7641$$
+                        $$P(\text{Lớp 1}) = \frac{1.6487}{34.7641} \approx \mathbf{4.74\%}$$
+                        $$P(\text{Lớp 2}) = \frac{33.1154}{34.7641} \approx \mathbf{95.26\%}$$
+                    </div>
+                    <p style="font-weight: 700; color: var(--data-4); margin-top: 8px;">
+                        👉 Kết luận: Toàn bộ quá trình tính toán đưa ra phán quyết: Mẫu dữ liệu thuộc về Lớp 2 với độ tin cậy áp đảo 95.26%! Chu trình từ thuộc tính thô đến dự đoán cuối cùng được kết thúc một cách trọn vẹn và nhất quán.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             STEP SUMMARY: 5 CÂU HỎI TRỌNG TÂM CHO NHÓM THẢO LUẬN
+             ============================================================== -->
+        <section id="step-summary" class="lecture-step-card" style="border: 2px solid var(--data-1);">
+            <div class="step-header">
+                <div class="step-badge-group">
+                    <span class="step-num-badge" style="background: var(--data-3);">TỔNG KẾT NHÓM</span>
+                    <span class="step-tag-badge">5 CÂU HỎI VẤN ĐÁP CỐT LÕI</span>
+                </div>
+            </div>
+            <h2 class="step-title">5 Câu Hỏi Trọng Tâm Để Nhóm Tự Kiểm Tra Mức Độ Nắm Bắt Bản Chất</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 20px;">
+                <div class="group-discussion-box" style="margin: 0;">
+                    <div class="group-discussion-title">1. Feature Transformer có chọn đặc trưng không?</div>
+                    <div class="group-discussion-content">
+                        <strong>Không.</strong> Khối Attentive Transformer mới là bộ phận tạo mặt nạ $\mathbf{M}[i]$ để chọn đặc trưng. Feature Transformer chỉ nhận vector thưa $\mathbf{M}[i] \odot \mathbf{f}$ và học các tương tác phi tuyến tính bậc cao.
+                    </div>
+                </div>
+
+                <div class="group-discussion-box" style="margin: 0;">
+                    <div class="group-discussion-title">2. Tại sao GLU không bị "chết nơ-ron" như ReLU?</div>
+                    <div class="group-discussion-content">
+                        Vì đạo hàm riêng theo nhánh dữ liệu bằng $\sigma(z_B)$. Do hàm Sigmoid luôn nhận giá trị dương ngặt ($\sigma > 0$ trên mọi số thực hữu hạn), gradient luôn có đường truyền thông suốt để cập nhật trọng số phía trước.
+                    </div>
+                </div>
+
+                <div class="group-discussion-box" style="margin: 0;">
+                    <div class="group-discussion-title">3. Tại sao hệ số Residual phải là $\sqrt{0.5}$?</div>
+                    <div class="group-discussion-content">
+                        Vì tổng 2 biến độc lập có phương sai $1.0 + 1.0 = 2.0$. Hệ số co giãn $c$ cần thỏa mãn $c^2 \times 2.0 = 1.0 \implies c = \sqrt{0.5} \approx 0.7071$ để bảo toàn phương sai đúng bằng $1.00$ qua mọi tầng sâu.
+                    </div>
+                </div>
+
+                <div class="group-discussion-box" style="margin: 0;">
+                    <div class="group-discussion-title">4. Tầng Shared có làm giảm FLOPs không?</div>
+                    <div class="group-discussion-content">
+                        <strong>Không giảm FLOPs.</strong> Vì ở mỗi bước vector đầu vào khác nhau do mặt nạ chú ý thay đổi, GPU vẫn phải nhân ma trận đầy đủ $N_{\text{steps}}$ lần. Tầng Shared chỉ giúp tiết kiệm hơn $40\%$ dung lượng bộ nhớ tham số (RAM/VRAM).
+                    </div>
+                </div>
+
+                <div class="group-discussion-box" style="margin: 0;">
+                    <div class="group-discussion-title">5. Tại sao dùng phép cộng (Sum) thay vì Nối Chuỗi (Concat)?</div>
+                    <div class="group-discussion-content">
+                        Phép cộng giữ kích thước vector đầu ra cố định ở $N_d$ (không phụ thuộc số bước), giữ cho ma trận phân loại cuối cùng $\mathbf{W}_{\text{final}}$ tối giản, chống overfitting và kế thừa hoàn hảo mô hình cộng của Boosting.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/scrollspy.js"></script>
+    <script>
+        function renderMathSafe() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false,
+                    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMathSafe();
+        });
+
+        window.addEventListener('load', () => {
+            renderMathSafe();
+        });
+    </script>
+</body>
+</html>

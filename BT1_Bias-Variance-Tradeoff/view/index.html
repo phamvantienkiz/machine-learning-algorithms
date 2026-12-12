@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khảo Sát & Giải Mã Lý Thuyết: Bias-Variance Tradeoff | CSS229 - UIT</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- KaTeX for Perfect Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Chart.js for 2D Interactive Plotting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Three.js for 3D Error Surface Visualization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-200">
+
+  <!-- TOP HEADER / HERO -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white shadow-xl border-b border-indigo-800/40 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/30 border border-blue-400/30">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-blue-500/20 text-blue-300 rounded border border-blue-400/20">CSS229 - UIT</span>
+            <span class="text-xs text-slate-300">Lý thuyết & Thuật toán Học máy</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            Chuyên Đề: Bias-Variance Tradeoff & Bài Tập 1
+          </h1>
+        </div>
+      </div>
+
+      <!-- Quick Status Badges -->
+      <div class="flex items-center gap-2 text-xs">
+        <div class="px-3 py-1.5 bg-slate-800/80 rounded-lg border border-slate-700 text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-blue-400"></i>
+          <span>Trọng tâm: Slide 58 - 68</span>
+        </div>
+        <div class="px-3 py-1.5 bg-amber-500/10 rounded-lg border border-amber-500/30 text-amber-300 flex items-center gap-2">
+          <i class="fa-solid fa-clock text-amber-400"></i>
+          <span>Deadline BT1: 11/10/2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-1">
+      <nav class="flex space-x-1 sm:space-x-3 overflow-x-auto no-scrollbar border-t border-slate-800/60 pt-1" aria-label="Tabs">
+        <button data-tab="tab-theory" class="tab-btn active px-4 py-2.5 text-sm font-medium rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-landmark text-blue-500"></i>
+          1. Khung Lý Thuyết Cốt Lõi
+        </button>
+        <button data-tab="tab-derivation" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-square-root-variable text-emerald-400"></i>
+          2. Khai Triển Toán Học Bias-Variance
+        </button>
+        <button data-tab="tab-slides" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-magnifying-glass-chart text-amber-400"></i>
+          3. Deep Dive Slide 58 - 68 (Focus)
+        </button>
+        <button data-tab="tab-exercise" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-list-check text-rose-400"></i>
+          4. Giải Mã Yêu Cầu Bài Tập 1
+        </button>
+        <button data-tab="tab-lab" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-flask text-purple-400"></i>
+          5. Phòng Thí Nghiệm Trực Quan & 3D
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: KHUNG LÝ THUYẾT CỐT LÕI              -->
+    <!-- ========================================== -->
+    <div id="tab-theory" class="tab-pane space-y-8">
+      <!-- Section Header -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg">1</span>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Khung Lý Thuyết Toán Học về Học Có Giám Sát (Supervised Learning Framework)</h2>
+              <p class="text-sm text-slate-500">Nền tảng slide trang 2 - 17: Bản chất của bài toán ước lượng và hai loại sai số</p>
+            </div>
+          </div>
+          <button class="view-slide-btn text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition flex items-center gap-1.5" data-slide="4" data-title="Theoretical Framework Diagram (Slide 4)">
+            <i class="fa-regular fa-image"></i> Xem Slide Gốc 4 & 15
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <!-- Card 1 -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div class="flex items-center gap-2 font-semibold text-slate-800 text-base mb-2">
+              <i class="fa-solid fa-bullseye text-blue-600"></i>
+              Hàm Mục Tiêu Ẩn (Target Function)
+            </div>
+            <p class="text-sm text-slate-600 mb-3">
+              Giả định luôn tồn tại một ánh xạ quy luật khách quan từ không gian thuộc tính $\mathcal{X}$ sang không gian kết quả $\mathcal{Y}$:
+            </p>
+            <div class="light-math-box text-center font-mono text-sm">
+              $$f: \mathcal{X} \to \mathcal{Y} \quad \text{(hoàn toàn ẩn / unknown)}$$
+            </div>
+            <p class="text-xs text-slate-500 mt-2">
+              Mục tiêu của chúng ta là tìm một mô hình xấp xỉ $\hat{f}(x)$ sao cho $\hat{f} \approx f$ trên toàn bộ không gian dữ liệu.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div class="flex items-center gap-2 font-semibold text-slate-800 text-base mb-2">
+              <i class="fa-solid fa-database text-emerald-600"></i>
+              Tập Dữ Liệu (Dataset $\mathcal{D}$)
+            </div>
+            <p class="text-sm text-slate-600 mb-3">
+              Ta chỉ có trong tay một tập quan sát hữu hạn gồm $n$ mẫu được lấy mẫu từ phân phối $P$:
+            </p>
+            <div class="light-math-box text-center font-mono text-sm">
+              $$\mathcal{D} = \{(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)\}$$
+            </div>
+            <p class="text-xs text-slate-500 mt-2">
+              Tập huấn luyện (In-sample $\mathcal{D}_{in}$) dùng để học; tập kiểm thử (Out-of-sample $\mathcal{D}_{out}$) dùng để đánh giá độ tổng quát hóa.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div class="flex items-center gap-2 font-semibold text-slate-800 text-base mb-2">
+              <i class="fa-solid fa-cogs text-purple-600"></i>
+              Mô Hình Học (Learning Model)
+            </div>
+            <p class="text-sm text-slate-600 mb-3">
+              Sự kết hợp giữa <strong>Lớp giả thuyết (Hypothesis Set $\mathcal{H}$)</strong> và <strong>Thuật toán tối ưu ($\mathcal{A}$)</strong>:
+            </p>
+            <div class="light-math-box text-center font-mono text-sm">
+              $$\mathcal{H} = \{h_1, h_2, \dots\}, \quad \mathcal{A}(\mathcal{D}) \implies \hat{f} \in \mathcal{H}$$
+            </div>
+            <p class="text-xs text-slate-500 mt-2">
+              Ví dụ: $\mathcal{H}$ là tập các đa thức bậc $d$, thuật toán $\mathcal{A}$ là Ordinary Least Squares (OLS).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-sample vs Out-of-sample -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-md uppercase">So Sánh Trọng Tâm</span>
+            <h3 class="text-xl font-bold text-slate-900">In-sample Error ($E_{in}$) vs Out-of-sample Error ($E_{out}$)</h3>
+          </div>
+
+          <div class="space-y-4 text-sm text-slate-700">
+            <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200">
+              <div class="font-bold text-blue-900 flex items-center justify-between">
+                <span>1. In-sample Error: $E_{in}(\hat{f})$ (Sai số trên tập huấn luyện)</span>
+                <span class="text-xs px-2 py-0.5 bg-blue-200 text-blue-900 rounded font-normal">Memorization</span>
+              </div>
+              <p class="mt-1 text-slate-600">Đo lường sai số trung bình thực nghiệm trên các điểm đã thấy trong tập $\mathcal{D}_{in}$:</p>
+              <div class="light-math-box text-center my-2 font-mono">
+                $$E_{in}(\hat{f}) = \frac{1}{n} \sum_{i=1}^n \text{err}(\hat{f}(x_i), y_i)$$
+              </div>
+              <p class="text-xs text-slate-500">Mô hình có thể dễ dàng ép $E_{in} \to 0$ bằng cách tăng bậc đa thức (học vẹt toàn bộ các điểm train).</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+              <div class="font-bold text-rose-900 flex items-center justify-between">
+                <span>2. Out-of-sample Error: $E_{out}(\hat{f})$ (Sai số trên điểm mới)</span>
+                <span class="text-xs px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-normal">Generalization</span>
+              </div>
+              <p class="mt-1 text-slate-600">Kỳ vọng toán học của sai số trên toàn bộ không gian dữ liệu chưa từng thấy $\mathcal{X}$:</p>
+              <div class="light-math-box text-center my-2 font-mono">
+                $$E_{out}(\hat{f}) = \mathbb{E}_{X} \left[ \text{err}(\hat{f}(x), f(x)) \right]$$
+              </div>
+              <p class="text-xs text-slate-500">
+                Đây là đại lượng <strong>thuần túy lý thuyết</strong> vì ta không có toàn bộ không gian dữ liệu vô hạn. Trong thực nghiệm, ta xấp xỉ $E_{out}$ bằng $\hat{E}_{out}$ trên tập kiểm thử độc lập (Test Set).
+              </p>
+            </div>
+
+            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-800">
+              <strong>Mục tiêu tối thượng của Machine Learning:</strong> Ta muốn $E_{out} \approx 0$. Để đạt được điều này cần hai bước:
+              <br>• Thực nghiệm: $E_{in} \approx 0$ (mô hình fit tốt tập học).
+              <br>• Lý thuyết: $E_{out} \approx E_{in}$ (mô hình không bị Overfitting).
+            </div>
+          </div>
+        </div>
+
+        <!-- Dartboard Bias-Variance Visualizer -->
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="px-2.5 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded-md uppercase">Trực Quan Hóa Ẩn Dụ</span>
+                <h3 class="text-xl font-bold text-slate-900">Mô Hình Bia Bắn (Dartboard Analogy)</h3>
+              </div>
+              <button class="view-slide-btn text-xs px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg" data-slide="31" data-title="Dartboard Bias & Variance (Slide 31)">
+                <i class="fa-regular fa-image"></i> Slide 31
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+              Mỗi phát bắn đại diện cho một mô hình $\hat{f}^{(\mathcal{D})}$ được huấn luyện từ một tập dữ liệu ngẫu nhiên $\mathcal{D}$. Hồng tâm màu đỏ là chân lý (Target Function $f$).
+            </p>
+
+            <!-- 2x2 Grid Dartboard -->
+            <div class="grid grid-cols-2 gap-4 text-center">
+              <!-- Low Bias, Low Var -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="w-24 h-24 mx-auto relative rounded-full bg-slate-200 flex items-center justify-center border-2 border-slate-300">
+                  <div class="w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-rose-500"></div>
+                  </div>
+                  <!-- Shots clustered in center -->
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-11 left-11"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-10 left-12"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-12 left-11"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-11 left-13"></div>
+                </div>
+                <div class="mt-2 text-xs font-bold text-emerald-700">Low Bias, Low Variance</div>
+                <div class="text-[11px] text-slate-500">Lý tưởng nhất (Chính xác & Ổn định)</div>
+              </div>
+
+              <!-- Low Bias, High Var -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="w-24 h-24 mx-auto relative rounded-full bg-slate-200 flex items-center justify-center border-2 border-slate-300">
+                  <div class="w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-rose-500"></div>
+                  </div>
+                  <!-- Shots scattered around center -->
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-4 left-6"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-18 left-8"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-7 left-18"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-16 left-16"></div>
+                </div>
+                <div class="mt-2 text-xs font-bold text-amber-700">Low Bias, High Variance</div>
+                <div class="text-[11px] text-slate-500">Trung bình trúng tâm, nhưng tán xạ mạnh (Overfitting)</div>
+              </div>
+
+              <!-- High Bias, Low Var -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="w-24 h-24 mx-auto relative rounded-full bg-slate-200 flex items-center justify-center border-2 border-slate-300">
+                  <div class="w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-rose-500"></div>
+                  </div>
+                  <!-- Shots clustered away from center -->
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-3 left-4"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-4 left-5"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-3 left-6"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-5 left-4"></div>
+                </div>
+                <div class="mt-2 text-xs font-bold text-indigo-700">High Bias, Low Variance</div>
+                <div class="text-[11px] text-slate-500">Chụm rất chặt nhưng lệch tâm (Underfitting)</div>
+              </div>
+
+              <!-- High Bias, High Var -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="w-24 h-24 mx-auto relative rounded-full bg-slate-200 flex items-center justify-center border-2 border-slate-300">
+                  <div class="w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-rose-500"></div>
+                  </div>
+                  <!-- Shots scattered far away -->
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-2 left-2"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-4 left-18"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-19 left-2"></div>
+                  <div class="absolute w-2 h-2 rounded-full bg-blue-600 top-18 left-20"></div>
+                </div>
+                <div class="mt-2 text-xs font-bold text-rose-700">High Bias, High Variance</div>
+                <div class="text-[11px] text-slate-500">Tệ nhất (Vừa sai lệch vừa bất ổn định)</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-slate-50 rounded-lg text-xs text-slate-600 border border-slate-200">
+            <strong>Nhận xét:</strong> Mô hình tốt cần đồng thời kiểm soát cả hai: không bị lệch hướng có hệ thống (Low Bias) và không bị chao đảo theo dữ liệu mẫu ngẫu nhiên (Low Variance).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: KHAI TRIỂN TOÁN HỌC BIAS-VARIANCE   -->
+    <!-- ========================================== -->
+    <div id="tab-derivation" class="tab-pane hidden space-y-8">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">2</span>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Chứng Minh Toán Học: Phân Rã Sai Số Kỳ Vọng (Expected Error Decomposition)</h2>
+              <p class="text-sm text-slate-500">Nội dung cốt lõi từ Slide trang 40 đến trang 56</p>
+            </div>
+          </div>
+          <button class="view-slide-btn text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition flex items-center gap-1.5" data-slide="56" data-title="Bias-Variance Decomposition Equation (Slide 56)">
+            <i class="fa-regular fa-image"></i> Xem Slide Gốc 56
+          </button>
+        </div>
+
+        <!-- 3-Column Definitions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="p-5 rounded-xl bg-blue-50/60 border border-blue-200">
+            <div class="text-xs uppercase tracking-wider font-bold text-blue-700 mb-1">Mô Hình Trung Bình (Average Hypothesis)</div>
+            <div class="text-lg font-bold text-slate-900">$\bar{h}(x_0) = \mathbb{E}_{\mathcal{D}}[h^{(\mathcal{D})}(x_0)]$</div>
+            <p class="text-xs text-slate-600 mt-2">
+              Kỳ vọng toán học của các dự đoán tại điểm $x_0$ nếu ta lặp lại quá trình huấn luyện trên vô hạn các tập dữ liệu độc lập $\mathcal{D}$.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl bg-purple-50/60 border border-purple-200">
+            <div class="text-xs uppercase tracking-wider font-bold text-purple-700 mb-1">Độ Chệch Bình Phương (Squared Bias)</div>
+            <div class="text-lg font-bold text-slate-900">$\text{Bias}^2(h) = (\bar{h}(x_0) - f(x_0))^2$</div>
+            <p class="text-xs text-slate-600 mt-2">
+              Khoảng cách giữa mô hình trung bình và hàm thực tế. Đo lường <strong>sai số hệ thống</strong> do năng lực biểu diễn của mô hình bị thiếu hụt.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl bg-amber-50/60 border border-amber-200">
+            <div class="text-xs uppercase tracking-wider font-bold text-amber-700 mb-1">Phương Sai Mô Hình (Variance)</div>
+            <div class="text-lg font-bold text-slate-900">$\text{Var}(h) = \mathbb{E}_{\mathcal{D}}[(h^{(\mathcal{D})}(x_0) - \bar{h}(x_0))^2]$</div>
+            <p class="text-xs text-slate-600 mt-2">
+              Độ phân tán của mô hình cụ thể $h^{(\mathcal{D})}$ xung quanh mô hình trung bình. Đo lường <strong>độ nhạy cảm</strong> với tập dữ liệu huấn luyện.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Derivation Box -->
+        <div class="bg-slate-900 text-slate-100 p-6 sm:p-8 rounded-2xl shadow-xl border border-slate-800 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4 flex-wrap gap-2">
+            <h3 class="text-xl font-bold text-sky-400 flex items-center gap-2">
+              <i class="fa-solid fa-calculator"></i>
+              Từng Bước Biến Đổi Đại Số Chi Tiết (Step-by-Step Algebraic Proof)
+            </h3>
+            <span class="text-xs px-2.5 py-1 bg-slate-800 text-slate-300 rounded-md border border-slate-700">
+              Định lý phân rã sai số kỳ vọng
+            </span>
+          </div>
+
+          <div class="space-y-6 text-sm sm:text-base leading-relaxed">
+            <!-- Step 1 -->
+            <div class="border-l-4 border-sky-500 pl-4 space-y-2 bg-slate-950/40 p-3.5 rounded-r-xl border border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold border border-sky-500/40">1</span>
+                <span class="text-sm font-bold uppercase tracking-wide text-sky-300">Bước 1: Thiết lập sai số tại điểm kiểm tra $x_0$ có nhiễu</span>
+              </div>
+              <p class="text-slate-300 text-sm">Giả sử quan sát thực tế tại $x_0$ là $y_0 = f(x_0) + \epsilon$ với nhiễu ngẫu nhiên $\mathbb{E}[\epsilon]=0$ và $\text{Var}(\epsilon)=\sigma^2$. Sai số dự đoán phân tách thành 3 thành phần:</p>
+              <div class="dark-math-box text-sky-300 font-mono text-base">
+                $$h^{(\mathcal{D})}(x_0) - y_0 = \underbrace{(h^{(\mathcal{D})}(x_0) - \bar{h}(x_0))}_{a} + \underbrace{(\bar{h}(x_0) - f(x_0))}_{b} - \epsilon$$
+              </div>
+              <p class="text-xs text-slate-400 italic">Trong đó: $a$ là độ lệch giữa mô hình cụ thể và mô hình trung bình; $b$ là sai số hệ thống giữa mô hình trung bình và chân lý.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="border-l-4 border-emerald-500 pl-4 space-y-2 bg-slate-950/40 p-3.5 rounded-r-xl border border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold border border-emerald-500/40">2</span>
+                <span class="text-sm font-bold uppercase tracking-wide text-emerald-300">Bước 2: Bình phương và lấy kỳ vọng hai vế $\mathbb{E}_{\mathcal{D}, \epsilon}$</span>
+              </div>
+              <p class="text-slate-300 text-sm">Khai triển bình phương tam thức $(a + b - \epsilon)^2$:</p>
+              <div class="dark-math-box text-emerald-300 font-mono text-base">
+                $$(a + b - \epsilon)^2 = a^2 + b^2 + \epsilon^2 + 2ab - 2a\epsilon - 2b\epsilon$$
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="border-l-4 border-amber-500 pl-4 space-y-2 bg-slate-950/40 p-3.5 rounded-r-xl border border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold border border-amber-500/40">3</span>
+                <span class="text-sm font-bold uppercase tracking-wide text-amber-300">Bước 3: Triệt tiêu các số hạng tích chéo (Cross-Terms Elimination)</span>
+              </div>
+              <p class="text-slate-300 text-sm">Do $\epsilon$ độc lập với tập huấn luyện $\mathcal{D}$ và có kỳ vọng $\mathbb{E}[\epsilon] = 0$:</p>
+              <div class="dark-math-box text-amber-300 font-mono text-base space-y-2">
+                $$\mathbb{E}_{\mathcal{D}, \epsilon}[-2a\epsilon] = -2 \mathbb{E}_{\mathcal{D}}[a] \cdot \mathbb{E}_{\epsilon}[\epsilon] = 0$$
+                $$\mathbb{E}_{\mathcal{D}, \epsilon}[-2b\epsilon] = -2 b \cdot \mathbb{E}_{\epsilon}[\epsilon] = 0$$
+              </div>
+              <p class="text-slate-300 text-sm">Đồng thời, vì $b = \bar{h}(x_0) - f(x_0)$ là hằng số đối với toán tử lấy kỳ vọng theo $\mathcal{D}$:</p>
+              <div class="dark-math-box text-amber-300 font-mono text-base">
+                $$\mathbb{E}_{\mathcal{D}}[2ab] = 2b \cdot \mathbb{E}_{\mathcal{D}}[a] = 2b \cdot \mathbb{E}_{\mathcal{D}}[h^{(\mathcal{D})}(x_0) - \bar{h}(x_0)] = 2b \cdot (\bar{h}(x_0) - \bar{h}(x_0)) = 0$$
+              </div>
+            </div>
+
+            <!-- Final Result -->
+            <div class="bg-gradient-to-r from-blue-950 via-indigo-950 to-slate-950 border-2 border-blue-500/80 p-6 rounded-xl shadow-2xl">
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-300 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-crown text-amber-400"></i> Kết Luận Toán Học: Định Lý Phân Rã Sai Số Kỳ Vọng
+              </div>
+              <div class="dark-math-box text-white font-mono text-lg sm:text-xl font-bold border-blue-500/50 bg-slate-950">
+                $$\mathbb{E}_{\mathcal{D}, \epsilon} \left[ (h^{(\mathcal{D})}(x_0) - y_0)^2 \right] = \underbrace{\mathbb{E}_{\mathcal{D}}\left[(h^{(\mathcal{D})}(x_0) - \bar{h}(x_0))^2\right]}_{\text{Variance}} + \underbrace{(\bar{h}(x_0) - f(x_0))^2}_{\text{Bias}^2} + \underbrace{\sigma^2}_{\text{Irreducible Noise}}$$
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-200 pt-3 border-t border-slate-800 mt-3">
+                <div class="p-2.5 rounded bg-slate-900/90 border border-slate-800 text-center">
+                  <i class="fa-solid fa-wave-square text-sky-400 mr-1"></i> <strong>Variance:</strong> Độ nhạy cảm với mẫu train
+                </div>
+                <div class="p-2.5 rounded bg-slate-900/90 border border-slate-800 text-center">
+                  <i class="fa-solid fa-arrows-split-up-and-left text-purple-400 mr-1"></i> <strong>Bias²:</strong> Sai số hệ thống mô hình
+                </div>
+                <div class="p-2.5 rounded bg-slate-900/90 border border-slate-800 text-center">
+                  <i class="fa-solid fa-shield-halved text-rose-400 mr-1"></i> <strong>Noise:</strong> Nhiễu tự nhiên không thể triệt tiêu
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: DEEP DIVE SLIDE 58 - 68 (FOCUS)      -->
+    <!-- ========================================== -->
+    <div id="tab-slides" class="tab-pane hidden space-y-8">
+      <!-- Overview Banner -->
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between flex-wrap gap-4">
+          <div>
+            <span class="px-2.5 py-1 bg-amber-200 text-amber-900 text-xs font-bold rounded uppercase">Trọng Tâm Bài Tập 1</span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-2">Khảo Sát Thực Nghiệm Đa Thức (Slide 58 - 68)</h2>
+            <p class="text-sm text-slate-700 mt-1 max-w-3xl">
+              Đây là case study nền tảng mà Đề bài tập 1 yêu cầu bạn tái hiện lại bằng mã nguồn Python và đưa ra nhận xét khoa học.
+            </p>
+          </div>
+          <div class="bg-white px-4 py-3 rounded-xl border border-amber-300 text-xs space-y-1 shadow-sm">
+            <div><strong>Hàm gốc:</strong> $f(x) = \sin(1 + x^2)$</div>
+            <div><strong>Miền giá trị:</strong> $x \in [0, 1]$</div>
+            <div><strong>Nhiễu chuẩn:</strong> $\epsilon \sim \mathcal{N}(0, \sigma = 0.03)$</div>
+            <div><strong>Cỡ mẫu:</strong> $N_{train} = 10, N_{test} = 10$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide-by-slide Breakdown Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Slide 58 -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold text-xs rounded">Slide 58</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="58" data-title="Target Signal Function (Slide 58)">
+                <i class="fa-regular fa-image"></i> Xem slide
+              </button>
+            </div>
+            <img src="assets/slides/slide_58.png" alt="Slide 58" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Hàm Tín Hiệu Gốc $f(x)$</h4>
+            <p class="text-xs text-slate-600">
+              Đường cong trơn phi tuyến $f(x) = \sin(1 + x^2)$. Giá trị dao động từ khoảng $0.841$ tại $x=0$ lên đỉnh cực đại $1.00$ tại $x \approx 0.755$ và giảm xuống $0.909$ tại $x=1$.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 59 -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold text-xs rounded">Slide 59</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="59" data-title="In-sample and Out-of-sample points (Slide 59)">
+                <i class="fa-regular fa-image"></i> Xem slide
+              </button>
+            </div>
+            <img src="assets/slides/slide_59.png" alt="Slide 59" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Mẫu Dữ Liệu Train & Test</h4>
+            <p class="text-xs text-slate-600">
+              Lấy mẫu 10 điểm In-sample (vòng tròn xanh) và 10 điểm Out-of-sample (dấu cộng đỏ). Tất cả đều có thêm nhiễu $\epsilon \sim \mathcal{N}(0, 0.03^2)$. Sai số kiểm thử $\hat{E}_{out}$ được tính trên 10 điểm test này.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 61 -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-xs rounded">Slide 61 - Bậc 1</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="61" data-title="Linear Model (Slide 61)">
+                <i class="fa-regular fa-image"></i> Xem slide
+              </button>
+            </div>
+            <img src="assets/slides/slide_61.png" alt="Slide 61" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Đa Thức Bậc 1 (Linear): Underfitting</h4>
+            <p class="text-xs text-slate-600">
+              $h_1(x) = b_0 + b_1 x$. Đường thẳng không thể uốn cong theo hàm sin.
+            </p>
+            <div class="mt-2 text-xs font-mono bg-slate-50 p-2 rounded border border-slate-200">
+              $E_{in} = 0.00147$, $\hat{E}_{out} = 0.00215$
+            </div>
+          </div>
+          <span class="mt-2 text-[11px] font-semibold text-amber-600">High Bias - Lỗi kiểm thử cao vì mô hình quá thô</span>
+        </div>
+
+        <!-- Slide 62 -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold text-xs rounded">Slide 62 - Bậc 2</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="62" data-title="Quadratic Model (Slide 62)">
+                <i class="fa-regular fa-image"></i> Xem slide
+              </button>
+            </div>
+            <img src="assets/slides/slide_62.png" alt="Slide 62" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Đa Thức Bậc 2 (Quadratic)</h4>
+            <p class="text-xs text-slate-600">
+              $h_2(x) = b_0 + b_1 x + b_2 x^2$. Đường parabol bắt đầu mô phỏng được độ cong nhưng vẫn lệch khỏi đỉnh thực tế.
+            </p>
+            <div class="mt-2 text-xs font-mono bg-slate-50 p-2 rounded border border-slate-200">
+              $E_{in} = 0.00093$, $\hat{E}_{out} = 0.00137$
+            </div>
+          </div>
+          <span class="mt-2 text-[11px] font-semibold text-blue-600">Cải thiện hơn bậc 1, nhưng vẫn còn Underfit</span>
+        </div>
+
+        <!-- Slide 63 -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold text-xs rounded">Slide 63 - Bậc 9</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="63" data-title="Nonic Model (Slide 63)">
+                <i class="fa-regular fa-image"></i> Xem slide
+              </button>
+            </div>
+            <img src="assets/slides/slide_63.png" alt="Slide 63" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Đa Thức Bậc 9 (Nonic): Overfitting</h4>
+            <p class="text-xs text-slate-600">
+              10 hệ số $(b_0 \dots b_9)$ khớp chính xác tuyệt đối qua 10 điểm train $\implies E_{in} = 0.00000$! Nhưng ngoài các điểm train, đồ thị uốn lượn dữ dội ở hai biên.
+            </p>
+            <div class="mt-2 text-xs font-mono bg-slate-50 p-2 rounded border border-slate-200">
+              $E_{in} = 0.00000$, $\hat{E}_{out} = 0.00231$ (Tệ nhất!)
+            </div>
+          </div>
+          <span class="mt-2 text-[11px] font-semibold text-rose-600">High Variance - Học vẹt hoàn toàn</span>
+        </div>
+
+        <!-- Slide 66 Table -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between slide-frame">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-xs rounded">Slide 66 & 67</span>
+              <button class="view-slide-btn text-xs text-blue-600 hover:underline" data-slide="66" data-title="Table of Errors (Slide 66)">
+                <i class="fa-regular fa-image"></i> Xem bảng lỗi
+              </button>
+            </div>
+            <img src="assets/slides/slide_67.png" alt="Slide 67" class="rounded-lg border border-slate-100 mb-3 w-full object-cover">
+            <h4 class="font-bold text-slate-900 text-base mb-1">Đường Cong Tradeoff Chữ U</h4>
+            <p class="text-xs text-slate-600">
+              Khi bậc tăng từ 1 lên 9: $E_{in}$ giảm đơn điệu về 0. Ngược lại, $\hat{E}_{out}$ đạt cực tiểu tại <strong>Bậc 3 ($0.00081$)</strong> rồi tăng vọt trở lại.
+            </p>
+          </div>
+          <span class="mt-2 text-[11px] font-semibold text-emerald-600">Bậc 3 là "Sweet Spot" tối ưu nhất</span>
+        </div>
+      </div>
+
+      <!-- Slide 68 Full Inspection -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div>
+            <span class="px-2.5 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded uppercase">Slide 68: Bằng Chứng Thực Nghiệm Về Variance</span>
+            <h3 class="text-xl font-bold text-slate-900 mt-1">So Sánh 3 Tập Dữ Liệu $D_1, D_2, D_3$ (Cùng cỡ mẫu $N=10$)</h3>
+          </div>
+          <button class="view-slide-btn text-xs px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg font-medium" data-slide="68" data-title="Three Datasets Comparison (Slide 68)">
+            <i class="fa-solid fa-expand"></i> Mở Rộng Slide 68
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <img src="assets/slides/slide_68.png" alt="Slide 68" class="rounded-xl border border-slate-200 shadow-md w-full">
+          </div>
+          <div class="lg:col-span-5 space-y-4 text-sm text-slate-700">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h5 class="font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                Bậc Thấp (Bậc 1, 2, 3): Variance Rất Thấp
+              </h5>
+              <p class="text-xs text-slate-600">
+                Ở bậc 1, 2, 3: Cả 3 đường cong huấn luyện từ 3 tập dữ liệu $D_1, D_2, D_3$ gần như trùng khít lên nhau! Điều này chứng minh mô hình <strong>rất ổn định</strong>, ít bị chi phối bởi sự ngẫu nhiên của mẫu dữ liệu.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+              <h5 class="font-bold text-rose-900 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                Bậc Cao (Bậc 7, 8, 9): Variance Bùng Nổ Dữ Dội
+              </h5>
+              <p class="text-xs text-slate-600">
+                Ở bậc 9: Mỗi tập dữ liệu $D_i$ tạo ra một đường đa thức uốn lượn theo một hình dạng hoàn toàn khác nhau. Độ nhạy cảm với mẫu là cực đại $\implies$ <strong>Variance khổng lồ</strong>, mô hình hoàn toàn mất khả năng tổng quát hóa!
+              </p>
+            </div>
+
+            <div class="p-3 bg-blue-50 rounded-lg border border-blue-200 text-xs text-blue-900">
+              <strong>Ý nghĩa đối với Bài tập 1:</strong> Bạn cần lập trình để vẽ được một lưới $3 \times 3$ gồm 9 biểu đồ con hệt như bức hình này, trên đó hiển thị 3 đường ứng với 3 bộ dữ liệu $D_1, D_2, D_3$.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 66 Official Table Reproduction -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table text-blue-600"></i>
+          Bảng Kết Quả Chuẩn Mực Trong Bài Giảng (Slide 66)
+        </h3>
+        <p class="text-sm text-slate-600 mb-4">
+          Trong Bài tập 1, bạn sẽ cần tạo một bảng kết quả tương tự để ghi lại $E_{in}$ và $\hat{E}_{out}$ cho các bậc đa thức:
+        </p>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm divide-y divide-slate-200 border border-slate-200 rounded-xl">
+            <thead class="bg-slate-100 font-semibold text-slate-700">
+              <tr>
+                <th class="px-4 py-3 text-left">Bậc (Degree $d$)</th>
+                <th class="px-4 py-3 text-left">Công thức mô hình</th>
+                <th class="px-4 py-3 text-right">In-sample Error ($E_{in}$)</th>
+                <th class="px-4 py-3 text-right">Out-of-sample Error ($\hat{E}_{out}$)</th>
+                <th class="px-4 py-3 text-center">Trạng Thái / Đánh Giá</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-mono text-xs">
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">1</td>
+                <td class="px-4 py-2.5 font-sans">$b_0 + b_1 x$</td>
+                <td class="px-4 py-2.5 text-right">0.00147</td>
+                <td class="px-4 py-2.5 text-right font-bold text-rose-600">0.00215</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[11px] font-semibold">Underfit</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">2</td>
+                <td class="px-4 py-2.5 font-sans">$b_0 + b_1 x + b_2 x^2$</td>
+                <td class="px-4 py-2.5 text-right">0.00093</td>
+                <td class="px-4 py-2.5 text-right">0.00137</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[11px] font-semibold">Underfit</span></td>
+              </tr>
+              <tr class="bg-emerald-50/70 hover:bg-emerald-100/60 border-l-4 border-emerald-500">
+                <td class="px-4 py-2.5 font-bold text-emerald-900">3</td>
+                <td class="px-4 py-2.5 font-sans">$b_0 + b_1 x + \dots + b_3 x^3$</td>
+                <td class="px-4 py-2.5 text-right text-emerald-800 font-bold">0.00029</td>
+                <td class="px-4 py-2.5 text-right font-bold text-emerald-700">0.00081 (Thấp nhất!)</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2.5 py-1 bg-emerald-600 text-white rounded text-[11px] font-bold">Sweet Spot (Okayfit)</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">4</td>
+                <td class="px-4 py-2.5 font-sans">Đa thức bậc 4</td>
+                <td class="px-4 py-2.5 text-right">0.00012</td>
+                <td class="px-4 py-2.5 text-right">0.00116</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px]">Okayfit</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">5</td>
+                <td class="px-4 py-2.5 font-sans">Đa thức bậc 5</td>
+                <td class="px-4 py-2.5 text-right">0.00011</td>
+                <td class="px-4 py-2.5 text-right">0.00110</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px]">Okayfit</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">6</td>
+                <td class="px-4 py-2.5 font-sans">Đa thức bậc 6</td>
+                <td class="px-4 py-2.5 text-right">0.00007</td>
+                <td class="px-4 py-2.5 text-right">0.00108</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px]">Okayfit</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">7</td>
+                <td class="px-4 py-2.5 font-sans">Đa thức bậc 7</td>
+                <td class="px-4 py-2.5 text-right">0.00004</td>
+                <td class="px-4 py-2.5 text-right">0.00118</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-rose-50 text-rose-700 rounded text-[11px]">Bắt đầu Overfit</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5 font-bold text-slate-900">8</td>
+                <td class="px-4 py-2.5 font-sans">Đa thức bậc 8</td>
+                <td class="px-4 py-2.5 text-right">0.00003</td>
+                <td class="px-4 py-2.5 text-right">0.00151</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Overfit</span></td>
+              </tr>
+              <tr class="bg-rose-50/70 hover:bg-rose-100/60 border-l-4 border-rose-500">
+                <td class="px-4 py-2.5 font-bold text-rose-900">9</td>
+                <td class="px-4 py-2.5 font-sans">$b_0 + b_1 x + \dots + b_9 x^9$</td>
+                <td class="px-4 py-2.5 text-right font-bold text-emerald-600">0.00000</td>
+                <td class="px-4 py-2.5 text-right font-bold text-rose-700">0.00231 (Cao nhất!)</td>
+                <td class="px-4 py-2.5 text-center font-sans"><span class="px-2.5 py-1 bg-rose-600 text-white rounded text-[11px] font-bold">Severe Overfit</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: GIẢI MÃ YÊU CẦU BÀI TẬP 1             -->
+    <!-- ========================================== -->
+    <div id="tab-exercise" class="tab-pane hidden space-y-8">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-lg">4</span>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Giải Mã Toàn Diện Yêu Cầu Bài Tập 1 (`exercise.md`)</h2>
+              <p class="text-sm text-slate-500">Bóc tách tường minh từng mục yêu cầu, công thức tính toán và lưu ý bắt buộc</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-lg">
+            Hạn chót: 11/10/2026
+          </span>
+        </div>
+
+        <!-- Warning Callout -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mb-8 space-y-2 text-sm text-amber-900">
+          <div class="font-bold flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+            QUY ĐỊNH BẮT BUỘC ĐỂ TRÁNH MẤT ĐIỂM NGHIÊM TRỌNG:
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm pl-2">
+            <li><strong>Định dạng file:</strong> Duy nhất 01 file Jupyter Notebook <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-amber-950">BT1_MSHV.ipynb</code> (với MSHV là mã số học viên). <em>Nếu không phải file ipynb sẽ bị trừ ngay 50 điểm!</em></li>
+            <li><strong>Thiết lập Seed:</strong> Bắt buộc có đoạn code sau ở đầu file ngay sau khi import numpy & random:
+              <pre class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-xs my-2">seed = MSHV
+np.random.seed(seed)
+random.seed(seed)</pre>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Detailed 6-Step Breakdown -->
+        <div class="space-y-6">
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-blue-600"></i>
+            Phân Tích Chi Tiết 6 Nhiệm Vụ Trong Đề Bài
+          </h3>
+
+          <!-- Task 1 -->
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+              <h4 class="font-bold text-slate-900 text-base">Tạo 03 bộ dữ liệu $D_1, D_2, D_3$ ($N=10$ Train & $N=10$ Test)</h4>
+            </div>
+            <div class="text-sm text-slate-700 pl-10 space-y-2">
+              <p>• <strong>Miền input:</strong> $x$ được sinh ngẫu nhiên đều trong đoạn $[0, 1]$: $x \sim \mathcal{U}[0, 1]$.</p>
+              <p>• <strong>Target output:</strong> $y = f(x) + \epsilon = \sin(1 + x^2) + \epsilon$.</p>
+              <p>• <strong>Nhiễu $\epsilon$:</strong> Phân phối chuẩn $\epsilon \sim \mathcal{N}(\mu=0, \sigma=0.03)$. <em>Chú ý: $\sigma=0.03$ là độ lệch chuẩn (standard deviation), không nhầm lẫn với phương sai $\sigma^2$!</em></p>
+              <p>• Mỗi bộ $D_k$ có 1 tập Train (10 mẫu) và 1 tập Test (10 mẫu độc lập).</p>
+            </div>
+          </div>
+
+          <!-- Task 2 -->
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+              <h4 class="font-bold text-slate-900 text-base">Huấn luyện 9 mô hình Polynomial Regression & Lập bảng kết quả</h4>
+            </div>
+            <div class="text-sm text-slate-700 pl-10 space-y-2">
+              <p>• Với mỗi bộ dữ liệu $D_k$, dùng tập Train để huấn luyện 9 mô hình đa thức từ bậc 1 đến bậc 9:</p>
+              <div class="light-math-box text-center my-2 font-mono">
+                $$h_d(x) = \sum_{j=0}^d b_j x^j$$
+              </div>
+              <p>• Tính toán sai số trung bình bình phương (Mean Squared Error - MSE):</p>
+              <div class="light-math-box text-center my-2 font-mono">
+                $$E_{in} = \frac{1}{10} \sum_{i=1}^{10} (h_d(x_i) - y_i)^2, \quad \hat{E}_{out} = \frac{1}{10} \sum_{k=1}^{10} (h_d(x_k) - y_k)^2$$
+              </div>
+              <p>• Tạo bảng kết quả so sánh $E_{in}$ và $\hat{E}_{out}$ cho cả 9 bậc đa thức hệt như <strong>Slide 66</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Task 3 -->
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+              <h4 class="font-bold text-slate-900 text-base">Vẽ biểu đồ ghép $3 \times 3$ (9 biểu đồ con trên 1 hình lớn)</h4>
+            </div>
+            <div class="text-sm text-slate-700 pl-10 space-y-2">
+              <p>• Sử dụng matplotlib/seaborn (ví dụ <code class="font-mono bg-slate-200 px-1 py-0.5 rounded">fig, axes = plt.subplots(3, 3, figsize=(15, 12))</code>).</p>
+              <p>• Mỗi biểu đồ con đại diện cho 1 bậc đa thức $d \in \{1, 2, \dots, 9\}$.</p>
+              <p>• Trên mỗi biểu đồ con, vẽ cùng lúc <strong>3 đường cong mô hình</strong> được huấn luyện từ 3 tập $D_1, D_2, D_3$ (có thể dùng 3 màu khác nhau) để trực quan hóa rõ ràng sự phân tán của mô hình (Variance) giống như <strong>Slide 68</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Task 4 -->
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">4</span>
+              <h4 class="font-bold text-slate-900 text-base">Nhận xét về Bias và Variance của các mô hình</h4>
+            </div>
+            <div class="text-sm text-slate-700 pl-10 space-y-2">
+              <p>• <strong>Bậc thấp (1, 2):</strong> Mô hình cứng nhắc, không uốn lượn theo hàm sin $\implies$ <strong>High Bias, Low Variance</strong> (Underfitting).</p>
+              <p>• <strong>Bậc vừa (3, 4, 5):</strong> Mô hình khớp tự nhiên dáng điệu hàm sin $\implies$ <strong>Low Bias, Moderate Variance</strong> (Sweet Spot / Okayfit).</p>
+              <p>• <strong>Bậc cao (7, 8, 9):</strong> Mô hình uốn lượn dữ dội theo từng điểm nhiễu, 3 đường từ $D_1, D_2, D_3$ văng ra xa nhau $\implies$ <strong>Low Bias, Extreme High Variance</strong> (Overfitting).</p>
+            </div>
+          </div>
+
+          <!-- Task 5 -->
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">5</span>
+              <h4 class="font-bold text-slate-900 text-base">Thực nghiệm mở rộng cỡ mẫu: $N = 100$ và $N = 1000$</h4>
+            </div>
+            <div class="text-sm text-slate-700 pl-10 space-y-2">
+              <p>• Thay vì $N = 10$, ta tăng kích thước tập Train và Test lên 100 và 1000 điểm.</p>
+              <p>• Lặp lại toàn bộ các bước 1-4 để quan sát hiện tượng gì sẽ xảy ra với các đường đa thức bậc cao khi dữ liệu dồi dào.</p>
+            </div>
+          </div>
+
+          <!-- Task 6 -->
+          <div class="p-5 rounded-xl border-2 border-indigo-300 bg-indigo-50/40">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">6</span>
+              <h4 class="font-bold text-indigo-950 text-base">Trả Lời 2 Câu Hỏi Cốt Lõi Về Bản Chất Toán Học & Lý Thuyết</h4>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-3">
+              <!-- Question A -->
+              <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm space-y-2">
+                <div class="font-bold text-rose-700 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-question"></i>
+                  Câu hỏi A: Tăng kích thước tập train có thể giảm Bias hay không?
+                </div>
+                <div class="p-2.5 rounded bg-rose-50 text-rose-900 text-xs font-semibold">
+                  Trả lời ngắn gọn: <strong>KHÔNG</strong> (hoặc không đáng kể).
+                </div>
+                <p class="text-xs text-slate-600">
+                  <strong>Giải thích lý thuyết:</strong> Bias phản ánh sai số hệ thống do sự hạn chế về năng lực biểu diễn (capacity/flexibility) của lớp giả thuyết $\mathcal{H}$. Nếu lớp mô hình quá đơn giản (ví dụ dùng đường thẳng bậc 1 để xấp xỉ hàm sin), thì dù bạn có cung cấp $100$ hay $10.000$ điểm dữ liệu, đường thẳng tối ưu nhất vẫn chỉ là đường thẳng, không thể uốn cong để triệt tiêu sai số hình học.
+                </p>
+                <div class="text-[11px] text-slate-500 italic">
+                  "Increasing the number of learning points cannot fix a hypothesis class that is too simple." (Slide 70)
+                </div>
+              </div>
+
+              <!-- Question B -->
+              <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm space-y-2">
+                <div class="font-bold text-emerald-700 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-question"></i>
+                  Câu hỏi B: Tăng kích thước tập train có thể giảm Variance hay không?
+                </div>
+                <div class="p-2.5 rounded bg-emerald-50 text-emerald-900 text-xs font-semibold">
+                  Trả lời ngắn gọn: <strong>CÓ, CHẮC CHẮN GIẢM!</strong>
+                </div>
+                <p class="text-xs text-slate-600">
+                  <strong>Giải thích lý thuyết:</strong> Variance phản ánh sự nhạy cảm của mô hình đối với các dao động ngẫu nhiên của tập dữ liệu huấn luyện. Khi $N$ tăng lên ($100, 1000$), theo Luật số lớn (Law of Large Numbers), dữ liệu rải đều và đại diện chuẩn mực cho toàn bộ phân phối, nhiễu ngẫu nhiên bị triệt tiêu lẫn nhau. Mô hình học từ các tập dữ liệu khác nhau sẽ nhanh chóng hội tụ về mô hình trung bình $\bar{h}$, làm Variance giảm mạnh về 0.
+                </p>
+                <div class="text-[11px] text-slate-500 italic">
+                  "The amount of variance tends to decrease as more learning points are available." (Slide 70)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: PHÒNG THÍ NGHIỆM TRỰC QUAN & 3D     -->
+    <!-- ========================================== -->
+    <div id="tab-lab" class="tab-pane hidden space-y-8">
+      <!-- Section Header -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-lg">5</span>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Phòng Thí Nghiệm Trực Quan & Mô Phỏng Không Gian 3D</h2>
+              <p class="text-sm text-slate-500">Tương tác trực tiếp với các mô hình đa thức, kiểm chứng hiện tượng Bias & Variance</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D Interactive Polynomial Visualizer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-6">
+          <!-- Controls Panel -->
+          <div class="lg:col-span-4 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-blue-600"></i>
+              Bảng Điều Khiển Mô Phỏng
+            </h4>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn Tập Dữ Liệu Huấn Luyện:</label>
+              <select id="selectDataset" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="D1">Bộ dữ liệu D1 (N = 10 train)</option>
+                <option value="D2">Bộ dữ liệu D2 (N = 10 train)</option>
+                <option value="D3">Bộ dữ liệu D3 (N = 10 train)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn Bậc Đa Thức (Polynomial Degree):</label>
+              <select id="selectDegree" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="1">Bậc 1: Linear (h₁(x) = b₀ + b₁x)</option>
+                <option value="2">Bậc 2: Quadratic (h₂(x) = b₀ + b₁x + b₂x²)</option>
+                <option value="3" selected>Bậc 3: Cubic (Tối ưu / Optimal)</option>
+                <option value="4">Bậc 4</option>
+                <option value="5">Bậc 5</option>
+                <option value="6">Bậc 6</option>
+                <option value="7">Bậc 7</option>
+                <option value="8">Bậc 8</option>
+                <option value="9">Bậc 9: Nonic (Overfitting tột độ!)</option>
+              </select>
+            </div>
+
+            <!-- Stats Box -->
+            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2 text-xs">
+              <div class="text-slate-500 uppercase font-semibold text-[10px] tracking-wider">Chỉ Số Thực Nghiệm Mô Hình:</div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                <span class="text-slate-600">In-sample Error ($E_{in}$):</span>
+                <span id="statEin" class="font-mono font-bold text-blue-600">0.00029</span>
+              </div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                <span class="text-slate-600">Out-of-sample Error ($\hat{E}_{out}$):</span>
+                <span id="statEout" class="font-mono font-bold text-rose-600">0.00081</span>
+              </div>
+              <div class="pt-1">
+                <span class="text-slate-600 block mb-0.5">Đánh giá trạng thái:</span>
+                <span id="statStatus" class="font-semibold text-emerald-600">Okayfit / Optimal (Cân bằng tốt nhất)</span>
+              </div>
+            </div>
+
+            <div class="p-3 bg-blue-50 rounded-lg text-xs text-blue-900 leading-relaxed">
+              <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
+              <strong>Mẹo quan sát:</strong> Thử chuyển sang <strong>Bậc 9</strong> để thấy đường cong uốn lượn điên cuồng qua 10 điểm xanh ($E_{in}=0$), nhưng vọt ra ngoài các điểm đỏ ($\hat{E}_{out}$ tăng mạnh)!
+            </div>
+          </div>
+
+          <!-- Chart 1 Canvas -->
+          <div class="lg:col-span-8 bg-white p-4 rounded-xl border border-slate-200 shadow-inner">
+            <div class="h-96 w-full relative">
+              <canvas id="fitCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variance Comparison Live Section -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Mô Phỏng Thực Nghiệm Variance (So sánh D1, D2, D3 trên cùng biểu đồ)</h3>
+            <p class="text-xs text-slate-500">Tái hiện cơ chế hoạt động của Slide 68: Quan sát sự phân tán của 3 mô hình khi thay đổi tập train</p>
+          </div>
+
+          <!-- Radio Toggle for Degree -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg text-xs font-semibold">
+            <span class="text-slate-500 px-2">Bậc:</span>
+            <label class="flex items-center gap-1 cursor-pointer px-2 py-1 bg-white rounded shadow-sm text-slate-800">
+              <input type="radio" name="varDegreeRadio" value="1" checked class="text-blue-600"> Bậc 1 (Ổn định)
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer px-2 py-1 bg-white rounded shadow-sm text-slate-800">
+              <input type="radio" name="varDegreeRadio" value="3" class="text-blue-600"> Bậc 3 (Tối ưu)
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer px-2 py-1 bg-white rounded shadow-sm text-slate-800">
+              <input type="radio" name="varDegreeRadio" value="9" class="text-blue-600"> Bậc 9 (Bất ổn)
+            </label>
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-lg text-xs mb-4 border border-slate-200" id="varianceNote">
+          Đang tải dữ liệu...
+        </div>
+
+        <div class="h-80 w-full relative">
+          <canvas id="varianceCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- U-Shaped Tradeoff Curve Section -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <h3 class="text-xl font-bold text-slate-900 mb-2">Đường Cong Tổng Quát $E_{in}$ vs $\hat{E}_{out}$ Theo Bậc Đa Thức (Slide 67)</h3>
+        <p class="text-xs text-slate-500 mb-4">Biểu đồ thể hiện trực tiếp hiện tượng Bias-Variance Tradeoff từ dữ liệu thực tế trong slide</p>
+
+        <div class="h-80 w-full relative">
+          <canvas id="tradeoffCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 3D Error Surface Explorer -->
+      <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div>
+            <span class="px-2.5 py-1 bg-sky-500/20 text-sky-300 text-xs font-bold rounded uppercase border border-sky-500/30">Three.js 3D Visualizer</span>
+            <h3 class="text-xl font-bold text-white mt-1">Không Gian 3D: Độ Phức Tạp $\times$ Cỡ Mẫu $N$ $\times$ Sai Số Kiểm Thử</h3>
+          </div>
+          <div class="text-xs text-slate-400">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></span> Điểm xanh lá: Điểm cân bằng tối ưu (Optimal Sweet Spot)
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-300 mb-4">
+          Mặt lưới 3D minh họa trực quan: Khi <strong>Độ phức tạp (Complexity)</strong> tăng thì Bias giảm nhưng Variance tăng; khi <strong>Kích thước mẫu $N$</strong> tăng thì Variance bị đè bẹp xuống, giúp mô hình phức tạp phát huy tối đa sức mạnh!
+        </p>
+
+        <div id="threeContainer" class="w-full h-96 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 relative"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- SLIDE PREVIEW MODAL -->
+  <div id="slide-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h4 id="modal-slide-title" class="font-bold text-base">Chi Tiết Slide Bài Giảng</h4>
+        <button id="modal-close-btn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto flex items-center justify-center bg-slate-100">
+        <img id="modal-slide-img" src="" alt="Slide Preview" class="max-h-[70vh] w-auto rounded-lg shadow-lg border border-slate-300">
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>CSS229 - Lý Thuyết & Thuật Toán Học Máy | Đại học Công nghệ Thông tin (UIT - ĐHQG TP.HCM)</p>
+      <p class="mt-1">Học phần Cao học & Nghiên cứu sinh | Biên soạn & Thiết kế trực quan tương tác bởi Antigravity Assistant</p>
+    </div>
+  </footer>
+
+  <!-- Data & Application Main Script -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

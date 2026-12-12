@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#BE185D"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">Cấu trúc Feature Transformer &amp; Cơ chế cổng GLU</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Cách TabNet biến đổi đặc trưng đã lọc thành biểu diễn quyết định d[i] và thông tin chuyển tiếp a[i]</text>
+
+  <!-- TOP PANEL: Overall Feature Transformer Architecture -->
+  <rect x="44" y="98" width="1512" height="350" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="72" y="132" fill="#1E3A8A" font-size="18" font-weight="700">1. Kiến trúc 2 tầng của Feature Transformer f_i(M[i] ⊙ f)</text>
+
+  <!-- Input -->
+  <rect x="68" y="232" width="130" height="64" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+  <text x="133" y="260" text-anchor="middle" fill="#1E293B" font-size="14" font-weight="700">Đầu vào</text>
+  <text x="133" y="280" text-anchor="middle" fill="#475569" font-size="13">M[i] ⊙ f</text>
+  <path d="M 198 264 L 234 264" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Shared Across Steps Box -->
+  <rect x="240" y="156" width="520" height="220" rx="14" fill="#FFF7ED" stroke="#EA580C" stroke-width="2" stroke-dasharray="7,4"/>
+  <rect x="260" y="144" width="290" height="24" rx="12" fill="#EA580C"/>
+  <text x="405" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">DÙNG CHUNG MỌI BƯỚC (Shared)</text>
+
+  <!-- Block 1 inside Shared -->
+  <rect x="264" y="218" width="185" height="92" rx="10" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="356" y="242" text-anchor="middle" fill="#9A3412" font-size="13.5" font-weight="700">Khối Shared 1</text>
+  <rect x="276" y="254" width="46" height="36" rx="5" fill="#DBEAFE" stroke="#2B549F"/><text x="299" y="277" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">FC</text>
+  <rect x="330" y="254" width="46" height="36" rx="5" fill="#DCFCE7" stroke="#16A34A"/><text x="353" y="277" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">BN</text>
+  <rect x="384" y="254" width="52" height="36" rx="5" fill="#FCE7F3" stroke="#BE185D"/><text x="410" y="277" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">GLU</text>
+
+  <path d="M 449 264 L 478 264" stroke="#2B549F" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Block 2 inside Shared -->
+  <rect x="484" y="218" width="185" height="92" rx="10" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="576" y="242" text-anchor="middle" fill="#9A3412" font-size="13.5" font-weight="700">Khối Shared 2</text>
+  <rect x="496" y="254" width="46" height="36" rx="5" fill="#DBEAFE" stroke="#2B549F"/><text x="519" y="277" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">FC</text>
+  <rect x="550" y="254" width="46" height="36" rx="5" fill="#DCFCE7" stroke="#16A34A"/><text x="573" y="277" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">BN</text>
+  <rect x="604" y="254" width="52" height="36" rx="5" fill="#FCE7F3" stroke="#BE185D"/><text x="630" y="277" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">GLU</text>
+
+  <!-- Residual connection -->
+  <path d="M 463 264 L 463 336 L 705 336 L 705 282" fill="none" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="705" cy="264" r="18" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
+  <text x="705" y="269" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="700">+</text>
+  <path d="M 669 264 L 685 264" stroke="#2B549F" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="705" y="302" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">×√0.5</text>
+
+  <text x="500" y="362" text-anchor="middle" fill="#9A3412" font-size="12.5" font-weight="700">Học biểu diễn nền tảng chung → tiết kiệm tham số &amp; tránh overfitting</text>
+
+  <!-- Arrow Shared -> Step Dependent -->
+  <path d="M 723 264 L 786 264" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step Dependent Box -->
+  <rect x="792" y="156" width="520" height="220" rx="14" fill="#ECFDF5" stroke="#0F766E" stroke-width="2" stroke-dasharray="7,4"/>
+  <rect x="812" y="144" width="310" height="24" rx="12" fill="#0F766E"/>
+  <text x="967" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">RIÊNG CHO TỪNG BƯỚC (Step-dependent)</text>
+
+  <!-- Block 1 inside Step Dependent -->
+  <rect x="816" y="218" width="185" height="92" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="908" y="242" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Khối Bước i (1)</text>
+  <rect x="828" y="254" width="46" height="36" rx="5" fill="#DBEAFE" stroke="#2B549F"/><text x="851" y="277" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">FC</text>
+  <rect x="882" y="254" width="46" height="36" rx="5" fill="#DCFCE7" stroke="#16A34A"/><text x="905" y="277" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">BN</text>
+  <rect x="936" y="254" width="52" height="36" rx="5" fill="#FCE7F3" stroke="#BE185D"/><text x="962" y="277" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">GLU</text>
+
+  <path d="M 1001 264 L 1030 264" stroke="#0F766E" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <!-- Block 2 inside Step Dependent -->
+  <rect x="1036" y="218" width="185" height="92" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1128" y="242" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Khối Bước i (2)</text>
+  <rect x="1048" y="254" width="46" height="36" rx="5" fill="#DBEAFE" stroke="#2B549F"/><text x="1071" y="277" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">FC</text>
+  <rect x="1102" y="254" width="46" height="36" rx="5" fill="#DCFCE7" stroke="#16A34A"/><text x="1125" y="277" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">BN</text>
+  <rect x="1156" y="254" width="52" height="36" rx="5" fill="#FCE7F3" stroke="#BE185D"/><text x="1182" y="277" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">GLU</text>
+
+  <path d="M 1015 264 L 1015 336 L 1257 336 L 1257 282" fill="none" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="1257" cy="264" r="18" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
+  <text x="1257" y="269" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="700">+</text>
+  <path d="M 1221 264 L 1237 264" stroke="#0F766E" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <text x="1257" y="302" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">×√0.5</text>
+
+  <text x="1052" y="362" text-anchor="middle" fill="#0F766E" font-size="12.5" font-weight="700">Chuyên biệt hóa cho quyết định riêng tại Bước i</text>
+
+  <!-- Split Output -->
+  <path d="M 1275 264 L 1344 264" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <rect x="1350" y="232" width="84" height="64" rx="10" fill="#1E293B"/>
+  <text x="1392" y="269" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">Split</text>
+
+  <path d="M 1434 248 L 1464 218" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="1464" y="186" width="72" height="52" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="1500" y="210" text-anchor="middle" fill="#92400E" font-size="14" font-weight="700">d[i]</text>
+  <text x="1500" y="228" text-anchor="middle" fill="#78350F" font-size="11">Dự đoán</text>
+
+  <path d="M 1434 280 L 1464 310" stroke="#0F766E" stroke-width="2.5"/>
+  <rect x="1464" y="290" width="72" height="52" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1500" y="314" text-anchor="middle" fill="#0F766E" font-size="14" font-weight="700">a[i]</text>
+  <text x="1500" y="332" text-anchor="middle" fill="#115E59" font-size="11">Bước i+1</text>
+
+  <text x="72" y="422" fill="#475569" font-size="13.5">• <tspan font-weight="700" fill="#1E293B">Ghost Batch Normalization (GBN):</tspan> Chuẩn hóa theo từng sub-batch nhỏ (Virtual Batch Size) giúp huấn luyện ổn định với batch lớn.</text>
+
+  <!-- BOTTOM PANEL: GLU Zoom-in -->
+  <rect x="44" y="472" width="940" height="402" rx="16" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="44" y="472" width="940" height="46" rx="16" fill="#FDF2F8"/>
+  <rect x="44" y="502" width="940" height="16" fill="#FDF2F8"/>
+  <text x="72" y="502" fill="#9D174D" font-size="18" font-weight="700">2. Phóng to khối GLU (Gated Linear Unit): Van điều tiết thông tin thông minh</text>
+
+  <!-- GLU Diagram -->
+  <rect x="74" y="616" width="146" height="68" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="147" y="646" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="700">Đầu ra FC + BN</text>
+  <text x="147" y="668" text-anchor="middle" fill="#475569" font-size="12.5">Kích thước 2 × N_dim</text>
+
+  <!-- Split into A and B -->
+  <path d="M 220 634 L 296 574" fill="none" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <path d="M 220 666 L 296 724" fill="none" stroke="#BE185D" stroke-width="2.5" marker-end="url(#arrowPink)"/>
+
+  <!-- Branch A -->
+  <rect x="302" y="540" width="230" height="68" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="417" y="568" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">Nửa trên A (Giá trị)</text>
+  <text x="417" y="590" text-anchor="middle" fill="#334155" font-size="12.5">VD: [ +2.1,  -0.8,  +1.5 ]</text>
+
+  <!-- Branch B -->
+  <rect x="302" y="692" width="230" height="68" rx="10" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
+  <text x="417" y="720" text-anchor="middle" fill="#9D174D" font-size="14.5" font-weight="700">Nửa dưới B → σ(B) (Cổng)</text>
+  <text x="417" y="742" text-anchor="middle" fill="#831843" font-size="12.5">Sigmoid ∈ (0,1): [ 0.95, 0.04, 0.88 ]</text>
+
+  <!-- Multiply circle -->
+  <path d="M 532 574 L 636 634" fill="none" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <path d="M 532 726 L 636 666" fill="none" stroke="#BE185D" stroke-width="2.5" marker-end="url(#arrowPink)"/>
+  <circle cx="656" cy="650" r="24" fill="#FFFFFF" stroke="#BE185D" stroke-width="2.5"/>
+  <text x="656" y="657" text-anchor="middle" fill="#9D174D" font-size="22" font-weight="700">⊙</text>
+
+  <!-- Output of GLU -->
+  <path d="M 680 650 L 728 650" stroke="#BE185D" stroke-width="2.5" marker-end="url(#arrowPink)"/>
+  <rect x="734" y="608" width="224" height="84" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="846" y="636" text-anchor="middle" fill="#0F766E" font-size="14.5" font-weight="700">Kết quả GLU = A ⊙ σ(B)</text>
+  <text x="846" y="658" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="700">[ +2.00,  -0.03,  +1.32 ]</text>
+  <text x="846" y="678" text-anchor="middle" fill="#047857" font-size="11.5">Chiều thứ 2 bị khóa lại (≈ 0)!</text>
+
+  <rect x="74" y="786" width="884" height="66" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="92" y="813" fill="#1E293B" font-size="13.5"><tspan font-weight="700" fill="#9D174D">Vì sao GLU giống điều kiện ngưỡng?</tspan> σ(B) đóng vai trò như cánh cổng (0 = đóng, 1 = mở) quyết định chiều đặc trưng</text>
+  <text x="92" y="835" fill="#1E293B" font-size="13.5">nào được đi tiếp, tương tự việc kiểm tra điều kiện "nếu x &gt; ngưỡng thì giữ thông tin, ngược lại chặn lại".</text>
+
+  <!-- RIGHT BOTTOM PANEL: Residual scaling & intuition -->
+  <rect x="1008" y="472" width="548" height="402" rx="16" fill="#162447" filter="url(#shadow)"/>
+  <text x="1036" y="514" fill="#FBBF24" font-size="18" font-weight="700">3. Vai trò của nhân √0.5 ở kết nối tắt</text>
+  <text x="1036" y="548" fill="#E2E8F0" font-size="14">Trong mỗi khối, ta cộng đầu vào x với đầu ra biến đổi F(x):</text>
+
+  <rect x="1036" y="568" width="492" height="58" rx="10" fill="#1E3A8A" stroke="#60A5FA"/>
+  <text x="1282" y="604" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">y = ( x + F(x) ) × √0.5</text>
+
+  <text x="1036" y="660" fill="#5EEAD4" font-size="14.5" font-weight="700">Tại sao phải nhân thêm √0.5 (≈ 0.707)?</text>
+  <text x="1036" y="688" fill="#F8FAFC" font-size="13.5">• Nếu Var(x) ≈ 1 và Var(F(x)) ≈ 1 thì Var(x + F(x)) ≈ 2.</text>
+  <text x="1036" y="714" fill="#F8FAFC" font-size="13.5">• Qua nhiều khối liên tiếp, phương sai sẽ phình to (bùng nổ).</text>
+  <text x="1036" y="740" fill="#F8FAFC" font-size="13.5">• Nhân √0.5 giúp Var(y) = 0.5 × (1 + 1) = 1 → <tspan font-weight="700" fill="#FDE68A">giữ ổn định tín hiệu</tspan>.</text>
+
+  <rect x="1036" y="772" width="492" height="76" rx="10" fill="#0F172A" stroke="#334155"/>
+  <text x="1056" y="800" fill="#93C5FD" font-size="13.5" font-weight="700">Tóm lại:</text>
+  <text x="1056" y="824" fill="#CBD5E1" font-size="13">Shared blocks + Step-dependent blocks + GLU + √0.5 giúp mạng sâu</text>
+  <text x="1056" y="842" fill="#CBD5E1" font-size="13">học biểu diễn bảng phức tạp mà vẫn hội tụ mượt và ít tham số.</text>
+</svg>

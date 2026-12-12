@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">Ví dụ cụ thể: Một mẫu dữ liệu đi qua các bước quyết định của TabNet</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Minh họa trực quan trên 1 dòng dữ liệu Adult Census Income (thay thế sơ đồ trừu tượng bằng số liệu cụ thể)</text>
+
+  <!-- SAMPLE ROW TABLE AT TOP -->
+  <rect x="44" y="96" width="1512" height="108" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="68" y="124" fill="#1E3A8A" font-size="15" font-weight="700">Mẫu đầu vào b (1 người lao động trong tập Adult Census):</text>
+
+  <!-- 6 feature cells -->
+  <g transform="translate(68, 136)">
+    <rect x="0" y="0" width="210" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="105" y="21" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">age (Tuổi)</text>
+    <text x="105" y="43" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="700">39</text>
+
+    <rect x="226" y="0" width="250" height="54" rx="8" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+    <text x="351" y="21" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">education (Học vấn)</text>
+    <text x="351" y="43" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="700">Prof-school</text>
+
+    <rect x="492" y="0" width="260" height="54" rx="8" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+    <text x="622" y="21" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">occupation (Nghề nghiệp)</text>
+    <text x="622" y="43" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="700">Prof-specialty</text>
+
+    <rect x="768" y="0" width="220" height="54" rx="8" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+    <text x="878" y="21" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">hours.per.week (Giờ làm)</text>
+    <text x="878" y="43" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="700">67 giờ</text>
+
+    <rect x="1004" y="0" width="220" height="54" rx="8" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
+    <text x="1114" y="21" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">capital.gain (Lời vốn)</text>
+    <text x="1114" y="43" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">0</text>
+
+    <rect x="1240" y="0" width="224" height="54" rx="8" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
+    <text x="1352" y="21" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">capital.loss (Lỗ vốn)</text>
+    <text x="1352" y="43" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">2,415</text>
+  </g>
+
+  <!-- STEP 1 CARD -->
+  <rect x="44" y="230" width="465" height="440" rx="16" fill="#FFFFFF" stroke="#2B549F" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="44" y="230" width="465" height="46" rx="16" fill="#2B549F"/>
+  <rect x="44" y="260" width="465" height="16" fill="#2B549F"/>
+  <text x="68" y="260" fill="#FFFFFF" font-size="17" font-weight="700">BƯỚC 1: Tập trung vào nhóm Nghề nghiệp</text>
+
+  <text x="68" y="302" fill="#334155" font-size="13.5" font-weight="700">Mask M[1] chọn đặc trưng (Tổng = 1.00):</text>
+
+  <!-- Bars for M[1] -->
+  <g transform="translate(68, 318)">
+    <text x="0" y="16" fill="#475569" font-size="13">age</text>
+    <rect x="135" y="4" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="17" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="44" fill="#1E3A8A" font-size="13" font-weight="700">education</text>
+    <rect x="135" y="32" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <rect x="135" y="32" width="90" height="16" rx="4" fill="#2B549F"/>
+    <text x="358" y="45" fill="#1E3A8A" font-size="13" font-weight="700">0.43</text>
+
+    <text x="0" y="72" fill="#1E3A8A" font-size="13" font-weight="700">occupation</text>
+    <rect x="135" y="60" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <rect x="135" y="60" width="76" height="16" rx="4" fill="#2B549F"/>
+    <text x="358" y="73" fill="#1E3A8A" font-size="13" font-weight="700">0.36</text>
+
+    <text x="0" y="100" fill="#1E3A8A" font-size="13" font-weight="700">hours.per.week</text>
+    <rect x="135" y="88" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <rect x="135" y="88" width="44" height="16" rx="4" fill="#60A5FA"/>
+    <text x="358" y="101" fill="#1E3A8A" font-size="13" font-weight="700">0.21</text>
+
+    <text x="0" y="128" fill="#475569" font-size="13">capital.gain</text>
+    <rect x="135" y="116" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="129" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="156" fill="#475569" font-size="13">capital.loss</text>
+    <rect x="135" y="144" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="157" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+  </g>
+
+  <rect x="68" y="494" width="417" height="72" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="84" y="518" fill="#1E3A8A" font-size="13.5" font-weight="700">Feature Transformer f₁(M[1] ⊙ f):</text>
+  <text x="84" y="538" fill="#334155" font-size="12.5">Nhận thấy: Bằng cấp cao (Prof-school) + Nghề chuyên môn</text>
+  <text x="84" y="555" fill="#334155" font-size="12.5">+ Làm 67h/tuần → Tín hiệu mạnh về thu nhập cao!</text>
+
+  <rect x="68" y="582" width="200" height="66" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="168" y="607" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="700">ReLU(d[1])</text>
+  <text x="168" y="629" text-anchor="middle" fill="#B45309" font-size="15" font-weight="700">Đóng góp η[1] = 1.85</text>
+
+  <rect x="285" y="582" width="200" height="66" rx="10" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="385" y="607" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Truyền sang Bước 2</text>
+  <text x="385" y="629" text-anchor="middle" fill="#115E59" font-size="13">a[1] + Prior P[1]</text>
+
+  <!-- MIDDLE CONNECTOR: PRIOR SCALES -->
+  <path d="M 509 450 L 560 450" stroke="#0F766E" stroke-width="3" marker-end="url(#arrowTeal)"/>
+  <rect x="524" y="352" width="128" height="196" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="588" y="378" text-anchor="middle" fill="#9F1239" font-size="13" font-weight="700">Cập nhật Prior</text>
+  <text x="588" y="396" text-anchor="middle" fill="#9F1239" font-size="12">P[1] = γ - M[1]</text>
+  <text x="588" y="414" text-anchor="middle" fill="#64748B" font-size="11">(giả sử γ = 1.5)</text>
+  <line x1="538" y1="426" x2="638" y2="426" stroke="#FECDD3"/>
+  <text x="588" y="446" text-anchor="middle" fill="#9F1239" font-size="12">education: 1.07</text>
+  <text x="588" y="466" text-anchor="middle" fill="#9F1239" font-size="12">occupation: 1.14</text>
+  <text x="588" y="486" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">cap.gain: 1.50</text>
+  <text x="588" y="506" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">cap.loss: 1.50</text>
+  <text x="588" y="532" text-anchor="middle" fill="#475569" font-size="11">Ưu tiên cột mới!</text>
+  <path d="M 652 450 L 664 450" stroke="#0F766E" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+  <!-- STEP 2 CARD -->
+  <rect x="668" y="230" width="465" height="440" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="668" y="230" width="465" height="46" rx="16" fill="#0F766E"/>
+  <rect x="668" y="260" width="465" height="16" fill="#0F766E"/>
+  <text x="692" y="260" fill="#FFFFFF" font-size="17" font-weight="700">BƯỚC 2: Chuyển sang nhóm Đầu tư tài chính</text>
+
+  <text x="692" y="302" fill="#334155" font-size="13.5" font-weight="700">Mask M[2] chọn đặc trưng (Tổng = 1.00):</text>
+
+  <!-- Bars for M[2] -->
+  <g transform="translate(692, 318)">
+    <text x="0" y="16" fill="#475569" font-size="13">age</text>
+    <rect x="135" y="4" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="17" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="44" fill="#475569" font-size="13">education</text>
+    <rect x="135" y="32" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="45" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="72" fill="#475569" font-size="13">occupation</text>
+    <rect x="135" y="60" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="73" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="100" fill="#475569" font-size="13">hours.per.week</text>
+    <rect x="135" y="88" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <text x="358" y="101" fill="#94A3B8" font-size="13" font-weight="700">0.00</text>
+
+    <text x="0" y="128" fill="#0F766E" font-size="13" font-weight="700">capital.gain</text>
+    <rect x="135" y="116" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <rect x="135" y="116" width="67" height="16" rx="4" fill="#14B8A6"/>
+    <text x="358" y="129" fill="#0F766E" font-size="13" font-weight="700">0.32</text>
+
+    <text x="0" y="156" fill="#0F766E" font-size="13" font-weight="700">capital.loss</text>
+    <rect x="135" y="144" width="210" height="16" rx="4" fill="#E2E8F0"/>
+    <rect x="135" y="144" width="143" height="16" rx="4" fill="#0F766E"/>
+    <text x="358" y="157" fill="#0F766E" font-size="13" font-weight="700">0.68</text>
+  </g>
+
+  <rect x="692" y="494" width="417" height="72" rx="10" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="708" y="518" fill="#0F766E" font-size="13.5" font-weight="700">Feature Transformer f₂(M[2] ⊙ f):</text>
+  <text x="708" y="538" fill="#334155" font-size="12.5">Nhận thấy: Có phát sinh capital.loss = 2,415 (giao dịch</text>
+  <text x="708" y="555" fill="#334155" font-size="12.5">tài chính quy mô lớn) → Củng cố thêm bằng chứng!</text>
+
+  <rect x="692" y="582" width="417" height="66" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="900" y="607" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="700">ReLU(d[2])</text>
+  <text x="900" y="629" text-anchor="middle" fill="#B45309" font-size="15" font-weight="700">Đóng góp η[2] = 0.95</text>
+
+  <!-- RIGHT PANEL: AGGREGATION & INTERPRETATION -->
+  <path d="M 1133 450 L 1176 450" stroke="#D97706" stroke-width="3" marker-end="url(#arrowAmber)"/>
+
+  <rect x="1182" y="230" width="374" height="440" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="1182" y="230" width="374" height="46" rx="16" fill="#D97706"/>
+  <rect x="1182" y="260" width="374" height="16" fill="#D97706"/>
+  <text x="1206" y="260" fill="#FFFFFF" font-size="17" font-weight="700">TỔNG HỢP &amp; GIẢI THÍCH MẪU b</text>
+
+  <!-- Prediction Box -->
+  <rect x="1204" y="294" width="330" height="86" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="1369" y="320" text-anchor="middle" fill="#166534" font-size="13.5" font-weight="700">d_out = ReLU(d[1]) + ReLU(d[2])</text>
+  <text x="1369" y="346" text-anchor="middle" fill="#14532D" font-size="19" font-weight="700">Dự đoán: Thu nhập &gt; $50k</text>
+  <text x="1369" y="368" text-anchor="middle" fill="#166534" font-size="13">Xác suất: 92.4% (Nhãn đúng)</text>
+
+  <!-- Local Explanation M_agg -->
+  <text x="1204" y="408" fill="#1E293B" font-size="14" font-weight="700">Độ quan trọng tổng hợp M_agg cho mẫu b:</text>
+  <text x="1204" y="426" fill="#64748B" font-size="12">M_agg = (1.85·M[1] + 0.95·M[2]) / (1.85 + 0.95)</text>
+
+  <g transform="translate(1204, 444)">
+    <text x="0" y="16" fill="#1E3A8A" font-size="12.5" font-weight="700">education</text>
+    <rect x="115" y="4" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <rect x="115" y="4" width="47" height="15" rx="4" fill="#2B549F"/>
+    <text x="290" y="16" fill="#1E3A8A" font-size="12.5" font-weight="700">28.4%</text>
+
+    <text x="0" y="44" fill="#1E3A8A" font-size="12.5" font-weight="700">occupation</text>
+    <rect x="115" y="32" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <rect x="115" y="32" width="39" height="15" rx="4" fill="#2B549F"/>
+    <text x="290" y="44" fill="#1E3A8A" font-size="12.5" font-weight="700">23.8%</text>
+
+    <text x="0" y="72" fill="#0F766E" font-size="12.5" font-weight="700">capital.loss</text>
+    <rect x="115" y="60" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <rect x="115" y="60" width="38" height="15" rx="4" fill="#0F766E"/>
+    <text x="290" y="72" fill="#0F766E" font-size="12.5" font-weight="700">23.1%</text>
+
+    <text x="0" y="100" fill="#1E3A8A" font-size="12.5" font-weight="700">hours.per.week</text>
+    <rect x="115" y="88" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <rect x="115" y="88" width="23" height="15" rx="4" fill="#60A5FA"/>
+    <text x="290" y="100" fill="#1E3A8A" font-size="12.5" font-weight="700">13.9%</text>
+
+    <text x="0" y="128" fill="#0F766E" font-size="12.5" font-weight="700">capital.gain</text>
+    <rect x="115" y="116" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <rect x="115" y="116" width="18" height="15" rx="4" fill="#14B8A6"/>
+    <text x="290" y="128" fill="#0F766E" font-size="12.5" font-weight="700">10.8%</text>
+
+    <text x="0" y="156" fill="#94A3B8" font-size="12.5">age</text>
+    <rect x="115" y="144" width="165" height="15" rx="4" fill="#E2E8F0"/>
+    <text x="290" y="156" fill="#94A3B8" font-size="12.5">0.0%</text>
+  </g>
+
+  <!-- BOTTOM SUMMARY BAR -->
+  <rect x="44" y="694" width="1512" height="182" rx="14" fill="#162447" filter="url(#shadow)"/>
+  <text x="72" y="730" fill="#FBBF24" font-size="17" font-weight="700">Tại sao cách minh họa này giải thích rõ cơ chế TabNet?</text>
+  <text x="72" y="762" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#93C5FD">Chọn đặc trưng theo từng mẫu (Instance-wise):</tspan> Với mẫu b trên, mô hình bỏ qua cột `age`, chỉ tập trung 2 bước vào `Nghề nghiệp` và `Đầu tư`.</text>
+  <text x="72" y="794" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#5EEAD4">Không bị lặp lại đặc trưng vô ích:</tspan> Nhờ Prior scales P[1] = γ − M[1], Bước 2 tự động chuyển sang nhóm cột mới (`capital.loss`, `capital.gain`).</text>
+  <text x="72" y="826" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#FDE68A">Giải thích minh bạch ngay khi suy luận:</tspan> Ta biết chính xác Bước 1 đóng góp η[1]=1.85 và Bước 2 đóng góp η[2]=0.95, từ đó tính ra M_agg mà không cần SHAP hay LIME.</text>
+  <text x="72" y="856" fill="#94A3B8" font-size="12.5">* Ghi chú: Các con số trọng số M[1], M[2], η[i] trong hình là ví dụ sư phạm minh họa cơ chế hoạt động dựa trên mẫu dữ liệu Adult Census trong bài báo TabNet.</text>
+</svg>

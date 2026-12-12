@@ -1,0 +1,133 @@
+/* Custom styles for Bias-Variance Tradeoff Visualizer */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #60a5fa;
+  --secondary: #0f172a;
+  --accent: #f59e0b;
+  --danger: #ef4444;
+  --success: #10b981;
+  --bg-main: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-main);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* KaTeX formula fine-tuning - Fully transparent to respect container styling */
+.katex-display {
+  margin: 0.6em 0 !important;
+  padding: 0.3em 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex {
+  font-size: 1.1em;
+  color: inherit;
+}
+
+/* Dedicated High-Contrast Dark Math Card */
+.dark-math-box {
+  background-color: #020617 !important; /* Deep Slate-950 */
+  border: 1px solid #1e293b !important;
+  border-radius: 0.75rem !important;
+  padding: 0.85rem 1.25rem !important;
+  margin: 0.5rem 0 !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.dark-math-box .katex {
+  color: inherit !important;
+}
+
+/* Dedicated Clean Light Math Card */
+.light-math-box {
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.75rem !important;
+  padding: 0.75rem 1rem !important;
+  margin: 0.5rem 0 !important;
+  color: #0f172a !important;
+  text-align: center;
+}
+
+.light-math-box .katex {
+  color: #0f172a !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Tab active state */
+.tab-btn.active {
+  color: #2563eb;
+  border-bottom: 3px solid #2563eb;
+  background-color: #eff6ff;
+  font-weight: 600;
+}
+
+/* Glassmorphism badge */
+.badge-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+/* Slide modal preview */
+.slide-frame {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.slide-frame:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.15);
+}
+
+/* Dartboard diagram styling */
+.dartboard-circle {
+  transition: all 0.3s ease;
+}
+.dartboard-circle:hover {
+  filter: brightness(1.05);
+}
+
+/* Pulse animation for focus badges */
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+.animate-subtle-pulse {
+  animation: subtle-pulse 3s infinite ease-in-out;
+}

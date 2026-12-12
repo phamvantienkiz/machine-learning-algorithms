@@ -1,0 +1,228 @@
+data (Hudson and Manning 2018) and reinforcement learn-
+ing (Mott et al. 2019) while searching for a small subset of
+relevant information in high dimensional input.
+Feature selection: We employ a learnable mask M[i]€
+R{t^ for soft selection of the salient features. Through
+sparse selection of the most salient features, the learning
+capacity of a decision step is not wasted on irrelevant
+ones, and thus the model becomes more parameter effi-
+cient. The masking is multiplicative, M[i] \cdot f. We use an
+attentive transformer (see Fig. 4) to obtain the masks us-
+ing the processed features fro\bar{m} the preceding step, <<<MATH_TOKEN_0015>>>
+<<<MATH_TOKEN_0016>>> sparsemax(\mathbf{P}[\mathbf{i}-\mathbf{1}]\cdot\mathbf{h}_{i}(\mathbf{a}[\mathbf{i}-\mathbf{1}])).<<<MATH_TOKEN_0017>>>
+malization (Martins and Astudillo 2016) encourages sparsity
+by mapping the Euclidean projection onto the probabilistic
+simplex, which is observed to be superior in performance and
+aligned with the goal of sparse feature selection for explain-
+ability. Note that <<<MATH_TOKEN_0018>>> M[i]_{b,j}=1.<<<MATH_TOKEN_0019>>>
+tion, shown in Fig. 4 using a FC layer, followed by BN. P[i]
+is the prior scale term, denoting how much a particular feature
+has been used previously: <<<MATH_TOKEN_0020>>> where <<<MATH_TOKEN_0021>>>
+is a relaxation parameter <<<MATH_TOKEN_0022>>> when <<<MATH_TOKEN_0023>>> a feature is enforced
+to be used only at one decision step and as y increases, more
+flexibility is provided to use a feature at multiple decision
+steps. <<<MATH_TOKEN_0024>>> is initialized as all ones, <<<MATH_TOKEN_0025>>> without any prior
+on the masked features. If some features are unused (as in self-
+supervised learning), corresponding <<<MATH_TOKEN_0026>>> entries are made <<<MATH_TOKEN_0027>>>
+to help model’s learning. To further control the sparsity of the
+selected features, we propose sparsity regularization in the
+form of entropy (Grandvalet and Bengio 2004), <<<MATH_TOKEN_0028>>>
+balles ball, where e is a
+Very , y
+Na teps B
+small number for numerical stability. We add the sparsity reg-
+ularization to the overall loss, with a coefficient \lambda nprnc. Spar-
+sity provides a favorable inductive bias for datasets where
+most features are redundant.
+
+Feature processing: We process the filtered features using
+a feature transformer (see Fig. 4) and then split for the
+decision step output and information for the subsequent
+step, <<<MATH_TOKEN_0029>>> where <<<MATH_TOKEN_0030>>> and
+ali\in\mathbb R^0%2. For parameter-efficient and robust learning
+with high capacity, a feature transformer should comprise
+layers that are shared across all decision steps (as the same
+features are input across different decision steps), as well as
+
+ransform
+(a) TabNet encoder architecture
+
+inc
+Step
+nsforn
+transforn
+Reconstructed
+features
+(b) TabNet decoder architecture
+
+(c)
+
+(d)
+
+![Figure 4: (a) TabNet encoder, composed of a feature transformer, an attentive transformer and feature masking. A split block
+divides the processed representation to be used by the attentive transformer of the subsequent step as well as for the overall
+output. For each step, the feature selection mask provides interpretable information about the model’s functionality, and the
+masks can be aggregated to obtain global feature important attribution. (b) TabNet decoder, composed of a feature transformer
+block at each step. (c) A feature transformer block example – 4-layer network is shown, where 2 are shared across all decision
+steps and 2 are decision step-dependent. Each layer is composed of a fully-connected (FC) layer, BN and GLU nonlinearity. (d)
+An attentive transformer block example – a single layer mapping is modulated with a prior scale information which aggregates
+how much each feature has been used before the current decision step. sparsemax (Martins and Astudillo 2016) is used for
+normalization of the coefﬁcients, resulting in sparse selection of the salient features.](figures/figure_04.png)
+
+Figure 4: (a) TabNet encoder, composed of a feature transformer, an attentive transformer and feature masking. A split block
+divides the processed representation to be used by the attentive transformer of the subsequent step as well as for the overall
+output. For each step, the feature selection mask provides interpretable information about the model’s functionality, and the
+masks can be aggregated to obtain global feature important attribution. (b) TabNet decoder, composed of a feature transformer
+block at each step. (c) A feature transformer block example – 4-layer network is shown, where 2 are shared across all decision
+steps and 2 are decision step-dependent. Each layer is composed of a fully-connected (FC) layer, BN and GLU nonlinearity. (d)
+An attentive transformer block example – a single layer mapping is modulated with a prior scale information which aggregates
+how much each feature has been used before the current decision step. sparsemax (Martins and Astudillo 2016) is used for
+normalization of the coefficients, resulting in sparse selection of the salient features.
+
+decision step-dependent layers. Fig. 4 shows the implementa-
+tion as concatenation of two shared layers and two decision
+step-dependent layers. Each FC layer is followed by BN and
+gated linear unit (GLU) nonlinearity (Dauphin et al. 2016),
+eventually connected to a normalized residual connection
+with normalization. Normalization with v0.5 helps to sta-
+bilize learning by ensuring that the variance throughout the
+network does not change dramatically (Gehring et al. 2017).
+For faster training, we use large batch sizes with BN. Thus,
+except the one applied to the input features, we use ghost BN
+(Hoffer, Hubara, and Soudry 2017) form, using a virtual batch
+size <<<MATH_TOKEN_0031>>> and momentum <<<MATH_TOKEN_0032>>> For the input features, we ob-
+serve the benefit of low-variance averaging and hence avoid
+ghost BN. Finally, inspired by decision-tree like aggregation
+as in Fig. 3, we construct the overall decision embedding
+as <<<MATH_TOKEN_0033>>> ReLU(\mathbf{d}[\mathbf{i}]).<<<MATH_TOKEN_0034>>>
+<<<MATH_TOKEN_0035>>> to get the output mapping.^{1}
+
+Interpretability: TabNet’s feature selection masks can shed
+light on the selected features at each step. If <<<MATH_TOKEN_0036>>>
+then <<<MATH_TOKEN_0037>>> feature of the <<<MATH_TOKEN_0038>>> sample should have no contribution
+to the decision. If <<<MATH_TOKEN_0039>>> were a linear function, the coefficient
+M1, 3i] would correspond to the feature importance of f_t3.
+Although each decision step employs non-linear processing,
+
+1For discrete outputs, we additionally employ softmax during
+training (and argmax during inference).
+
+<<<MATH_TOKEN_0040>>> ReLU(\mathbf{d_{b,c}}[\mathbf{i}])<<<MATH_TOKEN_0041>>>
+their outputs are combined later in a linear way. We aim
+to quantify an aggregate feature importance in addition to
+analysis of each step. Combining the masks at different steps
+requires a coefficient that can weigh the relative importance
+of each step in the decision. We simply propose <<<MATH_TOKEN_0042>>>
+tribution at <<<MATH_TOKEN_0043>>> decision step for the <<<MATH_TOKEN_0044>>> sample. Intuitively, if
+<<<MATH_TOKEN_0045>>> then all features at <<<MATH_TOKEN_0046>>> decision step should have
+0 contribution to the overall decision. As its value increases,
+it plays a higher role in the overall linear combination. Scal-
+ing the decision mask at each decision step with \eta{k}[i], we
+propose the aggregate feature importance mask, Mnge63=
+M
+M
+Tabular self-supervised learning: We propose a decoder
+architecture to reconstruct tabular features from the Tab-
+Net encoded representations. The decoder is composed of
+feature transformers, followed by FC layers at each deci-
+sion step. The outputs are summed to obtain the recon-
+structed features. We propose the task of prediction of miss-
+ing feature columns from the others. Consider a binary mask
+S (0, 110%. The Tabet encoder inputs (1 – S) {f
+and the decoder outputs the reconstructed features, S \cdot\hat{ft}. We
+initialize <<<MATH_TOKEN_0047>>> in encoder so that the model em-
+
+<<<MATH_TOKEN_0048>>>
+
+Test AUC
+<<<MATH_TOKEN_0049>>>
+Syn1
+Syn2
+Syn3
+Syn4
+Syn5
+Syn6
+No selection
+<<<MATH_TOKEN_0050>>>
+.789 ± .003
+.854 ± .004
+.558 ± .021
+.662 ± .013
+.692 ± .015
+Tree
+.574 ± .101
+.872 ± .003
+<<<MATH_TOKEN_0051>>>
+.684 ± .017
+.741 ± .004
+.771 ± .031
+Lasso-regularized
+.498 ± .006
+.555 ± .061
+.886 ± .003
+.512 ± .031
+.691 ± .024
+.727 ± .025
+L2X
+.498 ± .005
+.823 ± .029
+.862 ± .009
+.678 ± .024
+.709 ± .008
+.827 ± .017
+<<<MATH_TOKEN_0052>>>
+.690 ± .006
+.877 ± .003
+.902 ± .003
+.787 ± .004
+.784 ± .005
+.877 ± .003
+Global
+.686 ± .005
+.873 ± .003
+.900 ± .003
+.774 ± .006
+.784 ± .005
+.858 ± .004
+TabNet
+.682 ± .005
+.892 ± .004
+.897 ± .003
+.776 ± .017
+.789 ± .009
+.878 ± .004
+
+Table 1: Mean and std. of test area under the receiving operating characteristic curve (AUC) on 6 synthetic datasets from (Chen
+et al. 2018), for TabNet vs. other feature selection-based DNN models: No sel.: using all features without any feature selection,
+Global: using only globally-salient features, Tree Ensembles (Geurts, Ernst, and Wehenkel 2006), Lasso-regularized model, L2X
+(Chen et al. 2018) and INVASE (Yoon, Jordon, and van der Schaar 2019). Bold numbers denote the best for each dataset.
+
+phasizes merely on the known features, and the decoder’s last
+FC layer is multiplied with S to output the unknown features.
+We consider the reconstruction loss in self-supervised phase:
+
+P b=1 P j=1 √ PB b=1(fbj−1/B PB b=1 fbj) 2
+. Normalization
+with the population standard deviation of the ground truth
+is beneficial, as the features may have different ranges. We
+sample Sb,j independently from a Bernoulli distribution with
+parameter <<<MATH_TOKEN_0053>>> at each iteration.
+
+We study TabNet in wide range of problems, that contain
+regression or classification tasks, particularly with published
+benchmarks. For all datasets, categorical inputs are mapped
+to a single-dimensional trainable scalar with a learnable em-
+bedding and numerical columns are input without and pre-
+processing.3 We use standard classification (softmax cross
+entropy) and regression (mean squared error) loss functions
+and we train until convergence. Hyperparameters of the Tab-
+Net models are optimized on a validation set and listed in
+Appendix. TabNet performance is not very sensitive to most
+hyperparameters as shown with ablation studies in Appendix.
+In Appendix, we also present ablation studies on various de-
+sign and guidelines on selection of the key hyperparameters.
+For all experiments we cite, we use the same training, val-
+idation and testing data split with the original work. Adam
+optimization algorithm (Kingma and Ba 2014) and Glorot
+uniform initialization are used for training of all models.4
+Instance-wise Feature Selection

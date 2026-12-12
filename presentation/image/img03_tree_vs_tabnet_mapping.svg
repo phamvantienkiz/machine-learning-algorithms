@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <rect width="1000" height="380" fill="#FFFFFF"/>
+
+  <rect x="16" y="16" width="968" height="348" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <!-- Header Row -->
+  <rect x="16" y="16" width="968" height="52" rx="14" fill="#162447"/>
+  <rect x="16" y="50" width="968" height="18" fill="#162447"/>
+  <text x="165" y="48" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">Thành phần khái niệm</text>
+  <text x="480" y="48" text-anchor="middle" fill="#93C5FD" font-size="15.5" font-weight="700">Decision Tree truyền thống</text>
+  <text x="815" y="48" text-anchor="middle" fill="#5EEAD4" font-size="15.5" font-weight="700">TabNet (Mạng nơ-ron khả vi)</text>
+
+  <!-- Vertical Dividers -->
+  <line x1="315" y1="68" x2="315" y2="364" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="650" y1="68" x2="650" y2="364" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 1 -->
+  <rect x="18" y="68" width="964" height="74" fill="#F8FAFC"/>
+  <text x="165" y="110" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">1. Chọn cột chia nhánh</text>
+  <text x="482" y="102" text-anchor="middle" fill="#334155" font-size="13.5">Chọn cứng 1 cột tại mỗi nút</text>
+  <text x="482" y="122" text-anchor="middle" fill="#64748B" font-size="12">(theo Gini / Entropy)</text>
+  <text x="817" y="102" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Attentive Transformer + Mask M[i]</text>
+  <text x="817" y="122" text-anchor="middle" fill="#475569" font-size="12">(Sparsemax ép cột thừa về 0)</text>
+
+  <line x1="16" y1="142" x2="984" y2="142" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 2 -->
+  <text x="165" y="184" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">2. Điều kiện ngưỡng</text>
+  <text x="482" y="176" text-anchor="middle" fill="#334155" font-size="13.5">Hàm bậc thang cứng (x_j &gt; t)</text>
+  <text x="482" y="196" text-anchor="middle" fill="#DC2626" font-size="12">(Không có đạo hàm)</text>
+  <text x="817" y="176" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Feature Transformer (FC + GLU)</text>
+  <text x="817" y="196" text-anchor="middle" fill="#475569" font-size="12">(Cổng sigmoid đóng/mở mềm khả vi)</text>
+
+  <line x1="16" y1="216" x2="984" y2="216" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 3 -->
+  <rect x="18" y="216" width="964" height="74" fill="#F8FAFC"/>
+  <text x="165" y="258" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">3. Độ sâu &amp; bước kế tiếp</text>
+  <text x="482" y="250" text-anchor="middle" fill="#334155" font-size="13.5">Rẽ nhánh xuống tầng con</text>
+  <text x="482" y="270" text-anchor="middle" fill="#64748B" font-size="12">(Không xét lại cột cũ nếu không cần)</text>
+  <text x="817" y="250" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">Chuỗi N_steps bước tuần tự</text>
+  <text x="817" y="270" text-anchor="middle" fill="#475569" font-size="12">(Truyền ngữ cảnh a[i] &amp; phạt lặp Prior P[i])</text>
+
+  <line x1="16" y1="290" x2="984" y2="290" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 4 -->
+  <text x="165" y="332" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">4. Giá trị lá cây</text>
+  <text x="482" y="324" text-anchor="middle" fill="#334155" font-size="13.5">Cộng giá trị các lá (GBDT / RF)</text>
+  <text x="482" y="344" text-anchor="middle" fill="#64748B" font-size="12">(Đầu ra cuối của nhánh đi qua)</text>
+  <text x="817" y="324" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">d_out = ∑ ReLU(d[i]) → FC</text>
+  <text x="817" y="344" text-anchor="middle" fill="#475569" font-size="12">(Cộng dồn đóng góp qua tất cả các bước)</text>
+</svg>

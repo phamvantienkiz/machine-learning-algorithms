@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nền Tảng 04: Học Tự Giám Sát Trên Dữ Liệu Bảng (Self-Supervised Learning) | CS2229 UIT</title>
+
+    <!-- Theme Controller (In Head to prevent flash) -->
+    <script src="js/theme.js"></script>
+
+    <!-- Google Fonts & KaTeX -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Modular CSS -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="brand-badge">CS2229 · UIT VNUHCM</span>
+            <span class="topbar-title">Nền Tảng 04: Học Tự Giám Sát Cho Dữ Liệu Bảng (Tabular SSL)</span>
+        </div>
+        <div class="topbar-right">
+            <a href="foundations-deep-blocks.html" class="nav-link-btn" title="Về Nền tảng 03">
+                <span>◀</span>
+                <span class="nav-btn-text-long">Nơ-ron Blocks</span>
+                <span class="nav-btn-text-short">Blocks</span>
+            </a>
+            <a href="index.html" class="nav-link-btn" title="Trở về Trang Bài Giảng Chính">
+                <span>🏠</span>
+                <span class="nav-btn-text-long">Trang Chủ Paper</span>
+                <span class="nav-btn-text-short">Paper</span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Đổi giao diện">
+            </button>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" style="background: var(--data-3);">🎯</div>
+                <div>
+                    <h1>Module Nền Tảng 04</h1>
+                    <p>Tabular Self-Supervised</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+            <span class="nav-group-title">Mục Lục Chuyên Đề</span>
+            <a href="#sec-ssl-concept" class="nav-item active">1. Bản Chất Học Tự Giám Sát (SSL)</a>
+            <a href="#sec-ssl-taxonomy" class="nav-item">2. Toàn Cảnh Phân Loại SSL (Ericsson 2022)</a>
+            <a href="#sec-tabular-scarcity" class="nav-item">3. Nghịch Lý Thiếu Nhãn Trong Bảng Dữ Liệu</a>
+            <a href="#sec-bernoulli-masking" class="nav-item">4. Mặt Nạ Nhị Phân Bernoulli Của TabNet</a>
+            <a href="#sec-decoder-architecture" class="nav-item">5. Kiến Trúc Bộ Giải Mã TabNet Decoder</a>
+            <a href="#sec-variance-norm-loss" class="nav-item">6. Toán Học Hàm Mất Mát Chuẩn Hóa Phương Sai</a>
+            <a href="#sec-two-stage-training" class="nav-item">7. Quy Trình Huấn Luyện 2 Giai Đoạn</a>
+            <a href="#sec-widget-masking" class="nav-item">8. Widget Mô Phỏng Che Ô & Tái Tạo</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section id="sec-ssl-concept" class="hero-header">
+            <div class="hero-pill" style="color: var(--data-3); border-color: rgba(255, 138, 31, 0.3);">
+                <span>🌱 Sư Phạm Cho Người Học Chậm · Tiền Huấn Luyện Không Cần Nhãn</span>
+            </div>
+            <h1 class="hero-title">Học Tự Giám Sát Trên Dữ Liệu Bảng: Tái Tạo Ô Khuyết Tật</h1>
+            <p class="hero-subtitle">
+                Giải mã đóng góp mang tính đột phá nhất của Google AI trong bài báo TabNet: Khắc phục điểm yếu chí tử của các mô hình Cây (GBDT) khi không thể tận dụng dữ liệu không gán nhãn, biến hàng triệu dòng bảng tính thành mỏ vàng tri thức biểu diễn.
+            </p>
+        </section>
+
+        <!-- SECTION 1: BẢN CHẤT HỌC TỰ GIÁM SÁT -->
+        <section>
+            <h2 class="section-heading">
+                <span class="section-number">01</span>
+                Bản Chất Của Học Tự Giám Sát: Ẩn Dụ "Tự Luyện Đề Bằng Bút Xóa"
+            </h2>
+
+            <div class="callout intuition">
+                <div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Hai Phương Pháp Ôn Thi</div>
+                <p>
+                    Hãy so sánh hai người học sinh ôn thi tốt nghiệp:
+                </p>
+                <ul>
+                    <li><strong>Học sinh A (Học có giám sát - Supervised Learning):</strong> Luôn bắt buộc phải có thầy cô giáo ngồi kèm bên cạnh. Mỗi bài toán giải ra, thầy cô phải chấm điểm $y = 1$ (Đúng) hoặc $y = 0$ (Sai). <em>Nhược điểm chí mạng:</em> Để có 1 triệu bài toán có lời giải mẫu của giáo viên, nhà trường phải chi hàng tỷ đồng thuê chuyên gia gán nhãn!</li>
+                    <li><strong>Học sinh B (Học tự giám sát - Self-Supervised Learning):</strong> Lấy một cuốn sách giáo khoa bất kỳ từ thư viện (hoàn toàn không cần thầy cô chấm bài). Học sinh dùng <strong>bút xóa bôi đen ngẫu nhiên 30% số chữ trong từng trang sách</strong>, sau đó tự nhìn vào các từ còn lại để <em>đoán xem từ bị bôi đen là từ gì!</em></li>
+                </ul>
+                <p>
+                    Sau khi tự đoán, học sinh cạo lớp bút xóa ra để đối chiếu xem mình đoán đúng hay sai. Không cần ai gán nhãn, <strong>chính dữ liệu tự tạo ra nhãn cho chính nó!</strong>
+                </p>
+                <p>
+                    Sau khi đã "giải xong" 10,000 trang sách bôi đen như vậy, bộ não của học sinh B đã trở nên cực kỳ thông minh: Em đã nắm vững toàn bộ ngữ pháp, cấu trúc ngữ nghĩa và sự liên kết giữa các khái niệm. Lúc này, chỉ cần thầy cô đưa cho em 10 bài thi mẫu có nhãn thật, em đã có thể giải đúng 100%!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TOÀN CẢNH PHÂN LOẠI SSL -->
+        <section id="sec-ssl-taxonomy" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">02</span>
+                Toàn Cảnh Học Biểu Diễn Tự Giám Sát (Ericsson et al., Survey 2022)
+            </h2>
+
+            <p>
+                Trong bài báo tổng quan đồ sộ <em>"Self-Supervised Representation Learning: Introduction, Advances and Challenges" (IEEE TPAMI 2022)</em>, các tác giả đã phân loại các phương pháp học tự giám sát trên thế giới thành 3 nhóm lớn:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <!-- Generative / Predictive -->
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-1); margin-bottom: 8px;">1. Dự Báo / Tái Tạo (Predictive / Generative)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Che giấu một phần dữ liệu đầu vào và huấn luyện mạng tái tạo lại phần bị thiếu. Ví dụ điển hình: <strong>BERT</strong> (Masked Language Modeling trong NLP), <strong>MAE</strong> (Masked Autoencoders trong Computer Vision), và <strong>TabNet Masked Tabular Learning</strong>!
+                        </p>
+                    </div>
+
+                    <!-- Contrastive -->
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-2); margin-bottom: 8px;">2. Học Tương Phản (Contrastive Learning)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Tạo ra hai phiên bản biến dạng của cùng một bức ảnh (xoay, đổi màu). Huấn luyện mạng sao cho vector biểu diễn của hai ảnh cùng nguồn nằm gần nhau (Positive pairs) và đẩy xa các ảnh khác nguồn (Negative pairs). Ví dụ: <strong>SimCLR, MoCo</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Non-contrastive Bootstrap -->
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-4); margin-bottom: 8px;">3. Tự Khởi Tạo (Non-Contrastive Bootstrap)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Dùng một mạng chính (Online Network) dự đoán trực tiếp đầu ra của một mạng mục tiêu (Target Network) được cập nhật bằng trọng số trung bình động (EMA). Ví dụ: <strong>BYOL, SwAV</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: NGHỊCH LÝ THIẾU NHÃN BẢNG DỮ LIỆU -->
+        <section id="sec-tabular-scarcity" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">03</span>
+                Nghịch Lý Thiếu Nhãn & Vì Sao Các Phương Pháp SSL Của Computer Vision Đều Bó Tay Trên Bảng?
+            </h2>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Nghịch Lý Thiếu Nhãn (The Tabular Label Scarcity Paradox)</div>
+                <p>
+                    Trong môi trường doanh nghiệp thực tế (Ngân hàng, Bệnh viện, Bảo hiểm, Viễn thông):
+                </p>
+                <ul>
+                    <li>Dữ liệu <strong>KHÔNG GÁN NHÃN</strong> thì ngập tràn: Ngân hàng có hàng chục triệu giao dịch quẹt thẻ mỗi tháng.</li>
+                    <li>Dữ liệu <strong>CÓ GÁN NHÃN</strong> thì cực kỳ hiếm hoi và đắt đỏ: Chỉ có khoảng $0.05\%$ giao dịch là gian lận đã được điều tra viên xác minh, hoặc chỉ có vài trăm hồ sơ bệnh án có kết quả sinh thiết giải phẫu bệnh khẳng định ung thư!</li>
+                </ul>
+                <p>
+                    <strong>Điểm yếu chí tử của XGBoost và LightGBM:</strong> Các mô hình Cây hoàn toàn bất lực trước dữ liệu không gán nhãn! Chúng chỉ có thể học khi có cột đáp án $y$. Do đó, GBDT buộc phải vứt bỏ $99\%$ lượng dữ liệu chưa có nhãn trong cơ sở dữ liệu!
+                </p>
+            </div>
+
+            <p>
+                Vậy tại sao ta không lấy các kỹ thuật Tăng cường dữ liệu (Data Augmentation) của Computer Vision đem áp dụng cho Bảng?
+            </p>
+            <div class="card" style="padding: 20px; background: var(--bg-subtle);">
+                <p style="font-size: 0.92rem; line-height: 1.8; margin-bottom: 0;">
+                    Trong ảnh, bạn có thể <strong>xoay ảnh 15 độ, cắt xén (crop), hoặc lật gương (flip)</strong>, con mèo vẫn là con mèo. Nhưng trong bảng tính Excel:
+                    Nếu bạn hoán đổi vị trí Cột <em>"Số tiền vay"</em> với Cột <em>"Số ngày trễ hạn"</em>, ý nghĩa vật lý sẽ bị sai lệch hoàn toàn! Nếu bạn thêm nhiễu Gaussian vào cột <em>"Mã bưu điện" (70000)</em> biến thành 70000.45, nó trở thành một giá trị phi lý vô nghĩa!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MẶT NẠ BERNOULLI -->
+        <section id="sec-bernoulli-masking" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">04</span>
+                Cơ Chế Che Mặt Nạ Nhị Phân Bernoulli Của TabNet (Masked Tabular Learning)
+            </h2>
+
+            <p>
+                Các tác giả Google AI nhận thấy: Mặc dù không thể xoay hay lật bảng dữ liệu, nhưng giữa các cột trong một bảng luôn tồn tại những <strong>ràng buộc phụ thuộc ngầm định rất chặt chẽ (Implicit Semantic Constraints)</strong>. Hãy xem Hình 2 trong paper gốc:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-1); margin-bottom: 6px;">Ví Dụ 1: Nghề Nghiệp & Trình Độ Học Vấn</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0;">
+                            Nếu Cột Nghề nghiệp là <em>"Giáo sư Nghiên cứu Viện Hàn lâm"</em>, thì ngay cả khi Cột Học vấn bị che đen, mô hình vẫn có thể suy đoán với độ chắc chắn 99% rằng ô bị che là <em>"Tiến sĩ (PhD)"</em>!
+                        </p>
+                    </div>
+
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-2); margin-bottom: 6px;">Ví Dụ 2: Quan Hệ Gia Đình & Giới Tính</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0;">
+                            Nếu Cột Quan hệ ghi là <em>"Chồng" (Husband)</em>, mô hình có thể tự tin tái tạo chính xác Cột Giới tính là <em>"Nam" (Male)</em> mà không cần bất kỳ thầy cô nào chỉ dẫn!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="callout def" style="margin-top: 20px; margin-bottom: 0;">
+                    <div class="callout-title">📜 Quy Trình Tạo Mặt Nạ Bernoulli Toán Học</div>
+                    <p>Cho ma trận đặc trưng ban đầu $f \in \mathbb{R}^{B \times D}$. Tại mỗi mini-batch:</p>
+                    <ol style="margin-left: 20px; line-height: 1.85;">
+                        <li>Lấy mẫu ma trận mặt nạ nhị phân $S \in \{0, 1\}^{B \times D}$ độc lập từ phân phối Bernoulli với tham số $p_s \in [0.2, 0.8]$:
+                            $$S_{b, j} \sim \text{Bernoulli}(p_s)$$
+                            Nếu $S_{b, j} = 1$: Ô dữ liệu tại hàng $b$, cột $j$ <strong>bị che giấu (bôi đen)</strong>.<br>
+                            Nếu $S_{b, j} = 0$: Ô dữ liệu được giữ nguyên nhìn thấy.
+                        </li>
+                        <li>Đầu vào đưa vào TabNet Encoder chỉ là phần nhìn thấy:
+                            $$\tilde{f} = (1 - S) \odot \hat{f}$$
+                            Trong đó $\hat{f}$ là dữ liệu đã được chuẩn hóa, và $\odot$ là phép nhân từng phần tử.
+                        </li>
+                        <li>Đồng thời, thang đo ưu tiên bước đầu tiên được khởi tạo là:
+                            $$P[0] = 1 - S$$
+                            Điều này ép TabNet ở bước 1 chỉ được phép tìm manh mối từ những ô chưa bị che!
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: KIẾN TRÚC TABNET DECODER -->
+        <section id="sec-decoder-architecture" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">05</span>
+                Giải Phẫu Kiến Trúc TabNet Decoder: Quá Trình Tái Tạo Từng Bước
+            </h2>
+
+            <p>
+                Để thực hiện bài toán tái tạo, các tác giả đã bổ sung một khối <strong>TabNet Decoder</strong> đối xứng hoàn hảo với Encoder:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <h4 style="color: var(--data-1); margin-bottom: 12px;">Quy Trình Hoạt Động Của Decoder:</h4>
+                <ol style="margin-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+                    <li><strong>Nhận biểu diễn tiềm ẩn (Latent Embeddings):</strong> Với mỗi bước $i \in \{1, \dots, N_{steps}\}$ của Encoder, vector kích hoạt quyết định $d[i] \in \mathbb{R}^{B \times N_d}$ được truyền sang khối Decoder tương ứng ở bước $i$.</li>
+                    <li><strong>Biến đổi qua Feature Transformer giải mã:</strong> Mỗi bước của Decoder cũng sử dụng một khối Feature Transformer riêng biệt (gồm các tầng Linear, GBN, GLU và kết nối tắt $\sqrt{0.5}$).</li>
+                    <li><strong>Chiếu ngược về không gian đặc trưng gốc:</strong> Đầu ra của Feature Transformer tại mỗi bước được đưa qua một tầng Tuyến tính Fully-Connected:
+                        $$\hat{d}_{dec}[i] = W_{dec}[i] \cdot d_{dec}[i] \in \mathbb{R}^{B \times D}$$
+                    </li>
+                    <li><strong>Cộng dồn tái tạo toàn diện:</strong> Tương tự như cơ chế cộng dồn Boosting, tổng các bước giải mã tạo ra ma trận đặc trưng được tái tạo hoàn chỉnh:
+                        $$\hat{f}_{\text{recon}} = \sum_{i=1}^{N_{steps}} \hat{d}_{dec}[i]$$
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- SECTION 6: TOÁN HỌC HÀM MẤT MÁT -->
+        <section id="sec-variance-norm-loss" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">06</span>
+                Toán Học Hàm Mất Mát Tái Tạo & Bí Quyết Chuẩn Hóa Phương Sai $\sigma_j^2$
+            </h2>
+
+            <p>
+                Công thức hàm mất mát tự giám sát chính thức trong bài báo TabNet (Công thức 7 trong paper):
+            </p>
+
+            <div class="callout theorem">
+                <div class="callout-title">📜 Hàm Mất Mát Tự Giám Sát Chuẩn Hóa Phương Sai (Variance-Normalized Reconstruction Loss)</div>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.15rem; background: var(--bg-card); padding: 14px; border-radius: var(--radius-sm);">
+                    $$L_{\text{unsup}} = \sum_{b=1}^B \sum_{j=1}^D \left| \frac{(\hat{f}_{b,j} - f_{b,j}) \cdot S_{b,j}}{\sqrt{\frac{1}{B}\sum_{b=1}^B (f_{b,j} - \mu_j)^2}} \right|^2$$
+                </p>
+                <p style="font-size: 0.92rem; margin-top: 10px;">
+                    Trong đó $S_{b, j}$ là mặt nạ chỉ tính lỗi trên các ô BỊ CHE KHUẤT ($S_{b, j} = 1$), và mẫu số chính là <strong>độ lệch chuẩn mẫu $\sigma_j = \sqrt{\frac{1}{B}\sum (f_{b,j} - \mu_j)^2}$ của đặc trưng thứ $j$ trong batch!</strong>
+                </p>
+            </div>
+
+            <details class="proof-box" open style="margin-top: 20px;">
+                <summary>🔍 Vì sao bắt buộc phải chia cho $\sigma_j^2$? (Giải mã cạm bẫy Thang đo giá trị)</summary>
+                <div class="proof-content">
+                    <p>
+                        Hãy thử tưởng tượng nếu chúng ta dùng hàm Mean Squared Error (MSE) thông thường <strong>không chia cho mẫu số $\sigma_j^2$</strong>:
+                    </p>
+                    <p>Xét 2 đặc trưng trong bảng hồ sơ vay vốn:</p>
+                    <ul>
+                        <li><strong>Cột $X_1$ (Số năm kinh nghiệm làm việc):</strong> Giá trị dao động từ $1$ đến $10$ năm. Độ lệch chuẩn $\sigma_1 \approx 2$. Giả sử mô hình dự đoán trật 2 năm $\implies$ Sai số bình phương thông thường: $(5 - 3)^2 = \mathbf{4}$.</li>
+                        <li><strong>Cột $X_2$ (Thu nhập hàng năm):</strong> Giá trị dao động từ $100$ triệu đến $1$ tỷ VNĐ. Độ lệch chuẩn $\sigma_2 \approx 200,000,000$. Giả sử mô hình dự đoán trật 50 triệu $\implies$ Sai số bình phương: $(50,000,000)^2 = \mathbf{2,500,000,000,000,000}$ (2.5 triệu tỷ)!</li>
+                    </ul>
+                    <p>
+                        <strong>Thảm họa xảy ra khi cộng tổng hàm mất mát:</strong><br>
+                        Sai số của Cột Thu nhập lớn gấp <strong>hơn 600 nghìn tỷ lần</strong> sai số của Cột Kinh nghiệm!
+                    </p>
+                    <p>
+                        Khi tính đạo hàm để cập nhật trọng số, gradient từ Cột Thu nhập sẽ <strong>chiếm $99.9999999999\%$ toàn bộ độ lớn gradient của mạng!</strong> Mạng nơ-ron sẽ hoàn toàn phớt lờ cột Kinh nghiệm, cột Tuổi, cột Điểm tín dụng... Nó chỉ dồn toàn bộ sức lực để học cách đoán số tiền lương, biến mô hình thành một kẻ què quặt!
+                    </p>
+                    <p>
+                        <strong>Khi ta chia cho phương sai mẫu $\sigma_j^2$:</strong><br>
+                        Sai số của mỗi cột được chuẩn hóa thành <strong>Độ lệch Z-score không thứ nguyên (Dimensionless Deviation)</strong>:
+                        $$\frac{(\hat{f} - f)^2}{\sigma^2} = \left( \frac{\hat{f} - f}{\sigma} \right)^2$$
+                        Cả sai số thu nhập và sai số kinh nghiệm đều được đưa về thang đo chuẩn [0, 1, 4]. Mọi đặc trưng đều được đối xử bình đẳng và công bằng tuyệt đối 100%!
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 7: QUY TRÌNH HUẤN LUYỆN 2 GIAI ĐOẠN -->
+        <section id="sec-two-stage-training" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">07</span>
+                Quy Trình Huấn Luyện 2 Giai Đoạn: Pre-training $\to$ Fine-tuning
+            </h2>
+
+            <p>
+                Chiến lược triển khai thực tế của TabNet trong doanh nghiệp tuân theo quy trình 2 giai đoạn chuẩn mực của kỷ nguyên Deep Learning:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="border-left: 4px solid var(--data-1); padding-left: 16px;">
+                        <h4 style="color: var(--data-1); margin-bottom: 6px;">Giai Đoạn 1: Tiền Huấn Luyện Tự Giám Sát (Unsupervised Pre-training)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            Sử dụng <strong>TOÀN BỘ dữ liệu có sẵn</strong> (bao gồm 99% dữ liệu chưa có nhãn và 1% dữ liệu có nhãn). Nối Encoder với Decoder, thực hiện bài toán che ô ngẫu nhiên và tối ưu hàm mất mát $L_{\text{unsup}}$. Mô hình học được các quy luật ngữ nghĩa, mối quan hệ ràng buộc và phân phối hình học ngầm định của bảng dữ liệu.
+                        </p>
+                    </div>
+
+                    <div style="border-left: 4px solid var(--data-4); padding-left: 16px;">
+                        <h4 style="color: var(--data-4); margin-bottom: 6px;">Giai Đoạn 2: Tinh Chỉnh Có Giám Sát (Supervised Fine-tuning)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 0;">
+                            <strong>Tháo bỏ khối Decoder!</strong> Giữ nguyên toàn bộ trọng số của khối Encoder đã được học từ Giai đoạn 1. Nối thêm một tầng Tuyến tính phân loại (hoặc hồi quy) vào đầu ra $d_{\text{out}}$. Huấn luyện trên tập dữ liệu nhỏ có nhãn với Learning Rate nhỏ hơn.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="callout tip" style="margin-top: 20px; margin-bottom: 0;">
+                    <div class="callout-title">🏆 Bằng Chứng Thực Nghiệm Từ Paper TabNet</div>
+                    <p style="margin-bottom: 0;">
+                        Trong thí nghiệm bán giám sát (Semi-supervised Learning) trên tập dữ liệu khổng lồ <strong>Forest Cover Type</strong> và <strong>Higgs Boson</strong>, khi chỉ cung cấp $1\%$ đến $10\%$ số lượng nhãn: <strong>TabNet với SSL đạt độ chính xác vượt trội hơn XGBoost và LightGBM từ 5% đến 12%!</strong> Đây chính là "vũ khí bí mật" mà không một mô hình cây nào có thể làm được!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: WIDGET MÔ PHỎNG CHE Ô -->
+        <section id="sec-widget-masking" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">08</span>
+                Widget Tương Tác: Thử Nghiệm Che Ô Bernoulli & Đo Lường Sai Số Chuẩn Hóa
+            </h2>
+
+            <div class="interactive-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <h3>Trình Giả Lập Che Ô Bernoulli & Tái Tạo Bảng Tính</h3>
+                        <p class="card-desc">Điều chỉnh tỉ lệ che $p_s$ từ 10% đến 70% và bấm "🎲 Che Lại Ngẫu Nhiên" để xem các ô bị che và độ lệch chuẩn chuẩn hóa mẫu $\sigma_j$.</p>
+                    </div>
+                    <span class="card-badge">SSL Simulator</span>
+                </div>
+
+                <div class="slider-control-row" style="margin-bottom: 20px;">
+                    <span class="slider-label">Tỉ lệ che ($p_s$):</span>
+                    <input type="range" class="slider-input" id="pmask-slider" min="0.1" max="0.7" step="0.05" value="0.3" oninput="updateMaskRate(this.value)">
+                    <span class="slider-badge-val" id="pmask-val-label">30%</span>
+                    <button class="interactive-btn" onclick="generateRandomMask()" style="margin-left: 12px; background: var(--data-1); color: #fff;">🎲 Che Lại Ngẫu Nhiên</button>
+                </div>
+
+                <div class="table-container">
+                    <table style="font-family: var(--font-mono); font-size: 0.88rem;">
+                        <thead>
+                            <tr>
+                                <th>Khách hàng</th>
+                                <th>Tuổi ($X_1$)</th>
+                                <th>Thu nhập ($X_2$)</th>
+                                <th>Điểm tín dụng ($X_3$)</th>
+                                <th>Khoản nợ ($X_4$)</th>
+                                <th>Kỳ hạn ($X_5$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ssl-tbody">
+                            <!-- Injected by script -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="ssl-stats-box" style="margin-top: 14px; background: var(--bg-subtle); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--text-secondary); line-height: 1.8;">
+                    <!-- Dynamic stats -->
+                </div>
+            </div>
+
+            <div style="margin-top: 48px; text-align: center;">
+                <a href="index.html" class="interactive-btn" style="background: var(--ink); color: var(--ink-text); padding: 14px 32px; font-size: 1.05rem; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    Trở Về Trang Chủ Bài Giảng Chính (TabNet Master) ➔
+                </a>
+            </div>
+        </section>
+
+        <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border-card); text-align: center; color: var(--text-tertiary); font-size: 0.85rem;">
+            CS2229 - Lý Thuyết Thuật Toán & Học Máy · UIT VNUHCM 2026.
+        </footer>
+    </main>
+
+    <script src="js/scrollspy.js"></script>
+    <script>
+        const sampleData = [
+            { name: 'C1: Nguyễn Văn A', vals: [24, 15, 620, 80, 12] },
+            { name: 'C2: Trần Thị B', vals: [35, 45, 750, 20, 24] },
+            { name: 'C3: Lê Văn C', vals: [42, 60, 790, 10, 36] },
+            { name: 'C4: Phạm Thị D', vals: [22, 12, 580, 120, 12] },
+            { name: 'C5: Hoàng Văn E', vals: [29, 32, 710, 40, 24] },
+            { name: 'C6: Đỗ Thị F', vals: [55, 25, 640, 90, 12] }
+        ];
+
+        let pMask = 0.3;
+
+        function updateMaskRate(val) {
+            pMask = parseFloat(val);
+            document.getElementById('pmask-val-label').innerText = Math.round(pMask * 100) + '%';
+            generateRandomMask();
+        }
+
+        function generateRandomMask() {
+            const tbody = document.getElementById('ssl-tbody');
+            let totalCells = 6 * 5;
+            let maskedCells = 0;
+
+            tbody.innerHTML = sampleData.map((row) => {
+                const cells = row.vals.map((v) => {
+                    const isMasked = Math.random() < pMask;
+                    if (isMasked) maskedCells++;
+                    const displayVal = isMasked ? 
+                        `<span style="background: rgba(229, 72, 61, 0.2); color: var(--data-alert); padding: 3px 8px; border-radius: 4px; font-weight: 700;">[MASK: S=1]</span>` : 
+                        `<span>${v}</span>`;
+                    return `<td style="text-align: center;">${displayVal}</td>`;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td><strong>${row.name}</strong></td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+
+            const statsBox = document.getElementById('ssl-stats-box');
+            statsBox.innerHTML = `
+                Tổng số ô trong batch: <strong>${totalCells}</strong> | 
+                Số ô bị che ($S=1$): <strong style="color: var(--data-alert);">${maskedCells} ô (${Math.round(maskedCells/totalCells*100)}%)</strong> | 
+                Nhiệm vụ của TabNet Decoder: Dựa vào các ô còn lại để tái tạo chính xác <strong>${maskedCells} giá trị bị che</strong> này qua hàm mất mát chuẩn hóa phương sai $\\sigma_j^2$!
+            `;
+
+            if (window.renderMathInElement) {
+                renderMathInElement(statsBox, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", function() {
+                renderAllMath();
+                generateRandomMask();
+            });
+        } else {
+            renderAllMath();
+            generateRandomMask();
+        }
+        window.addEventListener('load', renderAllMath);
+    </script>
+</body>
+</html>

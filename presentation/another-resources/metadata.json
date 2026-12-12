@@ -1,0 +1,587 @@
+{
+  "pdf_filename": "TabNet_Attentive Interpretable Tabular Learning.pdf",
+  "title": "TabNet: Attentive Interpretable Tabular Learning",
+  "total_pages": 9,
+  "total_batches": 4,
+  "figures": [
+    {
+      "num": 1,
+      "page": 2,
+      "filename": "figure_01.png",
+      "rel_path": "figures/figure_01.png",
+      "width": 1399,
+      "height": 370,
+      "caption": "Figure 1: TabNet’s sparse feature selection exempliﬁed for Adult Census Income prediction (Dua and Graff 2017). Sparse feature\nselection enables interpretability and better learning as the capacity is used for the most salient features. TabNet employs multiple\ndecision blocks that focus on processing a subset of input features for reasoning. Two decision blocks shown as examples process\nfeatures that are related to professional occupation and investments, respectively, in order to predict the income level."
+    },
+    {
+      "num": 2,
+      "page": 2,
+      "filename": "figure_02.png",
+      "rel_path": "figures/figure_02.png",
+      "width": 1133,
+      "height": 623,
+      "caption": "Figure 2: Self-supervised tabular learning. Real-world tabular datasets have interdependent feature columns, e.g., the education\nlevel can be guessed from the occupation, or the gender can be guessed from the relationship. Unsupervised representation\nlearning by masked self-supervised learning results in an improved encoder model for the supervised learning task."
+    },
+    {
+      "num": 3,
+      "page": 3,
+      "filename": "figure_03.png",
+      "rel_path": "figures/figure_03.png",
+      "width": 1135,
+      "height": 349,
+      "caption": "Figure 3: Illustration of DT-like classiﬁcation using conventional DNN blocks (left) and the corresponding decision manifold\n(right). Relevant features are selected by using multiplicative sparse masks on inputs. The selected features are linearly\ntransformed, and after a bias addition (to represent boundaries) ReLU performs region selection by zeroing the regions.\nAggregation of multiple regions is based on addition. As C1 and C2 get larger, the decision boundary gets sharper."
+    },
+    {
+      "num": 4,
+      "page": 4,
+      "filename": "figure_04.png",
+      "rel_path": "figures/figure_04.png",
+      "width": 1167,
+      "height": 704,
+      "caption": "Figure 4: (a) TabNet encoder, composed of a feature transformer, an attentive transformer and feature masking. A split block\ndivides the processed representation to be used by the attentive transformer of the subsequent step as well as for the overall\noutput. For each step, the feature selection mask provides interpretable information about the model’s functionality, and the\nmasks can be aggregated to obtain global feature important attribution. (b) TabNet decoder, composed of a feature transformer\nblock at each step. (c) A feature transformer block example – 4-layer network is shown, where 2 are shared across all decision\nsteps and 2 are decision step-dependent. Each layer is composed of a fully-connected (FC) layer, BN and GLU nonlinearity. (d)\nAn attentive transformer block example – a single layer mapping is modulated with a prior scale information which aggregates\nhow much each feature has been used before the current decision step. sparsemax (Martins and Astudillo 2016) is used for\nnormalization of the coefﬁcients, resulting in sparse selection of the salient features."
+    },
+    {
+      "num": 5,
+      "page": 7,
+      "filename": "figure_05.png",
+      "rel_path": "figures/figure_05.png",
+      "width": 1096,
+      "height": 846,
+      "caption": "Figure 5: Feature importance masks M[i] (that indicate feature selection at ith step) and the aggregate feature importance mask\nMagg showing the global instance-wise feature selection, on Syn2 and Syn4 (Chen et al. 2018). Brighter colors show a higher\nvalue. E.g. for Syn2, only X3-X6 are used."
+    },
+    {
+      "num": 6,
+      "page": 7,
+      "filename": "figure_06.png",
+      "rel_path": "figures/figure_06.png",
+      "width": 594,
+      "height": 445,
+      "caption": "Figure 6: First two dimensions of the T-SNE of the decision\nmanifold for Adult and the impact of the top feature ‘Age’."
+    },
+    {
+      "num": 7,
+      "page": 7,
+      "filename": "figure_07.png",
+      "rel_path": "figures/figure_07.png",
+      "width": 429,
+      "height": 301,
+      "caption": "Figure 7: Training curves on Higgs dataset with 10k samples."
+    },
+    {
+      "page": 2,
+      "filename": "image_p02_01.png",
+      "rel_path": "figures/image_p02_01.png",
+      "width": 4403,
+      "height": 157
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_01.png",
+      "rel_path": "figures/image_p07_01.png",
+      "width": 388,
+      "height": 277
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_02.png",
+      "rel_path": "figures/image_p07_02.png",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_03.png",
+      "rel_path": "figures/image_p07_03.png",
+      "width": 747,
+      "height": 1358
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_04.png",
+      "rel_path": "figures/image_p07_04.png",
+      "width": 692,
+      "height": 1648
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_05.png",
+      "rel_path": "figures/image_p07_05.png",
+      "width": 692,
+      "height": 1648
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_06.png",
+      "rel_path": "figures/image_p07_06.png",
+      "width": 747,
+      "height": 1360
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_07.png",
+      "rel_path": "figures/image_p07_07.png",
+      "width": 748,
+      "height": 1364
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_08.png",
+      "rel_path": "figures/image_p07_08.png",
+      "width": 759,
+      "height": 1374
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_09.png",
+      "rel_path": "figures/image_p07_09.png",
+      "width": 747,
+      "height": 1352
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_10.png",
+      "rel_path": "figures/image_p07_10.png",
+      "width": 689,
+      "height": 1651
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_11.png",
+      "rel_path": "figures/image_p07_11.png",
+      "width": 691,
+      "height": 1650
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_12.png",
+      "rel_path": "figures/image_p07_12.png",
+      "width": 693,
+      "height": 1651
+    },
+    {
+      "page": 7,
+      "filename": "image_p07_13.png",
+      "rel_path": "figures/image_p07_13.png",
+      "width": 691,
+      "height": 1644
+    }
+  ],
+  "batches": [
+    {
+      "index": 1,
+      "filename": "batch_01.txt",
+      "words": 1949,
+      "tokens_count": 14
+    },
+    {
+      "index": 2,
+      "filename": "batch_02.txt",
+      "words": 1603,
+      "tokens_count": 39
+    },
+    {
+      "index": 3,
+      "filename": "batch_03.txt",
+      "words": 1958,
+      "tokens_count": 21
+    },
+    {
+      "index": 4,
+      "filename": "batch_04.txt",
+      "words": 361,
+      "tokens_count": 4
+    }
+  ],
+  "math_tokens": [
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0001>>>",
+      "raw_latex": "$- -$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0002>>>",
+      "raw_latex": "$\\mathsf { F }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0003>>>",
+      "raw_latex": "$\\mathsf { F }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0004>>>",
+      "raw_latex": "$\\mathsf { F }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0005>>>",
+      "raw_latex": "$\\mathsf { F }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0006>>>",
+      "raw_latex": "$x _ { 2 } < d$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0007>>>",
+      "raw_latex": "$[ x _ { 1 } , x _ { 2 } ]$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0008>>>",
+      "raw_latex": "$C _ { 1 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0009>>>",
+      "raw_latex": "$C _ { 2 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0010>>>",
+      "raw_latex": "$\\mathbf { f } \\in \\Re ^ { B \\times D }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0011>>>",
+      "raw_latex": "$B$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0012>>>",
+      "raw_latex": "$N _ { s t e p s }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0013>>>",
+      "raw_latex": "$i ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0014>>>",
+      "raw_latex": "$( i - 1 ) ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0015>>>",
+      "raw_latex": "$\\mathbf { a } [ \\mathbf { i } - \\mathbf { 1 } ] :$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0016>>>",
+      "raw_latex": "$\\mathbf { M } [ \\mathbf { i } ] =$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0017>>>",
+      "raw_latex": "$ S p a r s e m a x n o r -$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0018>>>",
+      "raw_latex": "$\\sum _ { j = 1 } ^ { D }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0019>>>",
+      "raw_latex": "$ h _ { i } i s a t r a i n a b l e f u n c -$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0020>>>",
+      "raw_latex": "$\\mathbf { P } [ \\mathbf { i } ] = \\prod _ { j = 1 } ^ { i } ( \\gamma - \\mathbf { M } [ \\mathbf { j } ] ) ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0021>>>",
+      "raw_latex": "$\\gamma$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0022>>>",
+      "raw_latex": "$-$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0023>>>",
+      "raw_latex": "$\\gamma = 1 ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0024>>>",
+      "raw_latex": "$\\mathbf { P } [ \\mathbf { 0 } ]$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0025>>>",
+      "raw_latex": "$\\mathbf { 1 } ^ { B \\times D } ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0026>>>",
+      "raw_latex": "$\\mathbf { P } [ \\mathbf { 0 } ]$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0027>>>",
+      "raw_latex": "$0$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0028>>>",
+      "raw_latex": "$L _ { s p a r s e } = =$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0029>>>",
+      "raw_latex": "$[ \\mathbf { d } [ \\mathbf { i } ] , \\mathbf { a [ i ] } ] \\, = \\, \\mathrm { f } _ { i } ( \\mathbf { M } [ \\mathbf { i } ] \\cdot \\mathbf { f } ) ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0030>>>",
+      "raw_latex": "$\\mathbf { d } [ \\mathbf { i } ] \\, \\in \\, \\Re ^ { B \\times N d }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0031>>>",
+      "raw_latex": "$B _ { V }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0032>>>",
+      "raw_latex": "$m _ { B } .$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0033>>>",
+      "raw_latex": "$\\mathbf { d _ { o u t } } = \\sum _ { i = 1 } ^ { N + e p s }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0034>>>",
+      "raw_latex": "$ W e a p p l y a l i n e a r m a p p i n g$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0035>>>",
+      "raw_latex": "$\\mathbf { W _ { f i n a l } d _ { o u t } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0036>>>",
+      "raw_latex": "$\\mathbf { M } _ { \\mathbf { b } , j } [ \\mathbf { i } ] \\, = \\, 0 ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0037>>>",
+      "raw_latex": "$j ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0038>>>",
+      "raw_latex": "$b ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0039>>>",
+      "raw_latex": "$\\mathrm { f } _ { i }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0040>>>",
+      "raw_latex": "$\\sum _ { c = 1 } ^ { N a }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0041>>>",
+      "raw_latex": "$ t o d e n o t e t h e a g g r e g a t e d e c i s i o n c o n -$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0042>>>",
+      "raw_latex": "$\\eta _ { \\mathrm { b } } [ \\mathbf { i } ] \\; =$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0043>>>",
+      "raw_latex": "$i ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0044>>>",
+      "raw_latex": "$b ^ { t \\bar { h } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0045>>>",
+      "raw_latex": "$\\mathbf { d _ { b , c } [ i ] < 0 , }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0046>>>",
+      "raw_latex": "$i ^ { t h }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0047>>>",
+      "raw_latex": "$\\mathbf { P } [ \\mathbf { 0 } ] = ( \\mathbf { 1 } - \\mathbf { S } )$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0048>>>",
+      "raw_latex": "${ } ^ { 2 } \\mathrm { N o r m a l i z a t i o n ~ i s ~ u s e d ~ t o ~ e n s u r e ~ \\sum _ { j = 1 } ^ { D } } { \\bf M } _ { \\mathrm { a g g - b , j } } = 1 .$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0049>>>",
+      "raw_latex": "$M o d e l$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0050>>>",
+      "raw_latex": "$\\overline { { . 5 7 8 \\pm . 0 0 4 } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0051>>>",
+      "raw_latex": "$. 8 9 9 \\pm . 0 0 1$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0052>>>",
+      "raw_latex": "$\\overline { { \\mathrm { I N V A S E } } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0053>>>",
+      "raw_latex": "$p _ { s } ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0054>>>",
+      "raw_latex": "$X _ { 3 } - X _ { 6 } ) ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0055>>>",
+      "raw_latex": "$X _ { 1 } - X _ { 2 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0056>>>",
+      "raw_latex": "$X _ { 3 } - X _ { 6 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0057>>>",
+      "raw_latex": "$X _ { 1 1 } ) ,$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0058>>>",
+      "raw_latex": "$i t \\ c a n \\, f g u r e \\ o u t \\ w h a t$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0059>>>",
+      "raw_latex": "$^ { 5 } \\mathrm { h t t p s : / / c l o u d . g o o g l e . c o m / a u t o m l - t a b l e s / }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0060>>>",
+      "raw_latex": "$\\overline { { T a b N e t - S } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0061>>>",
+      "raw_latex": "$X _ { 3 } - X _ { 6 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0062>>>",
+      "raw_latex": "$X _ { 1 - } X _ { 2 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0063>>>",
+      "raw_latex": "$X _ { 3 - } X _ { 6 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0064>>>",
+      "raw_latex": "$1 0 0 \\%$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0065>>>",
+      "raw_latex": "$-$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0066>>>",
+      "raw_latex": "$^ { \\cdot \\epsilon } \\mathrm { O d o r ’ }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0067>>>",
+      "raw_latex": "$> 9 8 . 5 \\%$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0068>>>",
+      "raw_latex": "$4 3 \\%$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0069>>>",
+      "raw_latex": "$3 0 \\%$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0070>>>",
+      "raw_latex": "$X _ { 3 } - X _ { 6 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0071>>>",
+      "raw_latex": "${ \\bf 6 1 . 3 7 \\pm 0 . 8 8 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0072>>>",
+      "raw_latex": "${ \\mathsf { 6 6 . 6 6 \\pm 0 . 8 8 } }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0073>>>",
+      "raw_latex": "${ \\bf 7 3 . 1 9 \\pm 0 . 1 5 }$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0074>>>",
+      "raw_latex": "$a r X i v : l 5 I 2 . 0 2 5 9 5$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0075>>>",
+      "raw_latex": "$a r X i v : I 6 I 2 . 0 8 0 8 3 \\ .$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0076>>>",
+      "raw_latex": "$a r X i v . I 8 I 0 . 0 4 8 0 5$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0077>>>",
+      "raw_latex": "$N I P S .$",
+      "is_display_math": false
+    },
+    {
+      "token_placeholder": "<<<MATH_TOKEN_0078>>>",
+      "raw_latex": "$a r X i v . 1 7 0 5 . 0 8 7 4 I$",
+      "is_display_math": false
+    }
+  ]
+}

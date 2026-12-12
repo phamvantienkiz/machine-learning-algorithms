@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">Cơ chế Attentive Transformer: Tại sao dùng Sparsemax &amp; Prior Scales?</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Giải thích trực quan cách TabNet ép trọng số cột nhiễu về đúng 0 và tránh chọn lặp lại một đặc trưng</text>
+
+  <!-- LEFT PANEL: Softmax vs Sparsemax -->
+  <rect x="44" y="98" width="740" height="540" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="44" y="98" width="740" height="46" rx="16" fill="#EFF6FF"/>
+  <rect x="44" y="128" width="740" height="16" fill="#EFF6FF"/>
+  <text x="68" y="128" fill="#1E3A8A" font-size="18" font-weight="700">1. So sánh Softmax vs. Sparsemax trên cùng điểm đầu vào</text>
+
+  <!-- Input logits -->
+  <rect x="68" y="162" width="692" height="62" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="86" y="186" fill="#334155" font-size="13.5" font-weight="700">Điểm thô z = P[i-1] ⊙ h_i(a[i-1]) cho 5 cột đặc trưng:</text>
+  <text x="86" y="210" fill="#1E293B" font-size="14">X₁: <tspan font-weight="700" fill="#2B549F">2.4</tspan>   |   X₂: <tspan font-weight="700" fill="#2B549F">1.9</tspan>   |   X₃: <tspan font-weight="700" fill="#64748B">0.3</tspan>   |   X₄: <tspan font-weight="700" fill="#64748B">-0.4</tspan>   |   X₅: <tspan font-weight="700" fill="#64748B">-1.1</tspan></text>
+
+  <!-- Softmax Chart -->
+  <rect x="68" y="242" width="334" height="372" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="235" y="272" text-anchor="middle" fill="#92400E" font-size="16" font-weight="700">Softmax (Không thưa)</text>
+  <text x="235" y="294" text-anchor="middle" fill="#B45309" font-size="12.5">Mọi cột đều có trọng số &gt; 0 → dính nhiễu</text>
+
+  <!-- Bars Softmax -->
+  <g transform="translate(92, 320)">
+    <!-- X1: 0.54 -->
+    <text x="0" y="18" fill="#1E293B" font-size="13" font-weight="700">X₁</text>
+    <rect x="35" y="4" width="200" height="20" rx="4" fill="#FEF3C7"/>
+    <rect x="35" y="4" width="108" height="20" rx="4" fill="#D97706"/>
+    <text x="245" y="19" fill="#92400E" font-size="13" font-weight="700">0.54</text>
+
+    <!-- X2: 0.33 -->
+    <text x="0" y="58" fill="#1E293B" font-size="13" font-weight="700">X₂</text>
+    <rect x="35" y="44" width="200" height="20" rx="4" fill="#FEF3C7"/>
+    <rect x="35" y="44" width="66" height="20" rx="4" fill="#D97706"/>
+    <text x="245" y="59" fill="#92400E" font-size="13" font-weight="700">0.33</text>
+
+    <!-- X3: 0.07 -->
+    <text x="0" y="98" fill="#1E293B" font-size="13">X₃</text>
+    <rect x="35" y="84" width="200" height="20" rx="4" fill="#FEF3C7"/>
+    <rect x="35" y="84" width="14" height="20" rx="4" fill="#F59E0B"/>
+    <text x="245" y="99" fill="#B45309" font-size="13">0.07</text>
+
+    <!-- X4: 0.04 -->
+    <text x="0" y="138" fill="#1E293B" font-size="13">X₄</text>
+    <rect x="35" y="124" width="200" height="20" rx="4" fill="#FEF3C7"/>
+    <rect x="35" y="124" width="8" height="20" rx="4" fill="#F59E0B"/>
+    <text x="245" y="139" fill="#B45309" font-size="13">0.04</text>
+
+    <!-- X5: 0.02 -->
+    <text x="0" y="178" fill="#1E293B" font-size="13">X₅</text>
+    <rect x="35" y="164" width="200" height="20" rx="4" fill="#FEF3C7"/>
+    <rect x="35" y="164" width="4" height="20" rx="4" fill="#F59E0B"/>
+    <text x="245" y="179" fill="#B45309" font-size="13">0.02</text>
+  </g>
+  <text x="235" y="556" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">✗ Các cột nhiễu (X₃, X₄, X₅) vẫn lọt vào</text>
+  <text x="235" y="576" text-anchor="middle" fill="#78350F" font-size="12.5">Không thể lọc sạch đặc trưng dư thừa</text>
+
+  <!-- Sparsemax Chart -->
+  <rect x="426" y="242" width="334" height="372" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="593" y="272" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">Sparsemax (TabNet dùng)</text>
+  <text x="593" y="294" text-anchor="middle" fill="#047857" font-size="12.5">Ép các cột yếu về ĐÚNG 0.00, tổng vẫn = 1</text>
+
+  <!-- Bars Sparsemax -->
+  <g transform="translate(450, 320)">
+    <!-- X1: 0.75 -->
+    <text x="0" y="18" fill="#0F766E" font-size="13" font-weight="700">X₁</text>
+    <rect x="35" y="4" width="200" height="20" rx="4" fill="#D1FAE5"/>
+    <rect x="35" y="4" width="150" height="20" rx="4" fill="#0F766E"/>
+    <text x="245" y="19" fill="#0F766E" font-size="13" font-weight="700">0.75</text>
+
+    <!-- X2: 0.25 -->
+    <text x="0" y="58" fill="#0F766E" font-size="13" font-weight="700">X₂</text>
+    <rect x="35" y="44" width="200" height="20" rx="4" fill="#D1FAE5"/>
+    <rect x="35" y="44" width="50" height="20" rx="4" fill="#14B8A6"/>
+    <text x="245" y="59" fill="#0F766E" font-size="13" font-weight="700">0.25</text>
+
+    <!-- X3: 0.00 -->
+    <text x="0" y="98" fill="#64748B" font-size="13">X₃</text>
+    <rect x="35" y="84" width="200" height="20" rx="4" fill="#E2E8F0"/>
+    <text x="245" y="99" fill="#DC2626" font-size="13" font-weight="700">0.00</text>
+
+    <!-- X4: 0.00 -->
+    <text x="0" y="138" fill="#64748B" font-size="13">X₄</text>
+    <rect x="35" y="124" width="200" height="20" rx="4" fill="#E2E8F0"/>
+    <text x="245" y="139" fill="#DC2626" font-size="13" font-weight="700">0.00</text>
+
+    <!-- X5: 0.00 -->
+    <text x="0" y="178" fill="#64748B" font-size="13">X₅</text>
+    <rect x="35" y="164" width="200" height="20" rx="4" fill="#E2E8F0"/>
+    <text x="245" y="179" fill="#DC2626" font-size="13" font-weight="700">0.00</text>
+  </g>
+  <text x="593" y="556" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">✓ Cắt bỏ hoàn toàn X₃, X₄, X₅ (= 0)</text>
+  <text x="593" y="576" text-anchor="middle" fill="#115E59" font-size="12.5">Giống hệt nút cây chỉ xét đúng 1–2 cột</text>
+
+  <!-- RIGHT PANEL: PRIOR SCALES P[i] -->
+  <rect x="816" y="98" width="740" height="540" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="816" y="98" width="740" height="46" rx="16" fill="#FEF2F2"/>
+  <rect x="816" y="128" width="740" height="16" fill="#FEF2F2"/>
+  <text x="840" y="128" fill="#991B1B" font-size="18" font-weight="700">2. Prior Scales P[i]: Cơ chế "cấm chọn lại cột cũ"</text>
+
+  <!-- Formula box -->
+  <rect x="840" y="162" width="692" height="54" rx="10" fill="#F8FAFC" stroke="#FECACA"/>
+  <text x="1186" y="195" text-anchor="middle" fill="#991B1B" font-size="17" font-weight="700">P[i] = ∏_{k=1..i} (γ − M[k])     (với γ ≥ 1, ví dụ γ = 1.5)</text>
+
+  <!-- Step 1 -> Prior -> Step 2 visual -->
+  <!-- Box 1: M[1] -->
+  <rect x="840" y="236" width="200" height="186" rx="12" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="940" y="264" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">Bước 1: Mask M[1]</text>
+  <text x="860" y="294" fill="#1E3A8A" font-size="13.5" font-weight="700">X₁: 0.75 (Dùng nhiều)</text>
+  <text x="860" y="322" fill="#1E3A8A" font-size="13.5">X₂: 0.25</text>
+  <text x="860" y="350" fill="#64748B" font-size="13.5">X₃: 0.00 (Chưa dùng)</text>
+  <text x="860" y="378" fill="#64748B" font-size="13.5">X₄: 0.00 (Chưa dùng)</text>
+  <text x="860" y="406" fill="#64748B" font-size="13.5">X₅: 0.00 (Chưa dùng)</text>
+
+  <path d="M 1040 328 L 1078 328" stroke="#DC2626" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+  <!-- Box 2: P[1] -->
+  <rect x="1084" y="236" width="204" height="186" rx="12" fill="#FFF1F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="1186" y="264" text-anchor="middle" fill="#991B1B" font-size="14.5" font-weight="700">Prior P[1] = 1.5 − M[1]</text>
+  <text x="1104" y="294" fill="#DC2626" font-size="13.5" font-weight="700">X₁: 0.75 (Bị phạt mạnh)</text>
+  <text x="1104" y="322" fill="#B45309" font-size="13.5">X₂: 1.25</text>
+  <text x="1104" y="350" fill="#0F766E" font-size="13.5" font-weight="700">X₃: 1.50 (Giữ tối đa)</text>
+  <text x="1104" y="378" fill="#0F766E" font-size="13.5" font-weight="700">X₄: 1.50 (Giữ tối đa)</text>
+  <text x="1104" y="406" fill="#0F766E" font-size="13.5" font-weight="700">X₅: 1.50 (Giữ tối đa)</text>
+
+  <path d="M 1288 328 L 1326 328" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Box 3: M[2] -->
+  <rect x="1332" y="236" width="200" height="186" rx="12" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1432" y="264" text-anchor="middle" fill="#0F766E" font-size="14.5" font-weight="700">Bước 2: Mask M[2]</text>
+  <text x="1352" y="294" fill="#64748B" font-size="13.5">X₁: 0.00 (Bị giảm điểm)</text>
+  <text x="1352" y="322" fill="#64748B" font-size="13.5">X₂: 0.00</text>
+  <text x="1352" y="350" fill="#0F766E" font-size="13.5" font-weight="700">X₃: 0.60 (Được chọn!)</text>
+  <text x="1352" y="378" fill="#0F766E" font-size="13.5" font-weight="700">X₄: 0.40 (Được chọn!)</text>
+  <text x="1352" y="406" fill="#64748B" font-size="13.5">X₅: 0.00</text>
+
+  <!-- Interpretation of gamma -->
+  <rect x="840" y="444" width="692" height="170" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="862" y="474" fill="#1E293B" font-size="15" font-weight="700">Ý nghĩa của siêu tham số thư giãn γ (Relaxation factor):</text>
+  <text x="862" y="502" fill="#334155" font-size="13">• <tspan font-weight="700" fill="#DC2626">γ = 1.0:</tspan> Nếu cột đã dùng tối đa (M=1) thì P = 0 → khóa vĩnh viễn ở bước sau (như cây).</text>
+  <text x="862" y="532" fill="#334155" font-size="13">• <tspan font-weight="700" fill="#0F766E">γ &gt; 1.0 (vd 1.3 – 2.0):</tspan> Phạt nhẹ hơn, ưu tiên cột mới nhưng vẫn cho dùng lại nếu cần.</text>
+  <text x="862" y="562" fill="#334155" font-size="13">• <tspan font-weight="700" fill="#2B549F">Kết hợp L_sparse:</tspan> Phạt entropy −M·log(M) ép mỗi bước chỉ chọn thật ít cột nhất.</text>
+  <text x="862" y="594" fill="#64748B" font-size="12.5">→ Cơ chế phối hợp giữa Sparsemax + Prior P[i] + L_sparse tạo nên tính chọn lọc đặc trưng tuần tự giống Decision Tree.</text>
+
+  <!-- BOTTOM BANNER -->
+  <rect x="44" y="662" width="1512" height="212" rx="16" fill="#162447" filter="url(#shadow)"/>
+  <text x="74" y="700" fill="#FBBF24" font-size="17" font-weight="700">Tóm tắt quy trình bên trong khối Attentive Transformer (cho 1 bước i):</text>
+
+  <g transform="translate(74, 722)">
+    <rect x="0" y="0" width="240" height="118" rx="10" fill="#1E3A8A" stroke="#60A5FA"/>
+    <text x="120" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">1. Nhánh thông tin a[i-1]</text>
+    <text x="120" y="60" text-anchor="middle" fill="#CBD5E1" font-size="13">Mang ngữ cảnh từ</text>
+    <text x="120" y="80" text-anchor="middle" fill="#CBD5E1" font-size="13">bước trước (chiều N_a)</text>
+
+    <path d="M 244 59 L 284 59" stroke="#93C5FD" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+    <rect x="290" y="0" width="260" height="118" rx="10" fill="#1E3A8A" stroke="#60A5FA"/>
+    <text x="420" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">2. FC + BatchNorm (h_i)</text>
+    <text x="420" y="60" text-anchor="middle" fill="#CBD5E1" font-size="13">Chiếu từ N_a chiều ra</text>
+    <text x="420" y="80" text-anchor="middle" fill="#CBD5E1" font-size="13">D điểm cho D cột đặc trưng</text>
+
+    <path d="M 554 59 L 594 59" stroke="#93C5FD" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+    <rect x="600" y="0" width="270" height="118" rx="10" fill="#7F1D1D" stroke="#FCA5A5"/>
+    <text x="735" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">3. Nhân Prior P[i-1]</text>
+    <text x="735" y="60" text-anchor="middle" fill="#FECACA" font-size="13">Hạ điểm các cột đã chọn</text>
+    <text x="735" y="80" text-anchor="middle" fill="#FECACA" font-size="13">ở các bước trước đó</text>
+
+    <path d="M 874 59 L 914 59" stroke="#93C5FD" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+    <rect x="920" y="0" width="250" height="118" rx="10" fill="#065F46" stroke="#6EE7B7"/>
+    <text x="1045" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">4. Sparsemax → M[i]</text>
+    <text x="1045" y="60" text-anchor="middle" fill="#A7F3D0" font-size="13">Ép cột nhiễu về 0.00,</text>
+    <text x="1045" y="80" text-anchor="middle" fill="#A7F3D0" font-size="13">chỉ giữ 1–3 cột chính</text>
+
+    <path d="M 1174 59 L 1214 59" stroke="#93C5FD" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+    <rect x="1220" y="0" width="234" height="118" rx="10" fill="#92400E" stroke="#FCD34D"/>
+    <text x="1337" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">5. Lọc: M[i] ⊙ f</text>
+    <text x="1337" y="60" text-anchor="middle" fill="#FDE68A" font-size="13">Đưa đặc trưng đã lọc</text>
+    <text x="1337" y="80" text-anchor="middle" fill="#FDE68A" font-size="13">vào Feature Transformer</text>
+  </g>
+</svg>

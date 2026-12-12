@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">Khả năng giải thích nội tại của TabNet: Cục bộ (Local) &amp; Toàn cục (Global)</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Thay thế ảnh heatmap đen-trắng khó đọc bằng minh họa trực quan: Mỗi mẫu chọn một tập cột khác nhau</text>
+
+  <!-- LEFT PANEL: LOCAL INTERPRETABILITY -->
+  <rect x="44" y="98" width="910" height="580" rx="16" fill="#FFFFFF" stroke="#2B549F" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="44" y="98" width="910" height="46" rx="16" fill="#EFF6FF"/>
+  <rect x="44" y="128" width="910" height="16" fill="#EFF6FF"/>
+  <text x="72" y="128" fill="#1E3A8A" font-size="18" font-weight="700">1. Giải thích cục bộ (Local): Mỗi mẫu kích hoạt một bộ đặc trưng riêng</text>
+
+  <!-- Sample A -->
+  <rect x="70" y="164" width="858" height="226" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="86" y="178" width="230" height="28" rx="6" fill="#2B549F"/>
+  <text x="201" y="197" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Mẫu A: Chuyên gia (67h/tuần)</text>
+  <text x="334" y="197" fill="#475569" font-size="13">Tình huống: Học vấn cao + Giờ làm dài (Syn4: X₁₁ &lt; 0 → dùng nhóm X₁, X₂)</text>
+
+  <!-- Heatmap Grid Sample A -->
+  <g transform="translate(86, 220)">
+    <!-- Column Headers -->
+    <text x="168" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Tuổi</text>
+    <text x="284" y="16" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">Học vấn</text>
+    <text x="400" y="16" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">Nghề nghiệp</text>
+    <text x="516" y="16" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">Giờ làm</text>
+    <text x="632" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Cap.gain</text>
+    <text x="748" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Cap.loss</text>
+
+    <!-- Row M[1] -->
+    <text x="0" y="48" fill="#1E293B" font-size="13" font-weight="700">Bước 1 M[1]</text>
+    <rect x="118" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="168" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="234" y="28" width="100" height="30" rx="4" fill="#1D4ED8"/><text x="284" y="48" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.55</text>
+    <rect x="350" y="28" width="100" height="30" rx="4" fill="#3B82F6"/><text x="400" y="48" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.45</text>
+    <rect x="466" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="516" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="582" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="632" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="698" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="748" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+
+    <!-- Row M[2] -->
+    <text x="0" y="88" fill="#1E293B" font-size="13" font-weight="700">Bước 2 M[2]</text>
+    <rect x="118" y="68" width="100" height="30" rx="4" fill="#93C5FD"/><text x="168" y="88" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="700">0.20</text>
+    <rect x="234" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="284" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="350" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="400" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="466" y="68" width="100" height="30" rx="4" fill="#1E40AF"/><text x="516" y="88" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.80</text>
+    <rect x="582" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="632" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="698" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="748" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+
+    <!-- Row M_agg -->
+    <text x="0" y="132" fill="#0F766E" font-size="13" font-weight="700">Tổng hợp M_agg</text>
+    <rect x="118" y="112" width="100" height="32" rx="4" fill="#CCFBF1" stroke="#0F766E"/><text x="168" y="133" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">0.08</text>
+    <rect x="234" y="112" width="100" height="32" rx="4" fill="#0F766E"/><text x="284" y="133" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.33</text>
+    <rect x="350" y="112" width="100" height="32" rx="4" fill="#14B8A6"/><text x="400" y="133" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.27</text>
+    <rect x="466" y="112" width="100" height="32" rx="4" fill="#0F766E"/><text x="516" y="133" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.32</text>
+    <rect x="582" y="112" width="100" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/><text x="632" y="133" text-anchor="middle" fill="#94A3B8" font-size="12">0.00</text>
+    <rect x="698" y="112" width="100" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/><text x="748" y="133" text-anchor="middle" fill="#94A3B8" font-size="12">0.00</text>
+  </g>
+
+  <!-- Sample B -->
+  <rect x="70" y="410" width="858" height="244" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="86" y="424" width="230" height="28" rx="6" fill="#0F766E"/>
+  <text x="201" y="443" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Mẫu B: Nhà đầu tư tài chính</text>
+  <text x="334" y="443" fill="#475569" font-size="13">Tình huống: Làm việc ít giờ nhưng có lời vốn lớn (Syn4: X₁₁ &gt; 0 → dùng nhóm X₃, X₄)</text>
+
+  <g transform="translate(86, 466)">
+    <!-- Column Headers -->
+    <text x="168" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Tuổi</text>
+    <text x="284" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Học vấn</text>
+    <text x="400" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Nghề nghiệp</text>
+    <text x="516" y="16" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">Giờ làm</text>
+    <text x="632" y="16" text-anchor="middle" fill="#0F766E" font-size="12.5" font-weight="700">Cap.gain</text>
+    <text x="748" y="16" text-anchor="middle" fill="#0F766E" font-size="12.5" font-weight="700">Cap.loss</text>
+
+    <!-- Row M[1] -->
+    <text x="0" y="48" fill="#1E293B" font-size="13" font-weight="700">Bước 1 M[1]</text>
+    <rect x="118" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="168" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="234" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="284" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="350" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="400" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="466" y="28" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="516" y="48" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="582" y="28" width="100" height="30" rx="4" fill="#0F766E"/><text x="632" y="48" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.85</text>
+    <rect x="698" y="28" width="100" height="30" rx="4" fill="#5EEAD4"/><text x="748" y="48" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">0.15</text>
+
+    <!-- Row M[2] -->
+    <text x="0" y="88" fill="#1E293B" font-size="13" font-weight="700">Bước 2 M[2]</text>
+    <rect x="118" y="68" width="100" height="30" rx="4" fill="#14B8A6"/><text x="168" y="88" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.40</text>
+    <rect x="234" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="284" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="350" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="400" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="466" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="516" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="582" y="68" width="100" height="30" rx="4" fill="#E2E8F0"/><text x="632" y="88" text-anchor="middle" fill="#64748B" font-size="12">0.00</text>
+    <rect x="698" y="68" width="100" height="30" rx="4" fill="#0F766E"/><text x="748" y="88" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.60</text>
+
+    <!-- Row M_agg -->
+    <text x="0" y="132" fill="#D97706" font-size="13" font-weight="700">Tổng hợp M_agg</text>
+    <rect x="118" y="112" width="100" height="32" rx="4" fill="#FEF3C7" stroke="#D97706"/><text x="168" y="133" text-anchor="middle" fill="#92400E" font-size="12" font-weight="700">0.16</text>
+    <rect x="234" y="112" width="100" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/><text x="284" y="133" text-anchor="middle" fill="#94A3B8" font-size="12">0.00</text>
+    <rect x="350" y="112" width="100" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/><text x="400" y="133" text-anchor="middle" fill="#94A3B8" font-size="12">0.00</text>
+    <rect x="466" y="112" width="100" height="32" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/><text x="516" y="133" text-anchor="middle" fill="#94A3B8" font-size="12">0.00</text>
+    <rect x="582" y="112" width="100" height="32" rx="4" fill="#D97706"/><text x="632" y="133" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.51</text>
+    <rect x="698" y="112" width="100" height="32" rx="4" fill="#F59E0B"/><text x="748" y="133" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">0.33</text>
+
+    <text x="118" y="168" fill="#0F766E" font-size="12.5" font-weight="700">→ TabNet tự động đổi bộ cột quan sát tùy theo từng cá nhân (Instance-wise)!</text>
+  </g>
+
+  <!-- RIGHT PANEL: GLOBAL INTERPRETABILITY -->
+  <rect x="978" y="98" width="578" height="580" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="978" y="98" width="578" height="46" rx="16" fill="#ECFDF5"/>
+  <rect x="978" y="128" width="578" height="16" fill="#ECFDF5"/>
+  <text x="1002" y="128" fill="#0F766E" font-size="18" font-weight="700">2. Giải thích toàn cục (Global)</text>
+
+  <text x="1002" y="176" fill="#334155" font-size="13.5">Cộng gộp &amp; chuẩn hóa M_agg trên toàn bộ B mẫu kiểm tra:</text>
+  <rect x="1002" y="192" width="530" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="1267" y="221" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="700">M_global, j = ∑_{b=1..B} M_agg, b, j / ∑_{k,b} M_agg, b, k</text>
+
+  <text x="1002" y="270" fill="#1E3A8A" font-size="14.5" font-weight="700">Ví dụ trên tập Mushroom (Phân loại nấm ăn được / độc):</text>
+
+  <g transform="translate(1002, 290)">
+    <!-- Odor 43% -->
+    <text x="0" y="20" fill="#0F766E" font-size="14" font-weight="700">Odor (Mùi)</text>
+    <rect x="170" y="4" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="4" width="250" height="22" rx="5" fill="#0F766E"/>
+    <text x="470" y="20" fill="#0F766E" font-size="14" font-weight="700">43.0%</text>
+
+    <!-- Spore print color 18% -->
+    <text x="0" y="64" fill="#1E293B" font-size="13.5" font-weight="700">Spore-print-color</text>
+    <rect x="170" y="48" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="48" width="105" height="22" rx="5" fill="#2B549F"/>
+    <text x="470" y="64" fill="#1E3A8A" font-size="13.5" font-weight="700">18.2%</text>
+
+    <!-- Gill-size 13% -->
+    <text x="0" y="108" fill="#1E293B" font-size="13.5">Gill-size (Kích thước mang)</text>
+    <rect x="170" y="92" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="92" width="76" height="22" rx="5" fill="#3B82F6"/>
+    <text x="470" y="108" fill="#1E3A8A" font-size="13.5">13.1%</text>
+
+    <!-- Gill-color 11% -->
+    <text x="0" y="152" fill="#1E293B" font-size="13.5">Gill-color (Màu mang)</text>
+    <rect x="170" y="136" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="136" width="64" height="22" rx="5" fill="#60A5FA"/>
+    <text x="470" y="152" fill="#1E3A8A" font-size="13.5">11.0%</text>
+
+    <!-- Bruises 8% -->
+    <text x="0" y="196" fill="#1E293B" font-size="13.5">Bruises (Vết thâm)</text>
+    <rect x="170" y="180" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="180" width="46" height="22" rx="5" fill="#93C5FD"/>
+    <text x="470" y="196" fill="#475569" font-size="13.5">8.0%</text>
+
+    <!-- 17 other cols ~0% -->
+    <text x="0" y="240" fill="#64748B" font-size="13">17 cột còn lại</text>
+    <rect x="170" y="224" width="290" height="22" rx="5" fill="#E2E8F0"/>
+    <rect x="170" y="224" width="18" height="22" rx="5" fill="#CBD5E1"/>
+    <text x="470" y="240" fill="#64748B" font-size="13">6.7%</text>
+  </g>
+
+  <rect x="1002" y="564" width="530" height="90" rx="10" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="1020" y="590" fill="#92400E" font-size="14" font-weight="700">Kết quả khớp hoàn toàn với tri thức sinh học:</text>
+  <text x="1020" y="614" fill="#78350F" font-size="13">Chỉ cần đặc trưng <tspan font-weight="700">Mùi (Odor)</tspan> chiếm 43% trọng số đã giúp phân biệt</text>
+  <text x="1020" y="634" fill="#78350F" font-size="13">hầu hết nấm độc hay ăn được với độ chính xác ~100%.</text>
+
+  <!-- BOTTOM COMPARISON BAR -->
+  <rect x="44" y="700" width="1512" height="174" rx="16" fill="#162447" filter="url(#shadow)"/>
+  <text x="74" y="738" fill="#FBBF24" font-size="17" font-weight="700">Ưu thế vượt trội so với giải thích hậu kỳ (Post-hoc như SHAP, LIME):</text>
+  <text x="74" y="772" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#93C5FD">Không tốn chi phí tính toán bổ sung:</tspan> Trọng số M[i] và η[i] được sinh ra trực tiếp trong quá trình lan truyền thẳng (forward pass).</text>
+  <text x="74" y="804" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#5EEAD4">Trung thực tuyệt đối với mô hình (Faithful):</tspan> Giá trị mask M[i] chính là thứ đã khóa/mở dữ liệu đầu vào trước khi đi vào mạng.</text>
+  <text x="74" y="836" fill="#F8FAFC" font-size="14.5">• <tspan font-weight="700" fill="#FDE68A">Phân biệt rõ từng bước:</tspan> Người dùng biết không chỉ "cột nào quan trọng" mà còn biết "cột nào được xét trước, cột nào được xét sau".</text>
+</svg>

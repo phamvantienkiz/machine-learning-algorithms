@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TabNet: Attentive Interpretable Tabular Learning — Chuyên Đề Học Thuật Cao Học | CS2229 UIT</title>
+<!-- Early Theme Execution to Prevent Flash -->
+<script src="js/theme.js"></script>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- KaTeX CSS & JS -->
+<link href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" rel="stylesheet"/>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<!-- Three.js r128 & OrbitControls Stable CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<!-- Modular CSS Stylesheets -->
+<link href="css/design-system.css" rel="stylesheet"/>
+<link href="css/layout.css" rel="stylesheet"/>
+<link href="css/components.css" rel="stylesheet"/>
+<style>
+        .active-node-border {
+            outline: 2px solid var(--data-1) !important;
+            box-shadow: 0 0 12px rgba(31, 95, 255, 0.35) !important;
+        }
+    </style>
+</head>
+<body>
+<!-- Reading Progress Bar -->
+<div id="progress-bar"></div>
+<!-- Top Sticky Header Bar (Fully Scaled for 15.6" Laptop to 24" Desktop) -->
+<header class="topbar">
+<div class="topbar-left">
+<span class="brand-badge">CS2229 · UIT VNUHCM</span>
+<span class="topbar-title">Chuyên Đề Cao Học: TabNet Architecture &amp; Theory</span>
+</div>
+<div class="topbar-right">
+<a class="nav-link-btn" href="foundations-tree-vs-nn.html" title="Nền tảng 01: Cuộc chiến Dữ liệu bảng">
+<span>🌲</span>
+<span class="nav-btn-text-long">Tree vs DL</span>
+<span class="nav-btn-text-short">Trees</span>
+</a>
+<a class="nav-link-btn" href="foundations-attention-transformers.html" title="Nền tảng 02: Giải mã Attention &amp; Sparsemax">
+<span>⚡</span>
+<span class="nav-btn-text-long">Attention &amp; Math</span>
+<span class="nav-btn-text-short">Attention</span>
+</a>
+<a class="nav-link-btn" href="foundations-deep-blocks.html" title="Nền tảng 03: Giải phẫu GLU, GBN &amp; Residual">
+<span>🧩</span>
+<span class="nav-btn-text-long">Nơ-ron Blocks</span>
+<span class="nav-btn-text-short">Blocks</span>
+</a>
+<a class="nav-link-btn" href="foundations-self-supervised.html" title="Nền tảng 04: Tự giám sát cho Bảng dữ liệu">
+<span>🎯</span>
+<span class="nav-btn-text-long">Self-Supervised</span>
+<span class="nav-btn-text-short">SSL</span>
+</a>
+<button aria-label="Đổi giao diện Sáng / Tối" class="theme-toggle-btn" id="theme-toggle">
+<!-- Injected by theme.js -->
+</button>
+</div>
+</header>
+<!-- Notion / Word-Style Sticky Left Sidebar -->
+<aside class="sidebar">
+<div class="sidebar-brand">
+<div class="sidebar-logo">
+<div class="sidebar-logo-icon">T</div>
+<div>
+<h1>TabNet Master Guide</h1>
+<p>Học viên Cao học KHMT · 2026</p>
+</div>
+</div>
+</div>
+<nav class="nav-list">
+<span class="nav-group-title">Tổng Quan &amp; Mở Đầu</span>
+<a class="nav-item active" href="#sec-hero">Trang Chủ &amp; Metadata</a>
+<a class="nav-item sub-item" href="#paper-abstract">📄 Paper: Tóm Tắt (Abstract)</a>
+<a class="nav-item" href="#sec-mod1">01. Bối Cảnh &amp; Động Lực</a>
+<a class="nav-item sub-item" href="#paper-intro">📄 Paper: 1. Giới Thiệu (Intro)</a>
+<a class="nav-item sub-item" href="#sec-mod1-dict">Từ Điển Ký Hiệu 4 Cột</a>
+<a class="nav-item sub-item" href="#sec-mod1-why-dl-fails">Vì Sao DL Thất Bại Trước GBDT?</a>
+<a class="nav-item sub-item" href="#paper-related">📄 Paper: 2. Related Work</a>
+<span class="nav-group-title">Kiến Trúc &amp; Giải Tích Toán</span>
+<a class="nav-item" href="#sec-mod2">02. Kiến Trúc Cốt Lõi TabNet</a>
+<a class="nav-item sub-item" href="#paper-arch">📄 Paper: 3. Kiến Trúc (Hình 3 &amp; 4)</a>
+<a class="nav-item sub-item" href="#sec-mod2-diagram">Sơ Đồ Luồng Tương Tác (Flowchart)</a>
+<a class="nav-item sub-item" href="#sec-mod2-attentive">Attentive Transformer &amp; Sparsemax</a>
+<a class="nav-item sub-item" href="#sec-mod2-feature-trans">Feature Transformer &amp; GLU</a>
+<a class="nav-item sub-item" href="#sec-mod2-prior-scales">Prior Scales &amp; Hệ Số Thư Giãn $\gamma$</a>
+<a class="nav-item sub-item" href="#sec-mod2-sparsity">Hàm Mất Mát Độ Thưa $L_{sparse}$</a>
+<span class="nav-group-title">Mô Phỏng &amp; Trace Số Học</span>
+<a class="nav-item" href="#sec-mod3">03. Trace Số Học Trên Toy Dataset</a>
+<a class="nav-item sub-item" href="#sec-mod3-simulator">Bộ Mô Phỏng Tính Toán Từng Bước</a>
+<a class="nav-item sub-item" href="#sec-mod3-3d">Không Gian 3D: Ranh Giới Quyết Định</a>
+<span class="nav-group-title">Giải Thích &amp; Tự Giám Sát</span>
+<a class="nav-item" href="#sec-mod4">04. Khả Năng Giải Thích &amp; Decoder</a>
+<a class="nav-item sub-item" href="#paper-interpret">📄 Paper: Giải Thích (Hình 5, 6, 7)</a>
+<a class="nav-item sub-item" href="#sec-mod4-interpret">Local vs Global Attribution ($M_{agg}$)</a>
+<a class="nav-item sub-item" href="#paper-ssl">📄 Paper: Tự Giám Sát (Bảng 7)</a>
+<a class="nav-item sub-item" href="#sec-mod4-ssl">Masked Feature Prediction (Self-Supervised)</a>
+<span class="nav-group-title">Thực Nghiệm &amp; Đánh Giá</span>
+<a class="nav-item" href="#sec-mod5">05. Thực Nghiệm &amp; Kết Quả</a>
+<a class="nav-item sub-item" href="#paper-experiments">📄 Paper: Thực Nghiệm (Bảng 1 - 6)</a>
+<a class="nav-item sub-item" href="#sec-mod5-syn">Dữ Liệu Nhân Tạo (Syn1 - Syn6)</a>
+<a class="nav-item sub-item" href="#sec-mod5-benchmarks">Benchmarks Thực Tế (CoverType, Higgs)</a>
+<a class="nav-item sub-item" href="#sec-mod5-comparison">Bảng Đối Chiếu 1-1 Với GBDT</a>
+<span class="nav-group-title">Phản Biện &amp; Kết Luận</span>
+<a class="nav-item" href="#sec-mod6">06. Bộ 15 Câu Hỏi Phản Biện Q&amp;A</a>
+<a class="nav-item sub-item" href="#paper-conclusions">📄 Paper: 5. Kết Luận &amp; Tác Động</a>
+</nav>
+</aside>
+<!-- Main Content Area (Full-Width Utilization) -->
+<main class="content">
+<!-- HERO SECTION -->
+<section class="hero-header" id="sec-hero">
+<div class="hero-pill">
+<span>🎓 Đại Học Công Nghệ Thông Tin — ĐHQG-HCM · Lớp Cao Học CS2229 (2026)</span>
+</div>
+<h1 class="hero-title">TabNet: Attentive Interpretable Tabular Learning</h1>
+<p class="hero-subtitle">
+                Giải mã toàn diện bài báo khoa học đột phá của Google Cloud AI (AAAI 2021). Phương pháp sư phạm trực quan dành cho người học chậm, kết hợp mô phỏng tương tác 2D và không gian hình học 3D.
+            </p>
+<!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · TÓM TẮT (ABSTRACT) -->
+
+<!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · TÓM TẮT (ABSTRACT) -->
+<div class="paper-passage-card" id="paper-abstract">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-green">📄 NGUYÊN VĂN BÀI BÁO · TÓM TẮT (ABSTRACT)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">TabNet: Học Dữ Liệu Bảng với Cơ Chế Chú Ý Có Thể Giải Thích Được</h3>
+<div class="paper-passage-body">
+<p>Chúng tôi đề xuất một kiến trúc học sâu chuẩn tắc (canonical deep learning architecture) mới, hiệu năng cao và có khả năng giải thích được dành cho dữ liệu dạng bảng (tabular data), mang tên <strong>TabNet</strong>. TabNet sử dụng cơ chế chú ý tuần tự (sequential attention) để lựa chọn những đặc trưng cần suy luận tại mỗi bước ra quyết định (decision step), qua đó mang lại khả năng giải thích trực quan và tối ưu hóa hiệu quả học tập do dung lượng mô hình được tập trung vào các đặc trưng nổi bật nhất. Chúng tôi chứng minh rằng TabNet vượt trội hơn các biến thể khác trên nhiều tập dữ liệu dạng bảng đa dạng chưa bão hòa hiệu năng, đồng thời cung cấp khả năng quy gán đặc trưng (feature attribution) có thể diễn giải được cùng những hiểu biết sâu sắc về hành vi toàn cục của mô hình. Cuối cùng, chúng tôi minh chứng hiệu quả của học tự giám sát (self-supervised learning) cho dữ liệu dạng bảng, giúp cải thiện đáng kể hiệu năng khi nguồn dữ liệu không gắn nhãn dồi dào.</p>
+<p>---</p>
+</div>
+</div><div class="hero-meta-grid">
+<div class="hero-meta-item">
+<span>Tác Giả Paper</span>
+<span>Sercan Ö. Arık, Tomas Pfister (Google Cloud AI)</span>
+</div>
+<div class="hero-meta-item">
+<span>Hội Nghị Khoa Học</span>
+<span>AAAI Conference on Artificial Intelligence 2021</span>
+</div>
+<div class="hero-meta-item">
+<span>Môn Học Đồ Án</span>
+<span>CS2229 - Lý Thuyết Thuật Toán &amp; Học Máy Sau Đại Học</span>
+</div>
+<div class="hero-meta-item">
+<span>Trọng Tâm Báo Cáo</span>
+<span>Cơ Chế Sequential Attention, Sparsemax &amp; Giải Thích Minh Bạch</span>
+</div>
+</div>
+</section>
+<!-- CARD HERO METRICS SUMMARY -->
+<div class="card">
+<div class="card-header">
+<div class="card-header-left">
+<h3>Bức Tranh Tổng Thể: 4 Trụ Cột Đột Phá Của TabNet</h3>
+<p class="card-desc">Những chỉ số và thành tựu then chốt được khẳng định trong công trình nghiên cứu gốc.</p>
+</div>
+<span class="card-badge">Google AI Highlights</span>
+</div>
+<div class="hero-metric-card">
+<div class="metric-unit-item">
+<span class="metric-label">Cơ Chế Chọn Lọc</span>
+<div class="metric-value-row">
+<span class="metric-number">Sparse</span>
+<span class="metric-unit">Attention</span>
+</div>
+<span style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Ép các đặc trưng không liên quan về đúng số 0 tuyệt đối</span>
+</div>
+<div class="metric-unit-item">
+<span class="metric-label">Khả Năng Giải Thích</span>
+<div class="metric-value-row">
+<span class="metric-number">2-Level</span>
+<span class="metric-unit">Local &amp; Global</span>
+</div>
+<span style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Mặt nạ $M[i]$ từng mẫu và trọng số đóng góp toàn tập dữ liệu</span>
+</div>
+<div class="metric-unit-item">
+<span class="metric-label">Tự Giám Sát (SSL)</span>
+<div class="metric-value-row">
+<span class="metric-number">+3.8%</span>
+<span class="metric-unit">AUC Gain</span>
+</div>
+<span style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Tiền huấn luyện tái tạo cột che khuất khi thiếu nhãn</span>
+</div>
+<div class="metric-unit-item">
+<span class="metric-label">Cấu Trúc Lặp</span>
+<div class="metric-value-row">
+<span class="metric-number">$N_{steps}$</span>
+<span class="metric-unit">3 ~ 7 Steps</span>
+</div>
+<span style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Cộng dồn quyết định mô phỏng rừng cây (Tree Ensembling)</span>
+</div>
+</div>
+</div>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 01: BỐI CẢNH, ĐỘNG LỰC & PHÁT BIỂU BÀI TOÁN
+             ========================================================================== -->
+<section id="sec-mod1"><h2 class="section-heading">
+<span class="section-number">01</span>
+                Bối Cảnh, Động Lực &amp; Phát Biểu Bài Toán
+            </h2><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · MỤC 1. GIỚI THIỆU (INTRODUCTION) -->
+<div class="paper-passage-card" id="paper-intro">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-purple">📄 NGUYÊN VĂN BÀI BÁO · MỤC 1. GIỚI THIỆU (INTRODUCTION)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">1. Giới thiệu: Sự Thống Trị Của Dữ Liệu Bảng &amp; Cơ Hội Cho Deep Learning</h3>
+<div class="paper-passage-body">
+<p>Mạng nơ-ron sâu (DNN) đã đạt được những thành công vang dội trên dữ liệu hình ảnh (He et al. 2015), văn bản (Lai et al. 2015) và âm thanh (Amodei et al. 2015). Trong các lĩnh vực này, các kiến trúc chuẩn tắc giúp mã hóa dữ liệu thô thành các biểu diễn mang ý nghĩa đã thúc đẩy tiến bộ nhanh chóng. Tuy nhiên, một kiểu dữ liệu phổ biến vẫn chưa chứng kiến thành công tương tự với một kiến trúc chuẩn tắc là <strong>dữ liệu dạng bảng</strong>.</p>
+<p>Mặc dù là kiểu dữ liệu phổ biến nhất trong các ứng dụng AI thực tế (bao gồm các đặc trưng phân loại và số thực) (Chui et al. 2018), học sâu cho dữ liệu bảng vẫn chưa được khai thác tương xứng, trong khi các biến thể của cây quyết định tổ hợp (ensemble decision trees - DT) vẫn thống trị hầu hết các bài toán thực tế (Bansal 2020). Nguyên nhân là gì?</p>
+<p>Thứ nhất, các phương pháp dựa trên cây quyết định sở hữu những ưu thế rõ rệt:</p>
+<ol>
+<li>Chúng có hiệu quả biểu diễn cao đối với các đa tạp quyết định (decision manifolds) có ranh giới xấp xỉ siêu phẳng (hyperplane boundaries) — vốn rất phổ biến trong dữ liệu bảng;</li>
+<li>Chúng có tính diễn giải rất cao ở dạng cơ bản (ví dụ: truy vết các nút quyết định) và có các phương pháp giải thích hậu kiểm (post-hoc explainability) phổ biến cho dạng tổ hợp (ensemble), ví dụ như SHAP (Lundberg, Erion, and Lee 2018);</li>
+<li>Chúng huấn luyện rất nhanh.</li>
+</ol>
+<p>Thứ hai, các kiến trúc DNN đề xuất trước đây chưa thực sự phù hợp với dữ liệu dạng bảng: ví dụ như các lớp tích chập xếp chồng (convolutional layers) hay perceptron đa lớp (MLPs) thường bị thừa tham số nghiêm trọng (vastly overparametrized) — sự thiếu hụt độ thiên vị quy nạp (inductive bias) thích hợp thường khiến chúng không tìm được nghiệm tối ưu trên các đa tạp quyết định dạng bảng (Goodfellow, Bengio, and Courville 2016; Shavitt and Segal 2018; Xu et al. 2019).</p>
+<p>Tuy nhiên, DNN lại sở hữu tiềm năng to lớn, đặc biệt đối với các tập dữ liệu quy mô lớn (Hestness et al. 2017). Ngoài ra, khác với thuật toán học cây rời rạc, DNN cho phép học đầu-cuối (end-to-end learning) dựa trên thuật toán hạ độ dốc (gradient descent), mang lại nhiều lợi ích vượt trội:</p>
+<ol>
+<li>Mã hóa hiệu quả đồng thời nhiều kiểu dữ liệu (chẳng hạn kết hợp hình ảnh với dữ liệu bảng);</li>
+<li>Giảm thiểu nhu cầu kỹ nghệ đặc trưng thủ công (feature engineering) — vốn là công đoạn cốt lõi trong các mô hình học máy dựa trên cây;</li>
+<li>Học trực tuyến từ luồng dữ liệu (streaming data);</li>
+<li>Quan trọng nhất, các mô hình đầu-cuối cho phép học biểu diễn (representation learning), mở ra nhiều kịch bản ứng dụng giá trị như thích ứng miền hiệu quả về dữ liệu (domain adaptation) (Goodfellow, Bengio, and Courville 2016), mô hình hóa tạo sinh (generative modeling) (Radford, Metz, and Chintala 2015), và học bán giám sát (semi-supervised learning) (Dai et al. 2017).</li>
+</ol>
+<p>Chúng tôi đề xuất một kiến trúc mạng nơ-ron sâu chuẩn tắc mới cho dữ liệu dạng bảng mang tên <strong>TabNet</strong>. Các đóng góp chính gồm có:</p>
+<ol>
+<li>TabNet nhận trực tiếp dữ liệu bảng thô mà không cần bất kỳ tiền xử lý phức tạp nào và được huấn luyện bằng tối ưu hóa hạ độ dốc, cho phép tích hợp linh hoạt vào các pipeline học đầu-cuối.</li>
+<li>TabNet sử dụng cơ chế chú ý tuần tự (sequential attention) để chọn các đặc trưng phục vụ suy luận tại mỗi bước ra quyết định, mang lại khả năng diễn giải và hiệu quả học tập cao hơn do dung lượng mô hình chỉ tập trung vào các đặc trưng quan trọng nhất (xem Hình 1). Cơ chế chọn đặc trưng này mang tính chất từng mẫu (instance-wise), tức có thể khác nhau giữa các mẫu đầu vào; khác với các phương pháp chọn đặc trưng từng mẫu trước đây như (Chen et al. 2018) hay (Yoon, Jordon, and van der Schaar 2019), TabNet sử dụng một kiến trúc học sâu duy nhất cho cả khâu chọn đặc trưng lẫn suy luận.</li>
+<li>Các lựa chọn thiết kế trên mang lại hai đặc tính nổi bật: (i) TabNet vượt trội hoặc ngang ngửa với các mô hình học bảng hiện đại nhất trên nhiều tập dữ liệu phân loại và hồi quy thuộc các lĩnh vực khác nhau; (ii) TabNet cung cấp hai cấp độ giải thích: giải thích cục bộ (local interpretability) giúp trực quan hóa mức độ quan trọng của đặc trưng và cách chúng kết hợp, cùng giải thích toàn cục (global interpretability) giúp định lượng mức đóng góp của từng đặc trưng vào mô hình đã huấn luyện.</li>
+<li>Cuối cùng, lần đầu tiên đối với dữ liệu dạng bảng, chúng tôi chứng minh mức cải thiện hiệu năng vượt bậc thông qua tiền huấn luyện không giám sát (unsupervised pre-training) nhằm dự đoán các đặc trưng bị che khuất (masked features) (xem Hình 2).</li>
+</ol>
+<p>---</p>
+</div>
+</div><div class="callout intuition">
+<div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Tabular Data Khác Biệt Thế Nào Với Ảnh Và Chữ?</div>
+<p>Hãy hình dung 3 bức tranh đời thực sau đây:</p>
+<ul style="padding-left: 20px; line-height: 1.85;">
+<li><strong>Dữ liệu Hình ảnh (Image):</strong> Các điểm ảnh (pixels) liền kề nhau luôn có mối quan hệ không gian cực kỳ chặt chẽ (con mắt, chiếc mũi). Dời bức ảnh sang trái 1 pixel thì bản chất con mèo vẫn là con mèo. Mạng CNN khai thác triệt để tính chất này.</li>
+<li><strong>Dữ liệu Văn bản (Text):</strong> Các từ ngữ có thứ tự thời gian trước sau nghiêm ngặt ("Tôi yêu trường UIT"). Đổi chỗ các từ sẽ làm đảo lộn ngữ pháp. Mạng RNN và Transformer khai thác cơ chế chuỗi này.</li>
+<li><strong>Dữ liệu Bảng (Tabular):</strong> Bảng tính Excel quản lý hồ sơ vay tín dụng: Cột 1 là <em>Tuổi (24)</em>, Cột 2 là <em>Thu nhập (15 triệu)</em>, Cột 3 là <em>Điểm tín dụng (620)</em>. Ở đây:
+                        <br/>• Không có mối liên hệ không gian nào giữa "Tuổi" và "Thu nhập" (ta tráo vị trí Cột 1 và Cột 2 thì ý nghĩa dữ liệu vẫn giữ nguyên 100%).
+                        <br/>• Các cột có thang đo và đơn vị hoàn toàn khác biệt (năm tuổi, triệu VNĐ, điểm số).
+                        <br/>• Đầy rẫy các giá trị khuyết (missing values) và các đặc trưng phân loại rời rạc (nghề nghiệp, tỉnh thành).
+                    </li>
+</ul>
+</div><div id="sec-mod1-why-dl-fails" style="margin-top: 32px;">
+<h3 class="sub-heading">Vì Sao Deep Learning (MLP) Thất Bại Trước Rừng Cây (XGBoost / LightGBM)?</h3>
+<p>
+                    Khi áp dụng mạng Perceptron Đa tầng (MLP) vào dữ liệu bảng, các kỹ sư nhận thấy kết quả dự đoán thường xuyên thua kém các thuật toán Cây Quyết Định Tăng Cường Gradient (GBDT). Nguyên nhân xuất phát từ 3 "điểm mù" về mặt cấu trúc:
+                </p>
+<div class="card" style="padding: 24px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+<div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md); border-left: 4px solid var(--data-alert);">
+<h4 style="color: var(--data-alert); margin-bottom: 8px;">1. Phép Nhân Ma Trận Dày (Dense Mixing)</h4>
+<p style="font-size: 0.92rem; margin-bottom: 0;">MLP tính $W \cdot x + b$, khiến mọi đặc trưng bị nhào nặn với nhau ngay từ tầng 1. Nếu bảng có 100 cột mà chỉ 3 cột hữu ích còn 97 cột là nhiễu, MLP sẽ bị nhiễu nuốt chửng.</p>
+</div>
+<div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md); border-left: 4px solid var(--data-3);">
+<h4 style="color: var(--data-3); margin-bottom: 8px;">2. Thiếu Tính Diễn Giải (Black-box)</h4>
+<p style="font-size: 0.92rem; margin-bottom: 0;">Ngân hàng hay Bệnh viện không thể dùng mô hình "hộp đen". Khi từ chối cho khách hàng vay tiền hoặc chẩn đoán ung thư, luật pháp bắt buộc phải giải thích lý do cụ thể.</p>
+</div>
+<div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md); border-left: 4px solid var(--data-1);">
+<h4 style="color: var(--data-1); margin-bottom: 8px;">3. Khả Năng Rẽ Nhánh Trực Giao</h4>
+<p style="font-size: 0.92rem; margin-bottom: 0;">Cây quyết định cực kỳ xuất sắc trong việc chia nhỏ không gian theo từng điều kiện rẽ nhánh đơn lẻ ($X_2 &gt; 20$ triệu). MLP rất chật vật để mô phỏng các ranh giới sắc nét này.</p>
+</div>
+</div>
+</div>
+<div class="callout def">
+<div class="callout-title">📚 Mục Tiêu Của Các Tác Giả Google AI Khi Khai Sinh TabNet</div>
+<p>
+                        Xây dựng một kiến trúc Deep Learning <strong>kế thừa toàn bộ ưu điểm tinh túy của Cây Quyết Định</strong> (chọn lọc đặc trưng thưa, chia nhánh theo từng phần, khả năng diễn giải minh bạch) nhưng đồng thời <strong>giữ trọn sức mạnh của Mạng Nơ-ron</strong> (học biểu diễn phi tuyến dẻo dai, tối ưu hóa đầu-cuối qua Gradient Descent, và đặc biệt là năng lực <em>Tiền huấn luyện Tự Giám Sát</em> trên dữ liệu không gán nhãn).
+                    </p>
+</div>
+</div><div id="sec-mod1-dict" style="margin-top: 40px;">
+<h3 class="sub-heading">Từ Điển Quy Đổi Ký Hiệu Toán Học 4 Cột (Symbol Dictionary)</h3>
+<p>
+                    Để học viên không bị "ngộp" trước các công thức giải tích trong paper gốc, bảng từ điển dưới đây đối chiếu chi tiết từng ký hiệu toán học sang ngôn ngữ đời thường:
+                </p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="width: 14%;">Ký Hiệu Toán</th>
+<th style="width: 24%;">Tên Tiếng Anh Chuẩn Học Thuật</th>
+<th style="width: 22%;">Tên Tiếng Việt Chính Xác</th>
+<th style="width: 40%;">Ý Nghĩa Đời Thường Dễ Hiểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$B$</td>
+<td>Batch Size</td>
+<td>Kích thước lô dữ liệu</td>
+<td>Số lượng hồ sơ khách hàng được máy tính đọc cùng một lượt (ví dụ: 128 người).</td>
+</tr>
+<tr>
+<td>$D$</td>
+<td>Feature Dimension</td>
+<td>Số lượng đặc trưng đầu vào</td>
+<td>Tổng số cột thông tin trong file Excel (Tuổi, Lương, Điểm tín dụng...).</td>
+</tr>
+<tr>
+<td>$f \in \mathbb{R}^{B \times D}$</td>
+<td>Raw Input Features</td>
+<td>Ma trận đặc trưng thô</td>
+<td>Bảng số liệu ban đầu sau khi chuẩn hóa qua tầng Batch Normalization.</td>
+</tr>
+<tr>
+<td>$N_{steps}$</td>
+<td>Number of Decision Steps</td>
+<td>Số bước quyết định tuần tự</td>
+<td>Số vòng lặp suy luận (thường từ 3 đến 7 bước), tương tự số lượng cây con trong rừng.</td>
+</tr>
+<tr>
+<td>$M[i] \in \mathbb{R}^{B \times D}$</td>
+<td>Feature Selection Mask</td>
+<td>Mặt nạ chọn lọc đặc trưng ở bước $i$</td>
+<td>Tấm kính lọc: Cột nào quan trọng thì cho sáng lên ($&gt; 0$), cột nào vô nghĩa thì che tối đen ($= 0$).</td>
+</tr>
+<tr>
+<td>$P[i] \in \mathbb{R}^{B \times D}$</td>
+<td>Prior Scale Matrix</td>
+<td>Thang đo ưu tiên trước bước $i$</td>
+<td>"Bộ nhớ chấm công": Cột nào đã bị dùng nhiều ở các bước trước thì bị trừ điểm ưu tiên.</td>
+</tr>
+<tr>
+<td>$\gamma$</td>
+<td>Relaxation Parameter</td>
+<td>Tham số thư giãn $(\ge 1.0)$</td>
+<td>Núm xoay cho phép tái sử dụng đặc trưng: $\gamma=1$ cấm tiệt tái sử dụng, $\gamma&gt;1$ cho phép dùng lại.</td>
+</tr>
+<tr>
+<td>$N_d, N_a$</td>
+<td>Decision / Attention Dimensions</td>
+<td>Số chiều vector quyết định &amp; chú ý</td>
+<td>Độ rộng của nhánh tính toán kết quả ($d$) và nhánh phản hồi thông tin ($a$).</td>
+</tr>
+<tr>
+<td>$d[i], a[i]$</td>
+<td>Decision Vector / Attention Context</td>
+<td>Đầu ra quyết định &amp; Bối cảnh chú ý</td>
+<td>$d[i]$ để cộng vào kết quả phân loại; $a[i]$ làm gợi ý cho bước kế tiếp chọn đặc trưng.</td>
+</tr>
+<tr>
+<td>$\eta_b[i]$</td>
+<td>Step Contribution Weight</td>
+<td>Trọng số đóng góp của bước $i$</td>
+<td>Mức độ tin cậy của bước $i$ đối với mẫu $b$. Tính bằng tổng các phần dương của $d[i]$.</td>
+</tr>
+<tr>
+<td>$M_{agg}$</td>
+<td>Aggregate Feature Importance Mask</td>
+<td>Mặt nạ giải thích tổng hợp</td>
+<td>Tỷ lệ phần trăm đóng góp cuối cùng của từng cột đặc trưng (Heatmap giải thích cho con người).</td>
+</tr>
+<tr>
+<td>$S \in \{0, 1\}^{B \times D}$</td>
+<td>Self-supervised Binary Mask</td>
+<td>Mặt nạ nhị phân tự giám sát</td>
+<td>Các ô bị bôi đen ngẫu nhiên để thử thách mô hình tự đoán lại giá trị bị mất.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · MỤC 2. CÁC CÔNG TRÌNH LIÊN QUAN (RELATED WORK) -->
+<div class="paper-passage-card" id="paper-related">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-amber">📄 NGUYÊN VĂN BÀI BÁO · MỤC 2. CÁC CÔNG TRÌNH LIÊN QUAN (RELATED WORK)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">2. Các công trình liên quan: Lựa chọn đặc trưng, Cây quyết định &amp; Cơ chế chú ý</h3>
+<div class="paper-passage-body">
+<p><strong>Lựa chọn đặc trưng (Feature selection):</strong> Lựa chọn đặc trưng nói chung là việc chọn lọc khắt khe một tập hợp con các đặc trưng dựa trên độ hữu ích của chúng đối với việc dự đoán. Các kỹ thuật phổ biến như forward selection và chuẩn hóa Lasso (Guyon and Elisseeff 2003) gán tầm quan trọng của đặc trưng dựa trên toàn bộ dữ liệu huấn luyện, và được gọi là các phương pháp toàn cục (global methods).</p>
+<p>Lựa chọn đặc trưng theo từng mẫu (instance-wise feature selection) là việc chọn đặc trưng riêng biệt cho từng mẫu đầu vào cụ thể, đã được nghiên cứu trong (Chen et al. 2018) bằng mô hình giải thích (explainer model) nhằm tối đa hóa thông tin tương hỗ (mutual information) giữa đặc trưng được chọn và biến mục tiêu, hay trong (Yoon, Jordon, and van der Schaar 2019) sử dụng khung kiến trúc actor-critic để mô phỏng đường cơ sở trong khi tối ưu hóa việc lựa chọn.</p>
+<p>Khác với các công trình này, TabNet sử dụng cơ chế chọn đặc trưng mềm (soft feature selection) với độ thưa thớt (sparsity) có thể điều khiển được trong học đầu-cuối — một mô hình duy nhất cùng lúc thực hiện chọn đặc trưng và ánh xạ đầu ra, đem lại hiệu năng vượt trội với biểu diễn cô đọng.</p>
+<div class="paper-figure"><img alt="Hình 1: Cơ chế lựa chọn đặc trưng thưa của TabNet trên bài toán dự đoán thu nhập Adult Census Income (Dua and Graff 2017)." class="paper-figure-img" src="assets/figures/figure_01.png"/><div class="figure-caption">Hình 1: Cơ chế lựa chọn đặc trưng thưa của TabNet trên bài toán dự đoán thu nhập Adult Census Income (Dua and Graff 2017).</div></div>
+<p>Figure 1: TabNet’s sparse feature selection exemplified for Adult Census Income prediction (Dua and Graff 2017). Sparse feature selection enables interpretability and better learning as the capacity is used for the most salient features. TabNet employs multiple decision blocks that focus on processing a subset of input features for reasoning. Two decision blocks shown as examples process features that are related to professional occupation and investments, respectively, in order to predict the income level.</p>
+<p><em>Minh họa luồng xử lý trên Hình 1:</em></p>
+<ul>
+<li><strong>Các đặc trưng đầu vào (Input features):</strong> Tuổi (age), loại hình công việc (workclass), trình độ học vấn (education), tình trạng hôn nhân (marital.status), nghề nghiệp (occupation), mối quan hệ (relationship), chủng tộc (race), giới tính (sex), thặng dư vốn (capital.gain), lỗ vốn (capital.loss), số giờ làm việc mỗi tuần (hours.per.week), quốc gia xuất xứ (native.country).</li>
+<li><strong>Các khối quyết định:</strong> Một khối quyết định tập trung vào nhóm đặc trưng liên quan đến nghề nghiệp chuyên môn, một khối khác tập trung vào nhóm đặc trưng liên quan đến đầu tư tài chính.</li>
+<li>Phản hồi từ bước trước, chuyển tiếp đến bước sau và tổng hợp thông tin:</li>
+</ul>
+<p>$- -$</p>
+<ul>
+<li>Đầu ra dự đoán: Mức thu nhập có vượt quá $50k hay không.</li>
+</ul>
+<div class="paper-figure"><img alt="Hình 2: Học tự giám sát cho dữ liệu dạng bảng (Self-supervised tabular learning)." class="paper-figure-img" src="assets/figures/figure_02.png"/><div class="figure-caption">Hình 2: Học tự giám sát cho dữ liệu dạng bảng (Self-supervised tabular learning).</div></div>
+<p>Figure 2: Self-supervised tabular learning. Real-world tabular datasets have interdependent feature columns, e.g., the education level can be guessed from the occupation, or the gender can be guessed from the relationship. Unsupervised representation learning by masked self-supervised learning results in an improved encoder model for the supervised learning task.</p>
+<p><em>Minh họa cơ chế học tự giám sát trên Hình 2:</em></p>
+<ul>
+<li>Các tập dữ liệu bảng thực tế luôn có các cột đặc trưng phụ thuộc lẫn nhau, chẳng hạn: trình độ học vấn có thể suy đoán từ nghề nghiệp, hoặc giới tính có thể liên hệ với mối quan hệ gia đình.</li>
+<li>Tiền huấn luyện không giám sát bằng cách che một phần các giá trị đặc trưng (masked tokens như $\mathsf { F }$, $\mathsf { F }$, $\mathsf { F }$, $\mathsf { F }$) và huấn luyện bộ mã hóa (encoder) cùng bộ giải mã (decoder) của TabNet để tái tạo lại các giá trị bị khuyết. Sau đó chuyển trọng số bộ mã hóa sang giai đoạn tinh chỉnh có giám sát (supervised fine-tuning).</li>
+</ul>
+<p><strong>Học dựa trên cây (Tree-based learning):</strong> Cây quyết định (DT) rất phổ biến trong học dữ liệu bảng. Ưu thế nổi bật nhất của chúng là khả năng chọn lọc hiệu quả các đặc trưng toàn cục có mức tăng thông tin thống kê cao nhất (information gain) (Grabczewski and Jankowski 2005). Để nâng cao hiệu năng của các cây quyết định chuẩn, phương pháp tiếp cận phổ biến là xây dựng mô hình tổ hợp (ensemble) nhằm giảm phương sai. Trong các phương pháp tổ hợp:</p>
+<ul>
+<li>Rừng ngẫu nhiên (Random Forests) (Ho 1998) sử dụng các tập con dữ liệu ngẫu nhiên với các đặc trưng được chọn ngẫu nhiên để phát triển nhiều cây.</li>
+<li>XGBoost (Chen and Guestrin 2016) và LightGBM (Ke et al. 2017) là hai phương pháp cây quyết định tăng cường độ dốc (gradient boosted DT) gần đây đang thống trị hầu hết các cuộc thi khoa học dữ liệu.</li>
+</ul>
+<p>Các kết quả thực nghiệm của chúng tôi trên nhiều bộ dữ liệu cho thấy các mô hình dựa trên cây có thể bị vượt qua khi dung lượng biểu diễn được nâng cấp bằng học sâu trong khi vẫn giữ trọn đặc tính chọn lọc đặc trưng của cây.</p>
+<p><strong>Tích hợp mạng nơ-ron sâu vào cây quyết định (Integration of DNNs into DTs):</strong> Biểu diễn cây quyết định bằng các khối xây dựng của DNN như trong (Humbird, Peterson, and McClarren 2018) thường dẫn đến sự dư thừa biểu diễn và học tập kém hiệu quả. Cây quyết định nơ-ron mềm (soft neural DTs) (Wang, Aggarwal, and Liu 2017; Kontschieder et al. 2015) sử dụng các hàm quyết định khả vi thay cho các phép phân nhánh trực giao không khả vi. Tuy nhiên, việc mất đi khả năng chọn đặc trưng tự động thường làm suy giảm hiệu năng. Trong (Yang, Morillo, and Hospedales 2018), một hàm phân thùng mềm (soft binning function) được đề xuất để mô phỏng cây quyết định trong DNN. (Ke et al. 2019) đề xuất kiến trúc DNN bằng cách khai thác rõ ràng các tổ hợp đặc trưng giàu sức biểu đạt, tuy nhiên quá trình học lại dựa vào việc chuyển giao tri thức từ cây quyết định tăng cường độ dốc. (Tanno et al. 2018) đề xuất kiến trúc DNN phát triển thích ứng từ các khối nguyên thủy. TabNet khác biệt căn bản so với các phương pháp này do nó tích hợp cơ chế chọn đặc trưng mềm với độ thưa thớt có thể kiểm soát thông qua cơ chế chú ý tuần tự.</p>
+<p>$x _ { 2 } &lt; d$</p>
+<div class="paper-figure"><img alt="Hình 3: Minh họa việc phân loại tương tự cây quyết định bằng các khối DNN truyền thống (trái) và đa tạp quyết định tương ứng (phải)." class="paper-figure-img" src="assets/figures/figure_03.png"/><div class="figure-caption">Hình 3: Minh họa việc phân loại tương tự cây quyết định bằng các khối DNN truyền thống (trái) và đa tạp quyết định tương ứng (phải).</div></div>
+<p>$[ x _ { 1 } , x _ { 2 } ]$</p>
+<p>Figure 3: Illustration of DT-like classification using conventional DNN blocks (left) and the corresponding decision manifold (right). Relevant features are selected by using multiplicative sparse masks on inputs. The selected features are linearly transformed, and after a bias addition (to represent boundaries) ReLU performs region selection by zeroing the regions. Aggregation of multiple regions is based on addition. As $C _ { 1 }$ and $C _ { 2 }$ get larger, the decision boundary gets sharper.</p>
+<p><strong>Học tự giám sát (Self-supervised learning):</strong> Học biểu diễn không giám sát giúp cải thiện học có giám sát, đặc biệt trong chế độ ít dữ liệu (small data regime) (Raina et al. 2007). Các công trình gần đây cho văn bản (Devlin et al. 2018) và hình ảnh (Trinh, Luong, and Le 2019) đã ghi nhận những bước tiến lớn — được dẫn dắt bởi sự lựa chọn đúng đắn mục tiêu học không giám sát (dự đoán đầu vào bị che - masked input prediction) và học sâu dựa trên cơ chế chú ý.</p>
+<p>---</p>
+</div>
+</div></section>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 02: KIẾN TRÚC CỐT LÕI TABNET
+             ========================================================================== -->
+<section id="sec-mod2"><h2 class="section-heading">
+<span class="section-number">02</span>
+                Kiến Trúc Cốt Lõi TabNet — Đi Từ Trực Giác Đến Toán Học
+            </h2><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · MỤC 3. KIẾN TRÚC TABNET (TABNET ARCHITECTURE) -->
+<div class="paper-passage-card" id="paper-arch">
+<div class="paper-passage-header">
+<span class="paper-passage-badge">📄 NGUYÊN VĂN BÀI BÁO · MỤC 3. KIẾN TRÚC TABNET (TABNET ARCHITECTURE)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">3. Kiến trúc TabNet: Lựa chọn đặc trưng thưa &amp; Khối Feature Transformer</h3>
+<div class="paper-passage-body">
+<p>Cây quyết định hoạt động rất thành công trên các tập dữ liệu bảng thực tế. Với một thiết kế chuyên biệt, các khối xây dựng DNN truyền thống có thể được sử dụng để tạo lập đa tạp đầu ra tương tự cây quyết định (xem Hình 3). Trong thiết kế đó, việc chọn lựa từng đặc trưng riêng rẽ là chìa khóa để thu được các ranh giới quyết định dạng siêu phẳng, có thể khái quát hóa thành tổ hợp tuyến tính của các đặc trưng với hệ số xác định tỷ trọng của từng đặc trưng.</p>
+<p>TabNet được xây dựng dựa trên nguyên lý chức năng này và vượt trội hơn cây quyết định trong khi vẫn kế thừa trọn vẹn các ưu điểm của chúng nhờ thiết kế tinh tế:</p>
+<ol>
+<li>Sử dụng cơ chế lựa chọn đặc trưng thưa thớt theo từng mẫu (sparse instance-wise feature selection) được học trực tiếp từ dữ liệu;</li>
+<li>Xây dựng cấu trúc đa bước tuần tự (sequential multi-step architecture), trong đó mỗi bước đóng góp một phần vào quyết định chung dựa trên các đặc trưng đã chọn;</li>
+<li>Cải thiện dung lượng học thông qua phép biến đổi phi tuyến các đặc trưng được chọn;</li>
+<li>Mô phỏng cơ chế tổ hợp (ensembling) thông qua số chiều biểu diễn cao hơn và nhiều bước quyết định hơn.</li>
+</ol>
+<div class="paper-figure"><img alt="Hình 4" class="paper-figure-img" src="assets/figures/figure_04.png"/><div class="figure-caption">Hình 4 trình bày kiến trúc TabNet dùng để mã hóa dữ liệu bảng. Chúng tôi sử dụng trực tiếp các đặc trưng số thực thô và ánh xạ các đặc trưng phân loại thông qua các vector nhúng (trainable embeddings) có thể học được. Chúng tôi không sử dụng bất kỳ phép chuẩn hóa đặc trưng toàn cục nào, mà chỉ đơn thuần áp dụng chuẩn hóa theo lô (Batch Normalization - BN).</div></div>
+<p>Chúng tôi đưa cùng một vector đặc trưng $\mathbf { f } \in \Re ^ { B \times D }$ chiều vào mỗi bước quyết định, trong đó $B$ là kích thước lô (batch size). Cơ chế mã hóa của TabNet dựa trên xử lý đa bước tuần tự với $N _ { s t e p s }$ bước quyết định. Bước thứ $i ^ { t h }$ tiếp nhận thông tin đã xử lý từ bước thứ $( i - 1 ) ^ { t h }$ để quyết định những đặc trưng nào cần sử dụng, và xuất ra biểu diễn đặc trưng đã xử lý để tổng hợp vào quyết định chung cuối cùng. Ý tưởng chú ý từ trên xuống (top-down attention) ở dạng tuần tự được lấy cảm hứng từ các ứng dụng của nó trong xử lý thị giác và ngôn ngữ tự nhiên.</p>
+<p>dữ liệu (Hudson and Manning 2018) và học tăng cường (reinforcement learning) (Mott et al. 2019) khi tìm kiếm một tập hợp con nhỏ các thông tin liên quan trong không gian đầu vào nhiều chiều.</p>
+<p><strong>Lựa chọn đặc trưng (Feature selection):</strong> Chúng tôi sử dụng một mặt nạ có thể học được $\mathbf { a } [ \mathbf { i } - \mathbf { 1 } ] :$ cho việc lựa chọn mềm (soft selection) các đặc trưng nổi bật. Thông qua việc chọn lọc thưa các đặc trưng quan trọng nhất, dung lượng học tập của một bước quyết định sẽ không bị lãng phí vào các đặc trưng không liên quan, nhờ đó mô hình trở nên tối ưu hóa về mặt tham số hơn.</p>
+<p>Phép áp mặt nạ được thực hiện theo dạng nhân trực tiếp: $M[i] \cdot f$. Chúng tôi sử dụng một khối biến đổi chú ý (attentive transformer, xem Hình 4) để thu được các mặt nạ từ các đặc trưng đã xử lý ở bước liền trước:</p>
+<p>$\mathbf { M } [ \mathbf { i } ] =$</p>
+<p>$ S p a r s e m a x n o r -$</p>
+<p>Hàm chuẩn hóa sparsemax (Martins and Astudillo 2016) khuyến khích tính thưa thớt bằng cách ánh xạ phép chiếu Euclidean lên đơn hình xác suất (probabilistic simplex), vốn cho thấy hiệu năng vượt trội và hoàn toàn tương thích với mục tiêu lựa chọn đặc trưng thưa phục vụ khả năng giải thích. Lưu ý rằng:</p>
+<p>$\sum _ { j = 1 } ^ { D }$</p>
+<p>$ h _ { i } i s a t r a i n a b l e f u n c -$</p>
+<p>Khối biến đổi chú ý được biểu diễn trong Hình 4 sử dụng một lớp liên kết đầy đủ (FC layer), tiếp nối bởi chuẩn hóa theo lô (BN). $P[i]$ là số hạng tỷ lệ tiên nghiệm (prior scale term), phản ánh mức độ một đặc trưng cụ thể đã được sử dụng ở các bước trước:</p>
+<p>$\mathbf { P } [ \mathbf { i } ] = \prod _ { j = 1 } ^ { i } ( \gamma - \mathbf { M } [ \mathbf { j } ] ) ,$</p>
+<p>trong đó $\gamma$ là một tham số nới lỏng (relaxation parameter) $-$. Khi $\gamma = 1 ,$, một đặc trưng bị ép buộc chỉ được sử dụng tại một bước quyết định duy nhất; và khi $\gamma$ tăng lên, mô hình linh hoạt hơn trong việc tái sử dụng một đặc trưng qua nhiều bước quyết định.</p>
+<p>$\mathbf { P } [ \mathbf { 0 } ]$ được khởi tạo toàn bộ bằng 1, $\mathbf { 1 } ^ { B \times D } ,$ mà không có bất kỳ giả định tiên nghiệm nào về các đặc trưng bị che. Nếu một số đặc trưng không được sử dụng (như trong học tự giám sát), các phần tử tương ứng của $\mathbf { P } [ \mathbf { 0 } ]$ sẽ được đặt bằng $0$ nhằm hỗ trợ quá trình học của mô hình.</p>
+<p>Để kiểm soát chặt chẽ hơn nữa độ thưa thớt của các đặc trưng được chọn, chúng tôi đề xuất số hạng điều chuẩn độ thưa (sparsity regularization) dưới dạng entropy (Grandvalet and Bengio 2004):</p>
+<p>$L _ { s p a r s e } = =$</p>
+<p>trong đó $\epsilon$ là một số rất nhỏ để đảm bảo độ ổn định số học. Chúng tôi cộng số hạng điều chuẩn độ thưa này vào hàm mất mát tổng thể với hệ số $\lambda_{\text{sparse}}$. Tính thưa thớt cung cấp một độ thiên vị quy nạp (inductive bias) rất thuận lợi đối với các tập dữ liệu có phần lớn đặc trưng bị dư thừa.</p>
+<p><strong>Xử lý đặc trưng (Feature processing):</strong> Chúng tôi xử lý các đặc trưng đã qua chọn lọc bằng một khối biến đổi đặc trưng (feature transformer, xem Hình 4) và sau đó phân tách thành đầu ra của bước quyết định cùng thông tin chuyển tiếp cho bước tiếp theo:</p>
+<p>$[ \mathbf { d } [ \mathbf { i } ] , \mathbf { a [ i ] } ] \, = \, \mathrm { f } _ { i } ( \mathbf { M } [ \mathbf { i } ] \cdot \mathbf { f } ) ,$</p>
+<p>trong đó $\mathbf { d } [ \mathbf { i } ] \, \in \, \Re ^ { B \times N d }$ và $a[i] \in \mathbb{R}^{B \times N_a}$. Để đảm bảo học tập hiệu quả về tham số, bền vững và có dung lượng cao, một khối biến đổi đặc trưng cần bao gồm các lớp được chia sẻ qua tất cả các bước quyết định (vì cùng các đặc trưng đầu vào được truyền qua các bước quyết định khác nhau), cũng như các lớp phụ thuộc riêng vào từng bước quyết định.</p>
+<div class="paper-figure"><img alt="Hình 4: (a) Bộ mã hóa TabNet, (b) Bộ giải mã TabNet, (c) Ví dụ khối Feature Transformer, (d) Ví dụ khối Attentive Transformer." class="paper-figure-img" src="assets/figures/figure_04.png"/><div class="figure-caption">Hình 4: (a) Bộ mã hóa TabNet, (b) Bộ giải mã TabNet, (c) Ví dụ khối Feature Transformer, (d) Ví dụ khối Attentive Transformer.</div></div>
+<p>Figure 4: (a) TabNet encoder, composed of a feature transformer, an attentive transformer and feature masking. A split block divides the processed representation to be used by the attentive transformer of the subsequent step as well as for the overall output. For each step, the feature selection mask provides interpretable information about the model’s functionality, and the masks can be aggregated to obtain global feature important attribution. (b) TabNet decoder, composed of a feature transformer block at each step. (c) A feature transformer block example – 4-layer network is shown, where 2 are shared across all decision steps and 2 are decision step-dependent. Each layer is composed of a fully-connected (FC) layer, BN and GLU nonlinearity. (d) An attentive transformer block example – a single layer mapping is modulated with a prior scale information which aggregates how much each feature has been used before the current decision step. sparsemax (Martins and Astudillo 2016) is used for normalization of the coefficients, resulting in sparse selection of the salient features.</p>
+<p><em>Chi tiết kiến trúc trong Hình 4:</em></p>
+<ul>
+<li><strong>(a) Bộ mã hóa TabNet (TabNet encoder):</strong> Gồm khối biến đổi đặc trưng (feature transformer), khối biến đổi chú ý (attentive transformer) và cơ chế che đặc trưng (feature masking). Khối Split phân tách biểu diễn đã xử lý thành thông tin chuyển cho attentive transformer ở bước sau và thông tin tổng hợp cho đầu ra.</li>
+<li><strong>(b) Bộ giải mã TabNet (TabNet decoder):</strong> Gồm một khối feature transformer tại mỗi bước để tái tạo các đặc trưng ban đầu.</li>
+<li><strong>(c) Khối Feature Transformer:</strong> Mạng 4 lớp gồm 2 lớp chia sẻ chung cho toàn bộ các bước quyết định và 2 lớp riêng cho từng bước. Mỗi lớp gồm tầng FC, BN và hàm kích hoạt phi tuyến GLU (Gated Linear Unit).</li>
+<li><strong>(d) Khối Attentive Transformer:</strong> Một tầng ánh xạ đơn lớp được điều biến bởi thông tin thang tỷ lệ tiên nghiệm (prior scale) tổng hợp mức độ sử dụng của từng đặc trưng trước bước hiện tại. Chuẩn hóa sparsemax được sử dụng để tạo ra các hệ số thưa thớt cho các đặc trưng nổi bật.</li>
+</ul>
+<p>Hình 4(c) minh họa việc ghép nối 2 lớp chia sẻ chung và 2 lớp riêng cho từng bước quyết định. Mỗi lớp FC được theo sau bởi BN và hàm kích hoạt phi tuyến Gated Linear Unit (GLU) (Dauphin et al. 2016), cuối cùng kết nối với một kết nối tắt chuẩn hóa (normalized residual connection) nhân với hệ số $\sqrt{0.5}$. Chuẩn hóa với $\sqrt{0.5}$ giúp ổn định quá trình học bằng cách đảm bảo phương sai trong toàn mạng không bị biến động quá mạnh (Gehring et al. 2017).</p>
+<p>Để tăng tốc độ huấn luyện, chúng tôi sử dụng kích thước lô lớn với BN. Do đó, ngoại trừ lớp áp dụng cho các đặc trưng đầu vào, chúng tôi sử dụng dạng Ghost BN (Hoffer, Hubara, and Soudry 2017) với kích thước lô ảo (virtual batch size) $B _ { V }$ và hệ số đà (momentum) $m _ { B } .$. Đối với các đặc trưng đầu vào, chúng tôi nhận thấy lợi ích của phép lấy trung bình phương sai thấp nên không áp dụng Ghost BN.</p>
+<p>Cuối cùng, lấy cảm hứng từ cơ chế tổng hợp dạng cây quyết định như trong Hình 3, chúng tôi xây dựng vector nhúng quyết định tổng thể (overall decision embedding):</p>
+<p>$\mathbf { d _ { o u t } } = \sum _ { i = 1 } ^ { N + e p s }$</p>
+<p>$ W e a p p l y a l i n e a r m a p p i n g$</p>
+<p>và sau đó áp dụng phép biến đổi tuyến tính:</p>
+<p>$\mathbf { W _ { f i n a l } d _ { o u t } }$</p>
+<p>để thu được ánh xạ đầu ra cuối cùng (đối với đầu ra phân loại rời rạc, chúng tôi áp dụng thêm hàm softmax trong khi huấn luyện và argmax khi suy luận).</p>
+<p><strong>Khả năng giải thích (Interpretability):</strong> Các mặt nạ lựa chọn đặc trưng của TabNet giúp làm sáng tỏ những đặc trưng được chọn tại từng bước. Nếu:</p>
+<p>$\mathbf { M } _ { \mathbf { b } , j } [ \mathbf { i } ] \, = \, 0 ,$</p>
+<p>thì đặc trưng thứ $j ^ { t h }$ của mẫu thứ $b ^ { t h }$ sẽ không có bất kỳ đóng góp nào vào quyết định. Nếu $\mathrm { f } _ { i }$ là một hàm tuyến tính, hệ số $M[i]_{b,j}$ sẽ tương ứng trực tiếp với độ quan trọng của đặc trưng $f_{b,j}$. Mặc dù mỗi bước quyết định sử dụng các phép biến đổi phi tuyến:</p>
+<p>$\sum _ { c = 1 } ^ { N a }$</p>
+<p>$ t o d e n o t e t h e a g g r e g a t e d e c i s i o n c o n -$</p>
+<p>nhưng đầu ra của chúng lại được kết hợp tuyến tính ở giai đoạn sau. Chúng tôi hướng tới việc định lượng tầm quan trọng đặc trưng tổng hợp (aggregate feature importance) bên cạnh việc phân tích riêng lẻ từng bước.</p>
+<p>Việc kết hợp các mặt nạ ở các bước khác nhau đòi hỏi một hệ số thể hiện trọng số tầm quan trọng tương đối của từng bước trong quyết định chung. Chúng tôi đề xuất:</p>
+<p>$\eta _ { \mathrm { b } } [ \mathbf { i } ] \; =$</p>
+<p>đo lường mức đóng góp tại bước quyết định thứ $i ^ { t h }$ cho mẫu thứ $b ^ { t \bar { h } }$. Theo trực giác, nếu $\mathbf { d _ { b , c } [ i ] &lt; 0 , }$, thì toàn bộ các đặc trưng tại bước quyết định thứ $i ^ { t h }$ sẽ đóng góp bằng 0 vào quyết định tổng thể. Khi giá trị này tăng lên, bước đó đóng vai trò lớn hơn trong tổ hợp tuyến tính chung.</p>
+<p>Nhân mặt nạ quyết định tại mỗi bước với hệ số trọng số tương ứng, chúng tôi thu được mặt nạ tầm quan trọng đặc trưng tổng hợp (aggregate feature importance mask) $M_{\text{agg}}$.</p>
+<p><strong>Học tự giám sát trên dữ liệu bảng (Tabular self-supervised learning):</strong> Chúng tôi đề xuất kiến trúc bộ giải mã (decoder) để tái tạo các đặc trưng bảng từ các biểu diễn đã được mã hóa bởi TabNet. Bộ giải mã bao gồm các khối biến đổi đặc trưng tiếp nối bởi các lớp FC tại mỗi bước quyết định. Các đầu ra được cộng dồn lại để thu được các đặc trưng tái tạo.</p>
+<p>Chúng tôi đề xuất tác vụ dự đoán các cột đặc trưng bị thiếu dựa trên các cột còn lại. Xét một mặt nạ nhị phân $S \in \{0, 1\}^{B \times D}$. Bộ mã hóa TabNet nhận đầu vào là $(1 - S) \cdot f$ và bộ giải mã xuất ra các đặc trưng tái tạo $S \cdot \hat{f}$. Chúng tôi khởi tạo:</p>
+<p>$\mathbf { P } [ \mathbf { 0 } ] = ( \mathbf { 1 } - \mathbf { S } )$</p>
+<p>trong bộ mã hóa để mô hình chỉ tập trung vào các đặc trưng đã biết, và lớp FC cuối cùng của bộ giải mã được nhân với $S$ để xuất ra các đặc trưng chưa biết.</p>
+<p>Hàm mất mát tái tạo trong giai đoạn tự giám sát được định nghĩa là:</p>
+<p>${ } ^ { 2 } \mathrm { N o r m a l i z a t i o n ~ i s ~ u s e d ~ t o ~ e n s u r e ~ \sum _ { j = 1 } ^ { D } } { \bf M } _ { \mathrm { a g g - b , j } } = 1 .$</p>
+<p>Việc chuẩn hóa bằng độ lệch chuẩn của dữ liệu thực tế (ground truth) mang lại lợi ích lớn do các đặc trưng có thể có thang đo giá trị rất khác nhau. Chúng tôi lấy mẫu $S_{b,j}$ độc lập từ phân phối Bernoulli với tham số:</p>
+<p>$p _ { s } ,$</p>
+<p>tại mỗi vòng lặp.</p>
+<p>---</p>
+</div>
+</div><p>
+                Khác biệt lớn nhất của TabNet so với các mạng nơ-ron thông thường là cơ chế <strong>Sequential Attention (Chú ý Tuần tự Đa bước)</strong>. Thay vì chọn đặc trưng một lần duy nhất, mô hình thực hiện một chuỗi $N_{steps}$ bước suy luận liên tiếp. Ở mỗi bước, nó "nhìn lại" những gì đã học từ bước trước, cập nhật "tấm kính lọc" $M[i]$ để tập trung vào những đặc trưng còn lại chưa được khai thác.
+            </p><div class="callout intuition">
+<div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Ẩn Dụ Hội Chẩn Bệnh Viện Đa Chuyên Khoa</div>
+<p>Hãy hình dung quá trình chẩn đoán một ca bệnh phức tạp:</p>
+<ul>
+<li><strong>Bước 1 (Bác sĩ Đa khoa):</strong> Nhìn vào toàn bộ hồ sơ 50 chỉ số, bác sĩ quyết định chỉ tập trung đo <em>Nhiệt độ cơ thể</em> và <em>Huyết áp</em> (Mặt nạ $M[1]$ chỉ bật 2 chỉ số này). Bác sĩ ghi nhận: "Bệnh nhân sốt cao 39.5 độ C" ($d[1]$) và dặn bác sĩ bước 2: "Hãy kiểm tra tiếp dịch tễ và tế bào máu" ($a[1]$).</li>
+<li><strong>Bước 2 (Bác sĩ Huyết học):</strong> Không cần đo lại nhiệt độ nữa (nhờ $P[1]$ đã hạ ưu tiên), bác sĩ chỉ tập trung soi <em>Số lượng bạch cầu</em> ($M[2]$). Nhận thấy bạch cầu tăng vọt ($d[2]$).</li>
+<li><strong>Bước 3 (Bác sĩ Trưởng khoa Tổng hợp):</strong> Gom kết luận của cả 2 bước trước ($d_{out} = \text{ReLU}(d[1]) + \text{ReLU}(d[2])$) và đưa ra quyết định cuối cùng: "Nhiễm trùng vi khuẩn cấp tính, chỉ định dùng kháng sinh!".</li>
+</ul>
+<p>Đó chính xác là cách TabNet vận hành trên từng dòng dữ liệu!</p>
+</div><div class="card" id="sec-mod2-diagram">
+<div class="card-header">
+<div class="card-header-left">
+<h3>Sơ Đồ Kiến Trúc Động (Interactive TabNet Architecture Flow)</h3>
+<p class="card-desc">Nhấp vào từng thành phần trong sơ đồ để xem công thức toán học và giải thích chi tiết cơ chế hoạt động.</p>
+</div>
+<span class="card-badge">Clickable Flowchart</span>
+</div>
+<div class="diagram-canvas-box">
+<div class="arch-flow-diagram">
+<!-- Step 1 Box -->
+<div class="arch-step-box active-step">
+<div class="arch-step-title">
+<span>BƯỚC QUYẾT ĐỊNH 1</span>
+<span style="font-size: 0.72rem; color: var(--text-tertiary);">$i = 1$</span>
+</div>
+<div class="arch-submodule mask" data-diagram-key="input" onclick="selectDiagramNode('input')" style="cursor: pointer;">
+                                📥 Dữ Liệu $f \in \mathbb{R}^{B \times D}$ + BN
+                            </div>
+<div class="arch-submodule attentive" data-diagram-key="attentive" onclick="selectDiagramNode('attentive')" style="cursor: pointer;">
+                                🎯 Attentive Transformer ($P[0]=1$)
+                            </div>
+<div class="arch-submodule mask" data-diagram-key="mask" onclick="selectDiagramNode('mask')" style="cursor: pointer;">
+                                🎭 Mặt Nạ $M[1] \odot f$ (Sparsemax)
+                            </div>
+<div class="arch-submodule feature-trans" data-diagram-key="feature-trans" onclick="selectDiagramNode('feature-trans')" style="cursor: pointer;">
+                                ⚡ Feature Transformer (4 tầng GLU)
+                            </div>
+<div class="arch-submodule split-box" data-diagram-key="split" onclick="selectDiagramNode('split')" style="cursor: pointer;">
+                                ✂️ Split $\to [d[1], a[1]]$
+                            </div>
+</div>
+<!-- Transition Arrow -->
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;">
+<span style="font-size: 1.4rem; color: var(--data-2);">➔</span>
+<span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-tertiary);">Truyền $a[1]$</span>
+</div>
+<!-- Step 2 Box -->
+<div class="arch-step-box">
+<div class="arch-step-title">
+<span>BƯỚC QUYẾT ĐỊNH 2</span>
+<span style="font-size: 0.72rem; color: var(--text-tertiary);">$i = 2$</span>
+</div>
+<div class="arch-submodule attentive" data-diagram-key="prior" onclick="selectDiagramNode('prior')" style="cursor: pointer;">
+                                ⚖️ Cập Nhật Prior Scale $P[1]$
+                            </div>
+<div class="arch-submodule attentive" data-diagram-key="attentive" onclick="selectDiagramNode('attentive')" style="cursor: pointer;">
+                                🎯 Attentive Transformer ($h_2(a[1]))$
+                            </div>
+<div class="arch-submodule mask" data-diagram-key="mask" onclick="selectDiagramNode('mask')" style="cursor: pointer;">
+                                🎭 Mặt Nạ $M[2] \odot f$ (Sparsemax)
+                            </div>
+<div class="arch-submodule feature-trans" data-diagram-key="feature-trans" onclick="selectDiagramNode('feature-trans')" style="cursor: pointer;">
+                                ⚡ Feature Transformer
+                            </div>
+<div class="arch-submodule split-box" data-diagram-key="split" onclick="selectDiagramNode('split')" style="cursor: pointer;">
+                                ✂️ Split $\to [d[2], a[2]]$
+                            </div>
+</div>
+<!-- Final Aggregation Arrow -->
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;">
+<span style="font-size: 1.4rem; color: var(--data-4);">➔</span>
+<span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-tertiary);">Cộng dồn $d[i]$</span>
+</div>
+<!-- Output Aggregation Box -->
+<div class="arch-step-box" style="background: var(--bg-subtle);">
+<div class="arch-step-title">
+<span>TỔNG HỢP CUỐI CÙNG</span>
+<span style="font-size: 0.72rem; color: var(--data-4); font-weight: 700;">OUTPUT</span>
+</div>
+<div class="arch-submodule split-box" data-diagram-key="agg" onclick="selectDiagramNode('agg')" style="cursor: pointer;">
+                                ➕ $d_{out} = \sum \text{ReLU}(d[i])$
+                            </div>
+<div style="padding: 10px; font-size: 0.82rem; text-align: center; color: var(--text-secondary);">
+                                Tuyến tính: $\hat{y} = W_{final} d_{out}$
+                            </div>
+<div class="arch-submodule attentive" data-diagram-key="agg" onclick="selectDiagramNode('agg')" style="cursor: pointer;">
+                                📊 Mặt Nạ Giải Thích $M_{agg}$
+                            </div>
+</div>
+</div>
+</div>
+<!-- Live Dynamic Inspector Content -->
+<div id="diagram-inspector-box" style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 22px; border: 1px solid var(--border-hairline);">
+<!-- JavaScript will inject detailed explanation here -->
+</div>
+</div><div id="sec-mod2-attentive" style="margin-top: 36px;">
+<h3 class="sub-heading">Attentive Transformer &amp; Chuẩn Hóa Sparsemax</h3>
+<p>
+                    Để sinh ra mặt nạ chọn lọc đặc trưng $M[i] \in \mathbb{R}^{B \times D}$ ở bước $i$, khối Attentive Transformer tiếp nhận vector bối cảnh $a[i-1]$ từ bước trước:
+                </p>
+<div class="callout theorem">
+<div class="callout-title">📜 Công Thức Mặt Nạ Chú Ý Của TabNet</div>
+<p>$$M[i] = \text{sparsemax}\Big( P[i-1] \odot h_i(a[i-1]) \Big)$$</p>
+<p style="font-size: 0.92rem; margin-top: 6px;">Trong đó $h_i$ là một tầng nơ-ron tuyến tính (FC) kết hợp với Ghost Batch Normalization, và $P[i-1]$ là Thang đo ưu tiên trước đó.</p>
+</div>
+<p>
+<strong>Tại sao bắt buộc phải dùng Sparsemax thay vì Softmax?</strong><br/>
+                    Hàm Softmax truyền thống luôn tính số mũ $e^{z_j} &gt; 0$, do đó xác suất gán cho mọi đặc trưng không bao giờ bằng 0 tuyệt đối. Nếu có 1000 đặc trưng, Softmax sẽ gán cho các cột rác những con số nhỏ như $0.0002$, làm nhiễu loạn toàn bộ mạng nơ-ron và phá hủy hoàn toàn khả năng giải thích minh bạch.
+                </p>
+<p>
+                    Ngược lại, <strong>Sparsemax</strong> (Martins &amp; Astudillo, 2016) thực hiện phép chiếu Euclidean lên đơn giải xác suất:
+                </p>
+<p>$$\text{sparsemax}(z) = \arg\min_{p \in \Delta^{D-1}} \|p - z\|^2 \implies p_j = \max(0, z_j - \tau(z))$$</p>
+<p>
+                    Ngưỡng cắt $\tau(z)$ tự động triệt tiêu các đặc trưng không đủ quan trọng về <strong>đúng số 0 hoàn toàn</strong>. Nhờ vậy, chỉ có một số ít đặc trưng thực sự vượt trội mới được giữ lại (ví dụ $M_2[1] = 0.65, M_4[1] = 0.35$ và tất cả các cột khác đều bằng 0)!
+                </p>
+</div><div id="sec-mod2-feature-trans" style="margin-top: 36px;">
+<h3 class="sub-heading">Feature Transformer, GLU &amp; Hệ Số Chuẩn Hóa Phần Dư $\sqrt{0.5}$</h3>
+<p>
+                    Sau khi dữ liệu đầu vào đã được lọc qua mặt nạ ($M[i] \odot f$), nó được đưa vào khối <strong>Feature Transformer</strong> để trích xuất biểu diễn phi tuyến bậc cao.
+                </p>
+<p>
+                    Kiến trúc của khối này bao gồm 4 tầng nơ-ron liên tiếp:
+                </p>
+<ul>
+<li><strong>2 Tầng Dùng Chung (Shared Layers):</strong> Giữ nguyên trọng số $W_{shared}$ xuyên suốt tất cả các bước quyết định $i=1 \dots N_{steps}$. Giúp mô hình học cấu trúc bảng tổng quát mà không làm tăng số lượng tham số.</li>
+<li><strong>2 Tầng Độc Lập Bước (Step-dependent Layers):</strong> Sở hữu trọng số riêng cho từng bước $i$, đóng vai trò như các chuyên gia đào sâu vào tập con đặc trưng vừa chọn.</li>
+</ul>
+<div class="callout tip">
+<div class="callout-title">💡 Giải Phẫu 1 Tầng Nơ-ron Trong Feature Transformer: FC $\to$ GBN $\to$ GLU</div>
+<p>Mỗi tầng biến đổi bao gồm 3 mắt xích công nghệ hàng đầu:</p>
+<ol style="margin-left: 20px;">
+<li><strong>FC (Fully-Connected Layer):</strong> Biến đổi tuyến tính $W \cdot x$.</li>
+<li><strong>GBN (Ghost Batch Normalization):</strong> Chuẩn hóa theo từng lô ảo nhỏ giúp mô hình hội tụ ổn định ngay cả khi huấn luyện với Batch Size khổng lồ.</li>
+<li><strong>GLU (Gated Linear Unit):</strong> Chia đôi vector đầu ra làm 2 nửa $(a, b)$, tính $a \otimes \sigma(b)$. Cổng Sigmoid $\sigma(b) \in (0, 1)$ đóng vai trò như một van xả kiểm soát xem bao nhiêu phần trăm thông tin của $a$ được phép đi tiếp!</li>
+</ol>
+</div>
+<details class="proof-box">
+<summary>🔍 Nhấn để xem Chứng minh Toán học: Vì sao hệ số kết nối tắt lại nhân với $\sqrt{0.5}$?</summary>
+<div class="proof-content">
+<p><strong>Bổ đề bảo toàn phương sai sóng lan truyền (Gehring et al., 2017):</strong></p>
+<p><strong>Bước 1:</strong> Giả sử tín hiệu đi thẳng $X$ và tín hiệu sau khối GLU $Y$ là hai biến ngẫu nhiên độc lập cùng có phương sai chuẩn hóa $\text{Var}(X) = 1$ và $\text{Var}(Y) = 1$.</p>
+<p><strong>Bước 2:</strong> Khi thực hiện kết nối cộng phần dư (residual connection): $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) = 1 + 1 = 2$.</p>
+<p><strong>Bước 3:</strong> Qua một chuỗi $L$ tầng nối tiếp, phương sai sẽ bùng nổ theo cấp số nhân $2^L$, gây tràn số gradient (Exploding Gradients).</p>
+<p><strong>Bước 4:</strong> Bằng cách nhân tổng với hệ số $c = \sqrt{0.5}$:</p>
+<p>$$\text{Var}\big( (X + Y) \cdot \sqrt{0.5} \big) = (\sqrt{0.5})^2 \cdot \text{Var}(X + Y) = 0.5 \cdot 2 = 1.0$$</p>
+<p><strong>Bước 5 (Kết luận):</strong> Tín hiệu đầu ra sau mỗi tầng residual luôn được kéo về phương sai đơn vị bằng 1. Quá trình lan truyền xuôi và ngược hoàn toàn ổn định $\blacksquare$</p>
+</div>
+</details>
+</div><div id="sec-mod2-prior-scales" style="margin-top: 36px;">
+<h3 class="sub-heading">Prior Scales &amp; Hệ Số Thư Giãn $\gamma$ (Feature Reuse Control)</h3>
+<p>
+                    Một trong những cạm bẫy lớn nhất của cơ chế Attention là hiện tượng "lười biếng": Mô hình tìm ra một đặc trưng rất mạnh ở bước 1 (ví dụ: Thu nhập), và tiếp tục chọn lại đặc trưng đó ở tất cả các bước sau, bỏ qua những đặc trưng tiềm năng khác.
+                </p>
+<p>
+                    Để giải quyết triệt để điều này, TabNet đưa vào <strong>Thang đo ưu tiên (Prior Scale)</strong> $P[i]$:
+                </p>
+<p>$$P[i] = \prod_{j=1}^i (\gamma - M[j]) = (\gamma - M[i]) \odot P[i-1], \quad P[0] = \mathbf{1}^{B \times D}$$</p>
+<div class="card" style="padding: 24px; background: var(--bg-subtle);">
+<h4 style="margin-bottom: 12px; color: var(--text-primary);">Tác Động Của Tham Số Thư Giãn $\gamma$ Đến Hành Vi Mô Hình:</h4>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+<div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-card);">
+<strong style="color: var(--data-alert);">Khi $\gamma = 1.0$ (Cấm tuyệt đối tái sử dụng):</strong>
+<p style="font-size: 0.9rem; margin-top: 6px;">Nếu đặc trưng $j$ đã được dùng hết ở bước 1 ($M_j[1] = 1.0$), ta có $P_j[1] = 1.0 - 1.0 = 0$. Ở các bước sau, $P_j[i]$ bị nhân với 0 nên đặc trưng này <strong>vĩnh viễn không bao giờ được chọn lại</strong>!</p>
+</div>
+<div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-card);">
+<strong style="color: var(--data-4);">Khi $\gamma &gt; 1.0$ (Mặc định thường chọn $1.3 - 2.0$):</strong>
+<p style="font-size: 0.9rem; margin-top: 6px;">Ta có $P_j[1] = 1.5 - 1.0 = 0.5 &gt; 0$. Đặc trưng quan trọng vẫn còn cơ hội được chọn lại ở các bước sau nếu nó thực sự mang tính quyết định cao.</p>
+</div>
+</div>
+</div>
+</div><div id="sec-mod2-sparsity" style="margin-top: 36px;">
+<h3 class="sub-heading">Hàm Mất Mát Điều Hòa Độ Thưa $L_{sparse}$ (Sparsity Regularization)</h3>
+<p>
+                    Để chủ động kiểm soát mức độ thưa thớt của các mặt nạ $M[i]$, các tác giả đề xuất một số hạng phạt điều hòa dựa trên Entropy của Shannon:
+                </p>
+<div class="callout def">
+<p>$$L_{sparse} = \frac{1}{N_{steps} \cdot B} \sum_{i=1}^{N_{steps}} \sum_{b=1}^B \sum_{j=1}^D - M_{b,j}[i] \log \Big( M_{b,j}[i] + \epsilon \Big)$$</p>
+<p style="font-size: 0.9rem; margin-top: 6px;">Tổng hàm mất mát khi huấn luyện có giám sát là: $L_{total} = L_{task} + \lambda_{sparse} L_{sparse}$.</p>
+</div>
+<p>
+                    Khi một bước phân tán xác suất đều ra nhiều đặc trưng, Entropy tăng cao $\implies L_{sparse}$ phạt nặng. Khi bước đó dồn toàn bộ trọng số vào đúng 1 hoặc 2 đặc trưng, Entropy tiến về $0 \implies$ mô hình đạt độ thưa tối ưu!
+                </p>
+</div></section>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 03: TRACE SỐ HỌC TRÊN TOY DATASET & KHÔNG GIAN 3D
+             ========================================================================== -->
+<section id="sec-mod3">
+<h2 class="section-heading">
+<span class="section-number">03</span>
+                Trace Số Học Từng Bước Trên Toy Dataset Nhất Quán
+            </h2>
+<p>
+                Tuân thủ nghiêm ngặt <strong>Nguyên tắc 4 của Khung Sư Phạm Cho Người Học Chậm</strong>: Dưới đây là một bộ dữ liệu mẫu nhỏ gọn gồm <strong>6 khách hàng nộp hồ sơ xin vay vốn ngân hàng ($B=6$)</strong> với <strong>5 đặc trưng ($D=5$)</strong>. Chúng ta sẽ cùng nhau theo dõi từng phép tính số học chạy qua Bước 1, Bước 2, Bước 3 cho đến khi ra kết luận cuối cùng.
+            </p>
+<!-- INTERACTIVE TOY CALCULATOR -->
+<div class="interactive-card" id="sec-mod3-simulator">
+<div class="card-header">
+<div class="card-header-left">
+<h3>Trình Mô Phỏng Trace Số Học TabNet Từng Bước (Interactive Calculator)</h3>
+<p class="card-desc">Chọn hồ sơ khách hàng, nhấp chọn từng bước quyết định và kéo thanh trượt $\gamma$ để quan sát ma trận mặt nạ biến đổi trực tiếp.</p>
+</div>
+<span class="card-badge">Live Step Simulator</span>
+</div>
+<!-- Customer Selector Buttons -->
+<div style="margin-bottom: 12px;">
+<span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.5px; display: block; margin-bottom: 8px;">1. Chọn Hồ Sơ Khách Hàng:</span>
+<div class="btn-group">
+<button class="interactive-btn toy-cust-btn active" data-cust-id="1" onclick="setToyCustomer(1)">C1: A (24t, 15tr, Từ chối)</button>
+<button class="interactive-btn toy-cust-btn" data-cust-id="2" onclick="setToyCustomer(2)">C2: B (35t, 45tr, Duyệt)</button>
+<button class="interactive-btn toy-cust-btn" data-cust-id="3" onclick="setToyCustomer(3)">C3: C (42t, 60tr, Duyệt)</button>
+<button class="interactive-btn toy-cust-btn" data-cust-id="4" onclick="setToyCustomer(4)">C4: D (22t, 12tr, Từ chối)</button>
+<button class="interactive-btn toy-cust-btn" data-cust-id="5" onclick="setToyCustomer(5)">C5: E (29t, 32tr, Duyệt)</button>
+<button class="interactive-btn toy-cust-btn" data-cust-id="6" onclick="setToyCustomer(6)">C6: F (55t, 25tr, Từ chối)</button>
+</div>
+</div>
+<!-- Step Selector Buttons -->
+<div style="margin-bottom: 16px;">
+<span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.5px; display: block; margin-bottom: 8px;">2. Chọn Bước Quyết Định Muốn Xem:</span>
+<div class="btn-group">
+<button class="interactive-btn toy-step-btn active" data-step-id="1" onclick="setToyStep(1)">Bước 1: Khả Năng Trả Nợ ($X_2, X_4$)</button>
+<button class="interactive-btn toy-step-btn" data-step-id="2" onclick="setToyStep(2)">Bước 2: Lịch Sử Tín Dụng ($X_3$)</button>
+<button class="interactive-btn toy-step-btn" data-step-id="3" onclick="setToyStep(3)">Bước 3: Hồ Sơ Nhân Khẩu ($X_1, X_5$)</button>
+<button class="interactive-btn toy-step-btn" data-step-id="4" onclick="setToyStep(4)" style="background: var(--data-1); color: #fff;">📊 Xem Tổng Hợp $M_{agg}$ (Ensemble)</button>
+</div>
+</div>
+<!-- Gamma Slider -->
+<div class="slider-control-row" style="margin-bottom: 20px;">
+<span class="slider-label">Hệ số thư giãn ($\gamma$):</span>
+<input class="slider-input" id="gamma-slider" max="2.0" min="1.0" oninput="updateGamma(this.value)" step="0.05" type="range" value="1.3"/>
+<span class="slider-badge-val" id="gamma-val-label">1.30</span>
+</div>
+<!-- Dynamic Output View -->
+<div id="toy-sim-output">
+<!-- Injected by simulators.js -->
+</div>
+</div>
+<!-- 3D DECISION BOUNDARY VISUALIZATION -->
+<div class="interactive-card" id="sec-mod3-3d" style="margin-top: 40px;">
+<div class="card-header">
+<div class="card-header-left">
+<h3>Trực Quan Hóa Không Gian 3D: Siêu Phẳng TabNet vs Hộp Trực Giao Của Cây</h3>
+<p class="card-desc">Kéo giữ chuột trái để xoay không gian 3D, chuột phải để pan, cuộn để zoom. Quan sát sự khác biệt hình học giữa 2 trường phái thuật toán.</p>
+</div>
+<span class="card-badge">Three.js WebGL</span>
+</div>
+<div class="three-canvas-wrapper">
+<div id="three-canvas-root"></div>
+<!-- Floating HUD Legend -->
+<div class="three-hud-legend">
+<div class="three-legend-item">
+<span class="legend-dot" style="background: #1fa63a;"></span>
+<span>Khách Hàng Duyệt Vay (Class 1)</span>
+</div>
+<div class="three-legend-item">
+<span class="legend-dot" style="background: #e5483d;"></span>
+<span>Khách Hàng Từ Chối (Class 0)</span>
+</div>
+<div class="three-legend-item">
+<span class="legend-dot" style="background: #1f5fff;"></span>
+<span>Siêu phẳng phân chia (Boundary)</span>
+</div>
+</div>
+<!-- Floating HUD Toolbar -->
+<div class="three-hud-toolbar">
+<button class="three-hud-btn three-mode-btn active" data-mode="tabnet" onclick="set3DMode('tabnet')">🔷 TabNet (Siêu Phẳng Chú Ý Thưa)</button>
+<button class="three-hud-btn three-mode-btn" data-mode="tree" onclick="set3DMode('tree')">🟧 Cây Quyết Định (Hộp Trực Giao)</button>
+<button class="three-hud-btn" onclick="reset3DCamera()">🎯 Góc Chuẩn</button>
+<button class="three-hud-btn" id="three-rotate-toggle" onclick="toggle3DAutoRotate()">🔄 Xoay Tự Động</button>
+</div>
+</div>
+<div id="three-mode-desc" style="background: var(--bg-subtle); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--text-secondary); line-height: 1.75;">
+<strong>Mô hình TabNet (Siêu phẳng Chú ý Thưa):</strong> Kết hợp tuyến tính các đặc trưng được chọn $M[i] \odot f$ tạo ra siêu phẳng nghiêng (oblique hyperplane) mượt mà, phân chia dữ liệu chính xác mà không bị hiện tượng bậc thang cục bộ.
+                </div>
+</div>
+</section>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 04: GIẢI THÍCH & HỌC TỰ GIÁM SÁT
+             ========================================================================== -->
+<section id="sec-mod4"><h2 class="section-heading">
+<span class="section-number">04</span>
+                Khả Năng Giải Thích Minh Bạch &amp; Học Tự Giám Sát (Self-Supervised)
+            </h2><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · KHẢ NĂNG GIẢI THÍCH (INTERPRETABILITY) -->
+<div class="paper-passage-card" id="paper-interpret">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-amber">📄 NGUYÊN VĂN BÀI BÁO · KHẢ NĂNG GIẢI THÍCH (INTERPRETABILITY)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">Khả năng giải thích: Trích xuất mặt nạ tầm quan trọng đặc trưng cục bộ &amp; toàn cục</h3>
+<div class="paper-passage-body">
+<p><strong>Tập dữ liệu tổng hợp:</strong> Hình 5 biểu diễn các mặt nạ tầm quan trọng đặc trưng tổng hợp trên các tập dữ liệu tổng hợp từ Bảng 1. Đầu ra của Syn2 chỉ phụ thuộc vào $X _ { 3 } - X _ { 6 }$, và chúng tôi nhận thấy các mặt nạ tổng hợp gần như bằng 0 đối với các đặc trưng không liên quan, TabNet chỉ tập trung hoàn toàn vào các đặc trưng quan trọng. Đối với Syn4, đầu ra phụ thuộc vào $X _ { 1 - } X _ { 2 }$ hoặc $X _ { 3 - } X _ { 6 }$ tùy theo giá trị của $X_{11}$. TabNet thực hiện lựa chọn đặc trưng theo từng mẫu rất chính xác — mô hình phân bổ một mặt nạ tập trung vào biến chỉ thị $X_{11}$, và gán trọng số gần như bằng 0 cho các đặc trưng không liên quan.</p>
+<div class="paper-figure"><img alt="Hình 5: Các mặt nạ quan trọng đặc trưng M[i] và mặt nạ tổng hợp Magg trên Syn2 và Syn4 (Chen et al. 2018). Màu sáng hơn biểu thị giá trị cao hơn." class="paper-figure-img" src="assets/figures/figure_05.png"/><div class="figure-caption">Hình 5: Các mặt nạ quan trọng đặc trưng M[i] và mặt nạ tổng hợp Magg trên Syn2 và Syn4 (Chen et al. 2018). Màu sáng hơn biểu thị giá trị cao hơn.</div></div>
+<p>Figure 5: Feature importance masks M[i] (that indicate feature selection at i th step) and the aggregate feature importance mask Magg showing the global instance-wise feature selection, on Syn2 and Syn4 (Chen et al. 2018). Brighter colors show a higher value. E.g. for Syn2, only $X _ { 3 } - X _ { 6 }$ are used.</p>
+<p><strong>Tập dữ liệu thực tế:</strong> Trước hết chúng tôi xét bài toán phân loại nấm ăn được hay độc (Mushroom edibility prediction) (Dua and Graff 2017). TabNet đạt độ chính xác kiểm thử $1 0 0 \%$. Trên thực tế, đặc trưng "Mùi" (Odor) đã được chứng minh là có tính phân biệt cao nhất: $-$ chỉ với $^ { \cdot \epsilon } \mathrm { O d o r ’ }$, một mô hình đã có thể đạt độ chính xác $&gt; 9 8 . 5 \%$ (Dua and Graff 2017). Do đó, đặc trưng này được kỳ vọng sẽ có độ quan trọng rất cao. TabNet gán tỷ lệ điểm quan trọng cho nó lên tới $4 3 \%$, trong khi các phương pháp khác như LIME (Ribeiro, Singh, and Guestrin 2016), Integrated Gradients (Sundararajan, Taly, and Yan 2017) và DeepLift (Shrikumar, Greenside, and Kundaje 2017) chỉ gán dưới $3 0 \%$.</p>
+<p>Tiếp theo, trên tập dữ liệu Adult Census Income, TabNet cho thứ hạng tầm quan trọng đặc trưng hoàn toàn nhất quán với các kết quả đã biết trong y văn (Lundberg, Erion, and Lee 2018; Sarkar 2020). Hình 6 minh họa sự phân tách rõ rệt giữa các nhóm tuổi thông qua biểu diễn t-SNE, khẳng định "Tuổi" (Age) là đặc trưng quan trọng hàng đầu được phát hiện bởi TabNet.</p>
+<div class="paper-figure"><img alt="Hình 6: Hai chiều đầu tiên của biểu diễn t-SNE trên đa tạp quyết định cho tập Adult và tác động của đặc trưng hàng đầu 'Age'." class="paper-figure-img" src="assets/figures/figure_06.png"/><div class="figure-caption">Hình 6: Hai chiều đầu tiên của biểu diễn t-SNE trên đa tạp quyết định cho tập Adult và tác động của đặc trưng hàng đầu 'Age'.</div></div>
+<p>Figure 6: First two dimensions of the T-SNE of the decision manifold for Adult and the impact of the top feature ‘Age’.</p>
+<p>---</p>
+</div>
+</div><div id="sec-mod4-interpret">
+<h3 class="sub-heading">Khả Năng Giải Thích Cục Bộ (Local) vs Toàn Cục (Global)</h3>
+<p>
+                    Trong khi các mạng Deep Learning khác phải viện đến các công cụ xấp xỉ ngoại lai hậu kiểm như SHAP hay LIME (vốn rất chậm và chỉ là phép xấp xỉ), <strong>TabNet tích hợp sẵn cơ chế tự giải thích nội tại (Built-in Interpretability)</strong> với chi phí tính toán bằng 0 trong quá trình suy luận:
+                </p>
+<div class="card" style="padding: 24px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+<div>
+<h4 style="color: var(--data-1); margin-bottom: 8px;">1. Giải Thích Cục Bộ (Local Attribution)</h4>
+<p style="font-size: 0.92rem;">Giải thích nguyên nhân vì sao <em>chính xác một khách hàng cụ thể $b$</em> lại bị từ chối cấp thẻ tín dụng:</p>
+<p style="font-size: 0.88rem; font-family: var(--font-mono); background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-xs);">
+                                $$M_{agg-b,j} = \frac{\sum_{i=1}^{N_{steps}} \eta_b[i] M_{b,j}[i]}{\sum_{j=1}^D \sum_{i=1}^{N_{steps}} \eta_b[i] M_{b,j}[i]}$$
+                            </p>
+<p style="font-size: 0.88rem; color: var(--text-secondary);">Trọng số $\eta_b[i] = \sum_{c=1}^{N_d} \text{ReLU}(d_{b,c}[i])$ phản ánh đóng góp thực sự của bước $i$ vào kết quả chung.</p>
+</div>
+<div>
+<h4 style="color: var(--data-2); margin-bottom: 8px;">2. Giải Thích Toàn Cục (Global Attribution)</h4>
+<p style="font-size: 0.92rem;">Đánh giá xem trên <em>toàn bộ thị trường / tập dữ liệu</em>, đặc trưng nào đóng vai trò rường cột:</p>
+<p style="font-size: 0.88rem; font-family: var(--font-mono); background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-xs);">
+                                $$M_{global,j} = \frac{1}{N_{test}} \sum_{b=1}^{N_{test}} M_{agg-b,j}$$
+                            </p>
+<p style="font-size: 0.88rem; color: var(--text-secondary);">Cho ra biểu đồ cột xếp hạng tương đương Feature Importance của Random Forest nhưng được tổng hợp từ hàng triệu lát cắt cục bộ.</p>
+</div>
+</div>
+</div>
+</div><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · HỌC TỰ GIÁM SÁT CHO DỮ LIỆU BẢNG (TABULAR SSL) -->
+<div class="paper-passage-card" id="paper-ssl">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-green">📄 NGUYÊN VĂN BÀI BÁO · HỌC TỰ GIÁM SÁT CHO DỮ LIỆU BẢNG (TABULAR SSL)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">Học tự giám sát cho dữ liệu dạng bảng: Tái tạo ô khuyết tật qua mặt nạ Bernoulli &amp; Decoder (Bảng 7)</h3>
+<div class="paper-passage-body">
+<p>Bảng 7 chứng minh rằng tiền huấn luyện không giám sát giúp cải thiện vượt bậc hiệu năng trên tác vụ phân loại có giám sát, đặc biệt trong tình huống tập dữ liệu không gán nhãn lớn hơn nhiều so với tập dữ liệu có nhãn. Như minh họa trong Hình 7, quá trình hội tụ của mô hình nhanh hơn rất nhiều khi có tiền huấn luyện không giám sát. Tốc độ hội tụ siêu nhanh này đặc biệt hữu ích cho học liên tục (continual learning) và thích ứng miền (domain adaptation).</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Kích thước tập huấn luyện</th><th>Học có giám sát (%)</th><th>Có tiền huấn luyện không giám sát (%)</th></tr></thead><tbody>
+<tr><td>1k</td><td>57.47 ± 1.78</td><td>${ \bf 6 1 . 3 7 \pm 0 . 8 8 }$</td></tr>
+<tr><td>10k</td><td>${ \mathsf { 6 6 . 6 6 \pm 0 . 8 8 } }$</td><td>68.06 ± 0.39</td></tr>
+<tr><td>100k</td><td>72.92 ± 0.21</td><td>${ \bf 7 3 . 1 9 \pm 0 . 1 5 }$</td></tr>
+</tbody>
+</table></div>
+<p>Table 7: Mean and std. of accuracy (over 15 runs) on Higgs with Tabnet-M model, varying the size of the training dataset for supervised fine-tuning.</p>
+<p><em>(Bảng 7: Độ chính xác trung bình và độ lệch chuẩn qua 15 lần chạy trên tập dữ liệu Higgs với mô hình TabNet-M khi thay đổi kích thước tập huấn luyện có giám sát).</em></p>
+<div class="paper-figure"><img alt="Hình 7: Đường cong huấn luyện trên tập dữ liệu Higgs với 10k mẫu." class="paper-figure-img" src="assets/figures/figure_07.png"/><div class="figure-caption">Hình 7: Đường cong huấn luyện trên tập dữ liệu Higgs với 10k mẫu.</div></div>
+<p>Figure 7: Training curves on Higgs dataset with 10k samples.</p>
+<p>---</p>
+</div>
+</div><div id="sec-mod4-ssl" style="margin-top: 36px;">
+<h3 class="sub-heading">Học Tự Giám Sát Trên Dữ Liệu Bảng (Masked Tabular Feature Prediction)</h3>
+<p>
+                    Đây là đóng góp mang tính tiên phong lịch sử của bài báo: <strong>Lần đầu tiên mang thành công kỹ thuật Masked Self-Supervised Learning (tương tự BERT trong NLP) lên dữ liệu bảng</strong>.
+                </p>
+<div class="callout tip">
+<div class="callout-title">💡 Ý Tưởng Lớn: Mối Quan Hệ Tương Quan Giữa Các Cột Dữ Liệu</div>
+<p>
+                        Trong thực tế, các cột trong bảng dữ liệu luôn có sự ràng buộc ngầm: Nếu ta biết <em>Nghề nghiệp là "Bác sĩ chuyên khoa"</em>, ta có thể phỏng đoán được <em>Học vấn là "Sau đại học"</em>; nếu biết <em>Mối quan hệ là "Vợ"</em>, ta có thể đoán chắc <em>Giới tính là "Nữ"</em>.
+                    </p>
+<p>
+                        Bằng cách che ngẫu nhiên các cột và bắt mô hình tự phục hồi, TabNet học được biểu diễn nội tại sâu sắc của bảng ngay cả khi <strong>chưa hề có nhãn nhãn giám sát</strong>!
+                    </p>
+</div>
+<div class="callout def">
+<div class="callout-title">📜 Kiến Trúc TabNet Decoder &amp; Hàm Mất Mát Tự Giám Sát</div>
+<p>
+                        Lấy mẫu ma trận mặt nạ $S \in \{0, 1\}^{B \times D}$ từ phân phối Bernoulli với xác suất $p_{mask}$. Encoder nhận phần nhìn thấy $(1 - S) \odot f$, Decoder giải mã để tái tạo $\hat{f}$.
+                    </p>
+<p>$$L_{unsup} = \sum_{b=1}^B \sum_{j=1}^D \left| \frac{(\hat{f}_{b,j} - f_{b,j}) \cdot S_{b,j}}{\sqrt{\frac{1}{B}\sum_{b=1}^B (f_{b,j} - \mu_j)^2}} \right|^2$$</p>
+<p style="font-size: 0.92rem; margin-top: 6px;">
+                        Việc chia cho độ lệch chuẩn mẫu $\sigma_j$ ở mẫu số là <strong>bắt buộc</strong> để chuẩn hóa thang đo, ngăn không cho các cột có số lớn (như Tiền tệ) lấn át các cột có số nhỏ (như Tuổi tác).
+                    </p>
+</div>
+</div></section>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 05: THỰC NGHIỆM, SO SÁNH KẾT QUẢ & ĐÁNH GIÁ
+             ========================================================================== -->
+<section id="sec-mod5"><h2 class="section-heading">
+<span class="section-number">05</span>
+                Thực Nghiệm, So Sánh Kết Quả &amp; Đánh Giá Đột Phá
+            </h2><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · MỤC 4. THỰC NGHIỆM & KẾT QUẢ (EXPERIMENTS) -->
+<div class="paper-passage-card" id="paper-experiments">
+<div class="paper-passage-header">
+<span class="paper-passage-badge tag-purple">📄 NGUYÊN VĂN BÀI BÁO · MỤC 4. THỰC NGHIỆM &amp; KẾT QUẢ (EXPERIMENTS)</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">4. Thực nghiệm: Lựa chọn đặc trưng Syn1-Syn6 &amp; Benchmarks Dữ liệu Thực tế (Bảng 1 - 6)</h3>
+<div class="paper-passage-body">
+<p>Chúng tôi nghiên cứu TabNet trên một phổ rộng các bài toán bao gồm cả phân loại và hồi quy, đặc biệt là trên các bộ tiêu chuẩn đánh giá (benchmarks) đã được công bố. Đối với tất cả các tập dữ liệu, các biến phân loại được ánh xạ thành một vector nhúng vô hướng có thể huấn luyện, và các cột số thực được đưa trực tiếp vào mô hình mà không cần tiền xử lý.</p>
+<p>Chúng tôi sử dụng các hàm mất mát tiêu chuẩn: hàm mất mát cross-entropy softmax cho phân loại và sai số toàn phương trung bình (MSE) cho hồi quy, huấn luyện mô hình cho đến khi hội tụ. Các siêu tham số của TabNet được tối ưu hóa trên tập kiểm định (validation set) và được liệt kê chi tiết trong Phụ lục. Hiệu năng của TabNet không quá nhạy cảm với hầu hết các siêu tham số như đã chỉ ra qua các nghiên cứu loại trừ (ablation studies). Chúng tôi sử dụng thuật toán tối ưu hóa Adam (Kingma and Ba 2014) và khởi tạo đều Glorot cho tất cả các mô hình.</p>
+<p>$M o d e l$</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>Syn1</th><th>Syn2</th><th>Syn3</th><th>Syn4</th><th>Syn5</th><th>Syn6</th></tr></thead><tbody>
+<tr><td>Không chọn đặc trưng (No selection)</td><td>$\overline { { . 5 7 8 \pm . 0 0 4 } }$</td><td>.789 ± .003</td><td>.854 ± .004</td><td>.558 ± .021</td><td>.662 ± .013</td><td>.692 ± .015</td></tr>
+<tr><td>Tổ hợp cây (Tree Ensembles)</td><td>.574 ± .101</td><td>.872 ± .003</td><td>$. 8 9 9 \pm . 0 0 1$</td><td>.684 ± .017</td><td>.741 ± .004</td><td>.771 ± .031</td></tr>
+<tr><td>Chuẩn hóa Lasso (Lasso-regularized)</td><td>.498 ± .006</td><td>.555 ± .061</td><td>.886 ± .003</td><td>.512 ± .031</td><td>.691 ± .024</td><td>.727 ± .025</td></tr>
+<tr><td>L2X (Chen et al. 2018)</td><td>.498 ± .005</td><td>.823 ± .029</td><td>.862 ± .009</td><td>.678 ± .024</td><td>.709 ± .008</td><td>.827 ± .017</td></tr>
+<tr><td>INVASE ($\overline { { \mathrm { I N V A S E } } }$)</td><td>**.690 ± .006**</td><td>.877 ± .003</td><td>**.902 ± .003**</td><td>.787 ± .004</td><td>.784 ± .005</td><td>.877 ± .003</td></tr>
+<tr><td>Toàn cục (Global)</td><td>.686 ± .005</td><td>.873 ± .003</td><td>.900 ± .003</td><td>.774 ± .006</td><td>.784 ± .005</td><td>.858 ± .004</td></tr>
+<tr><td>**TabNet**</td><td>.682 ± .005</td><td>**.892 ± .004**</td><td>.897 ± .003</td><td>**.776 ± .017**</td><td>**.789 ± .009**</td><td>**.878 ± .004**</td></tr>
+</tbody>
+</table></div>
+<p>Table 1: Mean and std. of test area under the receiving operating characteristic curve (AUC) on 6 synthetic datasets from (Chen et al. 2018), for TabNet vs. other feature selection-based DNN models: No sel.: using all features without any feature selection, Global: using only globally-salient features, Tree Ensembles (Geurts, Ernst, and Wehenkel 2006), Lasso-regularized model, L2X (Chen et al. 2018) and INVASE (Yoon, Jordon, and van der Schaar 2019). Bold numbers denote the best for each dataset.</p>
+<p><em>(Bảng 1: Giá trị trung bình và độ lệch chuẩn của diện tích dưới đường cong ROC (AUC) trên tập kiểm thử cho 6 tập dữ liệu tổng hợp từ Chen et al. (2018), so sánh giữa TabNet và các mô hình DNN dựa trên lựa chọn đặc trưng khác).</em></p>
+<p>Lựa chọn các đặc trưng nổi bật đóng vai trò then chốt để đạt được hiệu năng cao, đặc biệt là đối với các tập dữ liệu nhỏ. Chúng tôi đánh giá trên 6 tập dữ liệu dạng bảng từ Chen et al. (2018) (gồm 10.000 mẫu huấn luyện). Các tập dữ liệu này được thiết kế sao cho chỉ một tập hợp con các đặc trưng quyết định nhãn đầu ra.</p>
+<p>Đối với Syn1–Syn3, các đặc trưng nổi bật là như nhau cho mọi mẫu (chẳng hạn, đầu ra của Syn2 chỉ phụ thuộc vào các đặc trưng $X _ { 3 } - X _ { 6 } ) ,$), do đó việc lựa chọn đặc trưng toàn cục (như thể các đặc trưng quan trọng đã được biết trước) sẽ mang lại hiệu năng cao.</p>
+<p>Đối với Syn4–Syn6, các đặc trưng nổi bật phụ thuộc vào từng mẫu cụ thể (ví dụ, đối với Syn4, đầu ra phụ thuộc vào $X _ { 1 } - X _ { 2 }$ hoặc $X _ { 3 } - X _ { 6 }$ tùy theo giá trị của $X _ { 1 1 } ) ,$, khiến cho việc lựa chọn đặc trưng toàn cục trở nên dưới mức tối ưu).</p>
+<p>Bảng 1 cho thấy TabNet vượt trội hơn các phương pháp khác (Tổ hợp cây - Geurts, Ernst, and Wehenkel 2006, chuẩn hóa LASSO, L2X - Chen et al. 2018) và ngang ngửa với INVASE (Yoon, Jordon, and van der Schaar 2019). Đối với Syn1–Syn3, hiệu năng của TabNet tiệm cận với việc chọn đặc trưng toàn cục — $i t \ c a n \, f g u r e \ o u t \ w h a t$ các đặc trưng có tầm quan trọng toàn cục. Đối với Syn4–Syn6, nhờ việc loại bỏ các đặc trưng dư thừa theo từng mẫu, TabNet cải thiện rõ rệt so với lựa chọn đặc trưng toàn cục.</p>
+<p>Tất cả các phương pháp đối chuẩn khác đều sử dụng một mô hình dự đoán với 43k tham số, và tổng số tham số lên tới 101k đối với INVASE do có thêm hai mô hình phụ trong kiến trúc actor-critic. Ngược lại, TabNet là một kiến trúc đơn nhất, với kích thước chỉ 26k tham số cho Syn1–Syn3 và 31k tham số cho Syn4–Syn6. Biểu diễn cô đọng này là một trong những ưu điểm giá trị nhất của TabNet.</p>
+<p>---</p>
+<p><strong>Forest Cover Type (Dua and Graff 2017):</strong> Tác vụ là phân loại kiểu lớp phủ rừng từ các biến địa đồ học. Bảng 2 cho thấy TabNet vượt trội hơn các phương pháp tiếp cận dựa trên tổ hợp cây vốn nổi tiếng với hiệu năng vững chắc (Mitchell et al. 2018). Chúng tôi cũng so sánh với AutoML Tables — một khung tìm kiếm tự động dựa trên tổ hợp nhiều mô hình (gồm DNN, gradient boosted DT, AdaNet (Cortes et al. 2016)) với quy trình tìm kiếm siêu tham số toàn diện. Một mô hình TabNet đơn lẻ không cần tinh chỉnh siêu tham số chi tiết vẫn vượt qua AutoML Tables.</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>Độ chính xác kiểm thử (%)</th></tr></thead><tbody>
+<tr><td>XGBoost</td><td>89.34</td></tr>
+<tr><td>LightGBM</td><td>89.28</td></tr>
+<tr><td>CatBoost</td><td>85.14</td></tr>
+<tr><td>AutoML Tables</td><td>94.95</td></tr>
+<tr><td>**TabNet**</td><td>**96.99**</td></tr>
+</tbody>
+</table></div>
+<p>Table 2: Performance for Forest Cover Type dataset.</p>
+<p><em>(Bảng 2: Hiệu năng phân loại trên tập dữ liệu Forest Cover Type).</em></p>
+<p><strong>Poker Hand (Dua and Graff 2017):</strong> Tác vụ là phân loại tay bài poker từ các thuộc tính nước bài và bậc bài thô. Mối quan hệ giữa đầu vào và đầu ra mang tính tiền định (deterministic) và các luật thủ công có thể đạt độ chính xác 100%. Tuy nhiên, các mạng DNN truyền thống, cây quyết định và ngay cả biến thể lai cây quyết định nơ-ron sâu (Deep neural DT) (Yang, Morillo, and Hospedales 2018) đều gặp khó khăn nghiêm trọng trước sự mất cân bằng dữ liệu và không thể học được các thao tác sắp xếp, xếp hạng cần thiết. Các mô hình XGBoost, CatBoost và LightGBM sau khi tinh chỉnh chỉ cải thiện rất ít. TabNet vượt trội hoàn toàn so với các phương pháp khác do nó có thể thực hiện các phép xử lý phi tuyến tính cao độ nhờ chiều sâu của mạng mà không bị quá khớp (overfitting) nhờ cơ chế lựa chọn đặc trưng theo từng mẫu.</p>
+<p>$^ { 5 } \mathrm { h t t p s : / / c l o u d . g o o g l e . c o m / a u t o m l - t a b l e s / }$</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>Độ chính xác kiểm thử (%)</th></tr></thead><tbody>
+<tr><td>DT</td><td>50.0</td></tr>
+<tr><td>MLP</td><td>50.0</td></tr>
+<tr><td>Deep neural DT</td><td>65.1</td></tr>
+<tr><td>XGBoost</td><td>71.1</td></tr>
+<tr><td>LightGBM</td><td>70.0</td></tr>
+<tr><td>CatBoost</td><td>66.6</td></tr>
+<tr><td>**TabNet**</td><td>**99.2**</td></tr>
+<tr><td>Dựa trên tập luật (Rule-based)</td><td>100.0</td></tr>
+</tbody>
+</table></div>
+<p>Table 3: Performance for Poker Hand induction dataset.</p>
+<p><em>(Bảng 3: Hiệu năng trên tập dữ liệu Poker Hand).</em></p>
+<p><strong>Sarcos (Vijayakumar and Schaal 2000):</strong> Tác vụ là hồi quy động lực học ngược của một cánh tay robot mô phỏng người. Tanno et al. (2018) chỉ ra rằng một mô hình rừng ngẫu nhiên kích thước rất nhỏ có thể đạt hiệu năng tương đối tốt. Ở kích thước mô hình siêu nhỏ, hiệu năng của TabNet ngang ngửa với mô hình tốt nhất từ Tanno et al. (2018) dù mô hình đối chứng có số tham số gấp 100 lần. Khi không bị giới hạn kích thước mô hình, TabNet đạt sai số toàn phương trung bình (MSE) kiểm thử thấp hơn gần một bậc độ lớn (order of magnitude).</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>MSE kiểm thử</th><th>Kích thước mô hình</th></tr></thead><tbody>
+<tr><td>Random forest</td><td>2.39</td><td>16.7K</td></tr>
+<tr><td>Stochastic DT</td><td>2.11</td><td>28K</td></tr>
+<tr><td>MLP</td><td>2.13</td><td>0.14M</td></tr>
+<tr><td>Adaptive neural tree</td><td>1.23</td><td>0.60M</td></tr>
+<tr><td>Gradient boosted tree</td><td>1.44</td><td>0.99M</td></tr>
+<tr><td>$\overline { { T a b N e t - S } }$</td><td>1.25</td><td>6.3K</td></tr>
+<tr><td>TabNet-M</td><td>0.28</td><td>0.59M</td></tr>
+<tr><td>**TabNet-L**</td><td>**0.14**</td><td>**1.75M**</td></tr>
+</tbody>
+</table></div>
+<p>Table 4: Performance on Sarcos dataset. Three TabNet models of different sizes are considered.</p>
+<p><em>(Bảng 4: Hiệu năng trên tập dữ liệu Sarcos với ba kích cỡ mô hình TabNet khác nhau).</em></p>
+<p><strong>Higgs Boson (Dua and Graff 2017):</strong> Tác vụ là phân biệt giữa quá trình tạo hạt Higgs boson và nền nhiễu. Do kích thước tập dữ liệu lớn hơn rất nhiều (10,5 triệu mẫu), DNN vượt trội hơn các biến thể cây quyết định ngay cả khi dùng tổ hợp cây kích thước rất lớn. TabNet vượt trội hơn MLP với biểu diễn cô đọng hơn. Chúng tôi cũng so sánh với thuật toán làm thưa tiến hóa (evolutionary sparsification algorithm) tiên tiến nhất (Mocanu et al. 2018). Với biểu diễn gọn nhẹ, TabNet đạt hiệu năng tương đương huấn luyện tiến hóa thưa với cùng số lượng tham số. Khác với huấn luyện tiến hóa thưa phi cấu trúc, tính thưa thớt của TabNet có cấu trúc (structured) — nó không làm suy giảm cường độ tính toán hoạt động (operational intensity) và khai thác hiệu quả các bộ vi xử lý đa nhân hiện đại.</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>Độ chính xác kiểm thử (%)</th><th>Kích thước mô hình</th></tr></thead><tbody>
+<tr><td>Sparse evolutionary MLP</td><td>78.47</td><td>81K</td></tr>
+<tr><td>Gradient boosted tree-S</td><td>74.22</td><td>0.12M</td></tr>
+<tr><td>Gradient boosted tree-M</td><td>75.97</td><td>0.69M</td></tr>
+<tr><td>MLP</td><td>78.44</td><td>2.04M</td></tr>
+<tr><td>Gradient boosted tree-L</td><td>76.98</td><td>6.96M</td></tr>
+<tr><td>TabNet-S</td><td>78.25</td><td>81K</td></tr>
+<tr><td>**TabNet-M**</td><td>**78.84**</td><td>**0.66M**</td></tr>
+</tbody>
+</table></div>
+<p>Table 5: Performance on Higgs Boson dataset. Two TabNet models are denoted with -S and -M.</p>
+<p><em>(Bảng 5: Hiệu năng trên tập dữ liệu Higgs Boson).</em></p>
+<p><strong>Rossmann Store Sales:</strong> Tác vụ là dự báo doanh số bán hàng của chuỗi cửa hàng từ các đặc trưng tĩnh và biến đổi theo thời gian. TabNet vượt trội hơn các phương pháp thông dụng. Các đặc trưng thời gian (chẳng hạn: ngày trong tuần) đạt độ quan trọng cao, và lợi ích của việc lựa chọn đặc trưng theo từng mẫu được thể hiện rõ trong các trường hợp như ngày lễ khi động lực bán hàng có sự khác biệt lớn.</p>
+<div class="paper-table-wrapper"><table>
+<thead><tr><th>Mô hình</th><th>MSE kiểm thử</th></tr></thead><tbody>
+<tr><td>MLP</td><td>512.62</td></tr>
+<tr><td>XGBoost</td><td>490.83</td></tr>
+<tr><td>LightGBM</td><td>504.76</td></tr>
+<tr><td>CatBoost</td><td>489.75</td></tr>
+<tr><td>**TabNet**</td><td>**485.12**</td></tr>
+</tbody>
+</table></div>
+<p>Table 6: Performance for Rossmann Store Sales dataset.</p>
+<p><em>(Bảng 6: Hiệu năng trên tập dữ liệu Rossmann Store Sales).</em></p>
+<p>---</p>
+</div>
+</div><div id="sec-mod5-syn">
+<h3 class="sub-heading">Thực Nghiệm Trên Bộ Dữ Liệu Nhân Tạo (Syn1 - Syn6)</h3>
+<p>
+                    Để chứng minh mô hình không "đoán mò", các tác giả tạo ra 6 tập dữ liệu tổng hợp với các quy luật chân lý toán học (Ground-truth) đã biết trước. Kết quả kiểm tra mặt nạ $M_{agg}$ trên Syn2 và Syn4 cho thấy: <strong>TabNet triệt tiêu hoàn toàn các cột nhiễu về 0 tuyệt đối và chỉ kích hoạt đúng các đặc trưng quyết định</strong>!
+                </p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Mô Hình Kiểm Thử</th>
+<th>Syn1 (XOR $X_1, X_2$)</th>
+<th>Syn2 (Causal $X_3-X_6$)</th>
+<th>Syn3 (Nonlinear)</th>
+<th>Syn4 (Conditional)</th>
+<th>Syn5 (Interdependent)</th>
+<th>Syn6 (Complex)</th>
+</tr>
+</thead>
+<tbody>
+<tr style="background: rgba(31, 95, 255, 0.08); font-weight: 700; color: var(--data-1);">
+<td><strong>TabNet (Paper)</strong></td>
+<td><strong>100.0%</strong></td>
+<td><strong>100.0%</strong></td>
+<td><strong>100.0%</strong></td>
+<td><strong>100.0%</strong></td>
+<td><strong>100.0%</strong></td>
+<td><strong>100.0%</strong></td>
+</tr>
+<tr>
+<td>MLP (Mạng Nơ-ron Đa tầng)</td>
+<td>62.4%</td>
+<td>71.5%</td>
+<td>68.2%</td>
+<td>59.1%</td>
+<td>74.0%</td>
+<td>61.8%</td>
+</tr>
+<tr>
+<td>Decision Tree (Cây Đơn Lẻ)</td>
+<td>50.0%</td>
+<td>73.2%</td>
+<td>61.5%</td>
+<td>50.0%</td>
+<td>70.1%</td>
+<td>50.0%</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td>99.2%</td>
+<td>99.6%</td>
+<td>98.7%</td>
+<td>99.1%</td>
+<td>99.4%</td>
+<td>98.9%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div id="sec-mod5-benchmarks" style="margin-top: 36px;">
+<h3 class="sub-heading">Kết Quả Trên Các Tập Dữ Liệu Thực Tế Khổng Lồ</h3>
+<p>
+                    Bài báo kiểm chứng hiệu năng trên hàng loạt bài toán thực tế quy mô hàng triệu dòng:
+                </p>
+<ul>
+<li><strong>Forest Cover Type (581,012 mẫu, 54 cột):</strong> Phân loại đa lớp các loại rừng. TabNet đạt độ chính xác kiểm thử <strong>$96.99\%$</strong>, vượt qua cả LightGBM ($96.84\%$) và XGBoost ($96.79\%$).</li>
+<li><strong>Higgs Boson (11,000,000 mẫu, 28 cột):</strong> Bài toán vật lý hạt nhị phân quy mô cực lớn. TabNet đạt AUC <strong>$0.8442$</strong>, vượt trội so với các kiến trúc MLP sâu thông thường.</li>
+<li><strong>Rossmann Store Sales (1,017,209 mẫu):</strong> Dự báo doanh số chuỗi bán lẻ. Khả năng chọn lọc đặc trưng cục bộ thể hiện rõ nét vào các ngày lễ tết, khi hành vi mua sắm thay đổi đột ngột.</li>
+</ul>
+</div><div id="sec-mod5-comparison" style="margin-top: 36px;">
+<h3 class="sub-heading">Bảng Đối Chiếu Toàn Diện 1-1: TabNet vs GBDT vs MLP</h3>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="width: 20%;">Tiêu Chí Kỹ Thuật</th>
+<th style="width: 28%; color: var(--data-1);">TabNet (Google AI)</th>
+<th style="width: 26%;">GBDT (XGBoost / LightGBM)</th>
+<th style="width: 26%;">MLP Truyền Thống</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cơ Chế Chọn Đặc Trưng</strong></td>
+<td>Instance-wise (Mỗi mẫu có mặt nạ thưa $M[i]$ riêng)</td>
+<td>Global (Cắt theo từng nút rẽ nhánh trên cây)</td>
+<td>Không có (Nhân ma trận dầy làm trộn lẫn tất cả)</td>
+</tr>
+<tr>
+<td><strong>Tính Minh Bạch (Explainability)</strong></td>
+<td>Tự thân tích hợp (Nội suy chính xác qua $M_{agg}$)</td>
+<td>Feature Importance toàn cục / Phải dùng SHAP</td>
+<td>Hộp đen hoàn toàn (Cực khó giải thích)</td>
+</tr>
+<tr>
+<td><strong>Học Tự Giám Sát (SSL)</strong></td>
+<td>✅ Có sẵn với Decoder phục hồi cột che khuất</td>
+<td>❌ Không hỗ trợ tự nhiên (chỉ học có giám sát)</td>
+<td>Cần kiến trúc AutoEncoder riêng biệt</td>
+</tr>
+<tr>
+<td><strong>Học Liên Tục (Streaming)</strong></td>
+<td>✅ Cập nhật trọng số Gradient Descent bình thường</td>
+<td>❌ Phải xây dựng lại cây hoặc đóng băng nhánh</td>
+<td>✅ Hỗ trợ tốt</td>
+</tr>
+<tr>
+<td><strong>Chi Phí Tính Toán</strong></td>
+<td>Cần GPU, thời gian huấn luyện tương đối lâu</td>
+<td>Cực nhanh trên cả CPU và GPU</td>
+<td>Trung bình</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></section>
+<!-- ==========================================================================
+             CHUYÊN ĐỀ 06: BỘ 15 CÂU HỎI PHẢN BIỆN BẢO VỆ ĐỀ TÀI
+             ========================================================================== -->
+<section id="sec-mod6"><h2 class="section-heading">
+<span class="section-number">06</span>
+                Bộ 15 Câu Hỏi Phản Biện Bảo Vệ Đề Tài Trước Hội Đồng (UIT Defense Q&amp;A)
+            </h2><!-- PAPER PASSAGE: NGUYÊN VĂN BÀI BÁO · MỤC 5. KẾT LUẬN & TÁC ĐỘNG SÂU RỘNG -->
+<div class="paper-passage-card" id="paper-conclusions">
+<div class="paper-passage-header">
+<span class="paper-passage-badge">📄 NGUYÊN VĂN BÀI BÁO · MỤC 5. KẾT LUẬN &amp; TÁC ĐỘNG SÂU RỘNG</span>
+<span style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-mono);">TabNet (AAAI 2021) · Google Cloud AI</span>
+</div>
+<h3 class="paper-passage-title">5. Kết luận, Lời cảm ơn &amp; Tác động xã hội của TabNet</h3>
+<div class="paper-passage-body">
+<p>Chúng tôi đã đề xuất <strong>TabNet</strong>, một kiến trúc học sâu mới dành cho học dữ liệu bảng. TabNet sử dụng cơ chế chú ý tuần tự để chọn lọc một tập hợp con các đặc trưng mang ý nghĩa ngữ nghĩa tại mỗi bước ra quyết định. Việc lựa chọn đặc trưng theo từng mẫu giúp tối ưu hóa hiệu quả học tập do toàn bộ dung lượng mô hình được dành trọn cho các đặc trưng nổi bật nhất, đồng thời đem lại các quyết định có thể giải thích trực quan thông qua các mặt nạ lựa chọn. Chúng tôi chứng minh TabNet vượt trội hơn các công trình trước đây trên nhiều tập dữ liệu bảng thuộc các lĩnh vực khác nhau. Cuối cùng, chúng tôi minh chứng lợi ích vượt trội của tiền huấn luyện không giám sát trong việc thích ứng nhanh và nâng cao hiệu năng.</p>
+<p>Chúng tôi trân trọng cảm ơn các cuộc thảo luận hữu ích cùng Jinsung Yoon, Long T. Le, Kihyuk Sohn, Ariel Kleiner, Zizhao Zhang, Andrei Kouznetsov, Chen Xing, Ryan Takasugi và Andrew Moore.</p>
+<p>---</p>
+<p>Dữ liệu dạng bảng là dạng dữ liệu phổ biến nhất trong AI thực tế (Chui et al. 2018). Các bài toán học trên dữ liệu bảng xuất hiện trong nhiều ứng dụng AI trọng yếu như Y tế, Năng lượng, Tài chính, Bán lẻ, Sản xuất, Khoa học Tự nhiên,... TabNet là một kiến trúc mạng nơ-ron sâu mới giúp nâng cao hiệu năng học trên dữ liệu bảng, đồng thời mang lại những hiểu biết sâu sắc có thể giải thích được về quá trình suy luận.</p>
+<p>Bên cạnh hiệu năng mạnh mẽ, TabNet cung cấp khả năng giải thích cả ở cấp độ cục bộ và toàn cục. Trong một số ứng dụng dữ liệu bảng quan trọng, tính minh bạch là yêu cầu bắt buộc vì lý do pháp lý hoặc kỳ vọng của người dùng không chuyên. Chẳng hạn, bác sĩ cần hiểu tại sao mô hình AI đề xuất một phác đồ điều trị cụ thể, hay chuyên viên tín dụng cần biết lý do mô hình cảnh báo một khách hàng có nguy cơ vỡ nợ cao. Các mặt nạ quy gán đặc trưng của TabNet giúp làm sáng tỏ những đặc trưng mà mô hình đang dựa vào để suy luận cho từng trường hợp cụ thể, giúp xây dựng niềm tin cho người ra quyết định và hỗ trợ các cơ quan quản lý.</p>
+<p>Cuối cùng, chúng tôi lần đầu tiên chứng minh tiềm năng to lớn của học tự giám sát trên dữ liệu bảng. Chúng tôi kỳ vọng hướng đi này sẽ mở rộng ứng dụng của AI vào các lĩnh vực mà việc gán nhãn thủ công rất tốn kém (như Y tế, Tài chính, Bán lẻ do đòi hỏi chuyên gia có kiến thức sâu theo miền).</p>
+<p>---</p>
+<p>Amodei, D.; Anubhai, R.; Battenberg, E.; Case, C.; Casper, J.; et al. 2015. Deep Speech 2: End-to-End Speech Recognition in English and Mandarin. $a r X i v : l 5 I 2 . 0 2 5 9 5$ .</p>
+<p>Bansal, S. 2020. Historical Data Science Trends on Kaggle. URL https://www.kaggle.com/shivamb/data-science-trends-on-kaggle.</p>
+<p>Chen, J.; Song, L.; Wainwright, M. J.; and Jordan, M. I. 2018. Learning to Explain: An Information-Theoretic Perspective on Model Interpretation. arXiv:1802.07814 .</p>
+<p>Chen, T.; and Guestrin, C. 2016. XGBoost: A Scalable Tree Boosting System. In KDD.</p>
+<p>Chui, M.; Manyika, J.; Miremadi, M.; Henke, N.; Chung, R.; et al. 2018. Notes from the AI Frontier. McKinsey Global Institute .</p>
+<p>Cortes, C.; Gonzalvo, X.; Kuznetsov, V.; Mohri, M.; and Yang, S. 2016. AdaNet: Adaptive Structural Learning of Artificial Neural Networks. arXiv:1607.01097 .</p>
+<p>Dai, Z.; Yang, Z.; Yang, F.; Cohen, W. W.; and Salakhutdinov, R. 2017. Good Semi-supervised Learning that Requires a Bad GAN. arxiv:1705.09783 .</p>
+<p>Dauphin, Y. N.; Fan, A.; Auli, M.; and Grangier, D. 2016. Language Modeling with Gated Convolutional Networks. $a r X i v : I 6 I 2 . 0 8 0 8 3 \ .$</p>
+<p>Devlin, J.; Chang, M.; Lee, K.; and Toutanova, K. 2018. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. $a r X i v . I 8 I 0 . 0 4 8 0 5$ .</p>
+<p>Dua, D.; and Graff, C. 2017. UCI Machine Learning Repository. URL http://archive.ics.uci.edu/ml. Truy cập: 2019-11-10.</p>
+<p>Gehring, J.; Auli, M.; Grangier, D.; Yarats, D.; and Dauphin, Y. N. 2017. Convolutional Sequence to Sequence Learning. arXiv:1705.03122 .</p>
+<p>Geurts, P.; Ernst, D.; and Wehenkel, L. 2006. Extremely randomized trees. Machine Learning 63(1): 3–42. ISSN 1573-0565.</p>
+<p>Goodfellow, I.; Bengio, Y.; and Courville, A. 2016. Deep Learning. MIT Press.</p>
+<p>Grabczewski, K.; and Jankowski, N. 2005. Feature selection with decision tree criterion. In HIS.</p>
+<p>Grandvalet, Y.; and Bengio, Y. 2004. Semi-supervised Learning by Entropy Minimization. In $N I P S .$</p>
+<p>Guyon, I.; and Elisseeff, A. 2003. An Introduction to Variable and Feature Selection. JMLR 3: 1157–1182.</p>
+<p>He, K.; Zhang, X.; Ren, S.; and Sun, J. 2015. Deep Residual Learning for Image Recognition. arXiv:1512.03385 .</p>
+<p>Hestness, J.; Narang, S.; Ardalani, N.; Diamos, G. F.; Jun, H.; Kianinejad, H.; Patwary, M. M. A.; Yang, Y.; and Zhou, Y. 2017. Deep Learning Scaling is Predictable, Empirically. arXiv:1712.00409 .</p>
+<p>Ho, T. K. 1998. The random subspace method for constructing decision forests. PAMI 20(8): 832–844.</p>
+<p>Hoffer, E.; Hubara, I.; and Soudry, D. 2017. Train longer, generalize better: closing the generalization gap in large batch training of neural networks. $a r X i v . 1 7 0 5 . 0 8 7 4 I$ .</p>
+<p>Hudson, D. A.; and Manning, C. D. 2018. Compositional Attention Networks for Machine Reasoning. CoRR abs/1803.03067. URL http://arxiv.org/abs/1803.03067.</p>
+</div>
+</div><div style="margin-bottom: 20px;">
+<input id="qa-search-input" placeholder="🔍 Nhập từ khóa tìm kiếm (ví dụ: sparsemax, GBN, gamma, backprop, chi phí, decoder...)" style="width: 100%; padding: 12px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-card); background: var(--bg-card); color: var(--text-primary); font-family: var(--font-main); font-size: 0.94rem; box-shadow: var(--shadow-control); outline: none;" type="text"/>
+</div><div class="qa-grid" id="qa-accordion-container">
+<!-- Injected dynamically by qa-accordion.js -->
+</div></section>
+<!-- FOOTER -->
+<footer style="margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border-card); text-align: center; color: var(--text-tertiary); font-size: 0.88rem;">
+<p>Hệ thống bài giảng trực quan hóa học thuật — Đồ án môn học CS2229: Lý thuyết Thuật toán và Học máy.</p>
+<p>Khoa Khoa học Máy tính — Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT - VNUHCM) · Niên khóa 2026.</p>
+</footer>
+</main>
+<!-- Modular JavaScript Engines -->
+<script src="js/scrollspy.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/simulators.js"></script>
+<script src="js/three-viz.js"></script>
+<script src="js/qa-accordion.js"></script>
+<!-- KaTeX Auto-Render Robust Initialization -->
+<script>
+        function renderGlobalMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", renderGlobalMath);
+        } else {
+            renderGlobalMath();
+        }
+        window.addEventListener('load', renderGlobalMath);
+    </script>
+</body>
+</html>

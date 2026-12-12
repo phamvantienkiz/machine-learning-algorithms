@@ -1,0 +1,17 @@
+{
+  "TabNet: Attentive Interpretable Tabular Learning": 49205,
+  "TabNet: Học Dữ Liệu Bảng với Cơ Chế Chú Ý Có Thể Giải Thích Được (Attentive Interpretable Tabular Learning)": 150,
+  "Tóm tắt": 990,
+  "1. Giới thiệu": 4560,
+  "2. Các công trình liên quan (Related Work)": 7910,
+  "3. Kiến trúc TabNet (TabNet Architecture)": 13102,
+  "4. Thực nghiệm (Experiments)": 916,
+  "Lựa chọn đặc trưng theo từng mẫu (Instance-wise Feature Selection)": 4005,
+  "Hiệu năng trên các tập dữ liệu thực tế (Performance on Real-World Datasets)": 6542,
+  "Khả năng giải thích (Interpretability)": 3082,
+  "Học tự giám sát cho dữ liệu bảng (Tabular Self-Supervised Learning)": 1602,
+  "5. Kết luận (Conclusions)": 734,
+  "Lời cảm ơn (Acknowledgments)": 205,
+  "Tác động sâu rộng (Broader Impact)": 1368,
+  "Tài liệu tham khảo (References - Trích đoạn)": 2945
+}

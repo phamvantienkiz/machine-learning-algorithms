@@ -1,0 +1,376 @@
+Sercan O. Arık, Tomas Pfister
+
+Google Cloud AI
+
+Sunnyvale, CA
+soarik@google.com, tpfister@google.com
+
+We propose a novel high-performance and interpretable canon-
+ical deep tabular data learning architecture, TabNet. TabNet
+uses sequential attention to choose which features to reason
+from at each decision step, enabling interpretability and more
+efficient learning as the learning capacity is used for the most
+salient features. We demonstrate that TabNet outperforms
+other variants on a wide range of non-performance-saturated
+tabular datasets and yields interpretable feature attributions
+plus insights into its global behavior. Finally, we demonstrate
+self-supervised learning for tabular data, significantly improv-
+ing performance when unlabeled data is abundant.
+
+Deep neural networks (DNNs) have shown notable success
+with images (He et al. 2015), text (Lai et al. 2015) and audio
+(Amodei et al. 2015). For these, canonical architectures that
+efficiently encode the raw data into meaningful representa-
+tions, fuel the rapid progress. One data type that has yet to
+see such success with a canonical architecture is tabular data.
+
+Despite being the most common data type in real-world
+AI (as it is comprised of any categorical and numerical fea-
+tures), (Chui et al. 2018), deep learning for tabular data re-
+mains under-explored, with variants of ensemble decision
+trees (DTs) still dominating most applications (Bansal 2020).
+Why? First, because DT-based approaches have certain bene-
+fits: (i) they are representionally efficient for decision mani-
+folds with approximately hyperplane boundaries which are
+common in tabular data; and (ii) they are highly interpretable
+in their basic form (e.g. by tracking decision nodes) and there
+are popular post-hoc explainability methods for their ensem-
+ble form, e.g. (Lundberg, Erion, and Lee 2018) – this is an
+important concern in many real-world applications; (iii) they
+are fast to train. Second, because previously-proposed DNN
+architectures are not well-suited for tabular data: e.g. stacked
+convolutional layers or multi-layer perceptrons (MLPs) are
+vastly overparametrized – the lack of appropriate inductive
+bias often causes them to fail to find optimal solutions for tab-
+ular decision manifolds (Goodfellow, Bengio, and Courville
+2016; Shavitt and Segal 2018; Xu et al. 2019).
+
+ments particularly for large datasets (Hestness et al. 2017). In
+addition, unlike tree learning, DNNs enable gradient descent-
+based end-to-end learning for tabular data which can have a
+multitude of benefits: (i) efficiently encoding multiple data
+types like images along with tabular data; (ii) alleviating the
+need for feature engineering, which is currently a key aspect
+in tree-based tabular data learning methods; (iii) learning
+from streaming data and perhaps most importantly (iv) end-
+to-end models allow representation learning which enables
+many valuable application scenarios including data-efficient
+domain adaptation (Goodfellow, Bengio, and Courville 2016),
+generative modeling (Radford, Metz, and Chintala 2015) and
+semi-supervised learning (Dai et al. 2017).
+
+We propose a new canonical DNN architecture for tabular
+data, TabNet. The main contributions are summarized as:
+
+1. TabNet inputs raw tabular data without any preprocessing
+and is trained using gradient descent-based optimization,
+enabling flexible integration into end-to-end learning.
+2. TabNet uses sequential attention to choose which fea-
+tures to reason from at each decision step, enabling in-
+terpretability and better learning as the learning capacity
+is used for the most salient features (see Fig. 1). This
+feature selection is instance-wise, e.g. it can be different
+for each input, and unlike other instance-wise feature se-
+lection methods like (Chen et al. 2018) or (Yoon, Jordon,
+and van der Schaar 2019), TabNet employs a single deep
+learning architecture for feature selection and reasoning.
+3. Above design choices lead to two valuable properties: (i)
+TabNet outperforms or is on par with other tabular learn-
+ing models on various datasets for classification and re-
+gression problems from different domains; and (ii) TabNet
+enables two kinds of interpretability: local interpretability
+that visualizes the importance of features and how they
+are combined, and global interpretability which quantifies
+the contribution of each feature to the trained model.
+4. Finally, for the first time for tabular data, we show signif-
+icant performance improvements by using unsupervised
+pre-training to predict masked features (see Fig. 2).
+
+Feature selection: Feature selection broadly refers to judi-
+ciously picking a subset of features based on their useful-
+ness for prediction. Commonly-used techniques such as for-
+ward selection and Lasso regularization (Guyon and Elisseeff
+
+Input features
+age
+workclass
+education
+marital.status
+occupation
+relationship
+race
+sex
+capital.gain capital.loss hours.per.week native.country
+39
+Private
+Prof-school Married-civ-spouse
+Prof-specialty
+Husband
+Asian-Pac-Islander
+Male
+0
+2415
+67
+India
+
+Professional occupation related
+Investment related
+--
+-
+Feedback from
+Feedback to
+Feature selection
+Input processing
+Feature selection
+Input processing
+previous step
+next step
+Aggregate information
+--
+<<<MATH_TOKEN_0001>>>
+
+Predicted output (whether the income level >$50k)
+
+![Figure 1: TabNet’s sparse feature selection exempliﬁed for Adult Census Income prediction (Dua and Graff 2017). Sparse feature
+selection enables interpretability and better learning as the capacity is used for the most salient features. TabNet employs multiple
+decision blocks that focus on processing a subset of input features for reasoning. Two decision blocks shown as examples process
+features that are related to professional occupation and investments, respectively, in order to predict the income level.](figures/figure_01.png)
+
+Figure 1: TabNet’s sparse feature selection exemplified for Adult Census Income prediction (Dua and Graff 2017). Sparse feature
+selection enables interpretability and better learning as the capacity is used for the most salient features. TabNet employs multiple
+decision blocks that focus on processing a subset of input features for reasoning. Two decision blocks shown as examples process
+features that are related to professional occupation and investments, respectively, in order to predict the income level.
+
+Unsupervised pre-training
+Supervised fine-tuning
+Education
+Age
+Cap. gain
+Education
+Occupation
+Gender
+Relationship
+Age
+Cap. gain
+Occupation
+Gender
+Relationship
+53
+200000
+?
+F
+Wife
+60
+200000
+Bachelors
+M
+Husband
+Exec-managerial
+Exec-managerial
+19
+0
+?
+Farming-fishing
+M
+?
+23
+0
+High-school
+Farming-fishing
+M
+Unmarried
+?
+5000
+Doctorate
+Prof-specialty
+M
+Husband
+45
+5000
+Doctorate
+Prof-specialty
+M
+Husband
+25
+?
+?
+Handlers-cleaners
+<<<MATH_TOKEN_0002>>>
+Wife
+23
+0
+High-school
+Handlers-cleaners
+<<<MATH_TOKEN_0003>>>
+Wife
+59
+300000
+Bachelors
+?
+?
+Husband
+56
+300000
+Bachelors
+Exec-managerial
+M
+Husband
+0
+Bachelors
+<<<MATH_TOKEN_0004>>>
+38
+10000
+Bachelors
+<<<MATH_TOKEN_0005>>>
+Wife
+33
+?
+?
+Prof-specialty
+?
+0
+High-school
+Armed-Forces
+?
+Husband
+23
+0
+High-school
+Armed-Forces
+M
+Husband
+TabNet encoder
+TabNet encoder
+TabNet decoder
+Decision making
+Income > $50k
+Age
+Cap. gain
+Education
+Occupation
+Gender
+Relationship
+Masters
+True
+False
+Unmarried
+High-school
+True
+43
+0
+F
+False
+High-school
+True
+Exec-managerial
+M
+True
+Adm-clerical
+Wife
+False
+39
+M
+
+![Figure 2: Self-supervised tabular learning. Real-world tabular datasets have interdependent feature columns, e.g., the education
+level can be guessed from the occupation, or the gender can be guessed from the relationship. Unsupervised representation
+learning by masked self-supervised learning results in an improved encoder model for the supervised learning task.](figures/figure_02.png)
+
+Figure 2: Self-supervised tabular learning. Real-world tabular datasets have interdependent feature columns, e.g., the education
+level can be guessed from the occupation, or the gender can be guessed from the relationship. Unsupervised representation
+learning by masked self-supervised learning results in an improved encoder model for the supervised learning task.
+
+2003) attribute feature importance based on the entire training
+data, and are referred as global methods. Instance-wise fea-
+ture selection refers to picking features individually for each
+input, studied in (Chen et al. 2018) with an explainer model
+to maximize the mutual information between the selected
+features and the response variable, and in (Yoon, Jordon, and
+van der Schaar 2019) by using an actor-critic framework to
+mimic a baseline while optimizing the selection. Unlike these,
+TabNet employs soft feature selection with controllable spar-
+sity in end-to-end learning – a single model jointly performs
+feature selection and output mapping, resulting in superior
+performance with compact representations.
+Tree-based learning: DTs are commonly-used for tabular
+data learning. Their prominent strength is efficient picking
+of global features with the most statistical information gain
+(Grabczewski and Jankowski 2005). To improve the perfor-
+mance of standard DTs, one common approach is ensembling
+to reduce variance. Among ensembling methods, random
+
+forests (Ho 1998) use random subsets of data with randomly
+selected features to grow many trees. XGBoost (Chen and
+Guestrin 2016) and LightGBM (Ke et al. 2017) are the two
+recent ensemble DT approaches that dominate most of the
+recent data science competitions. Our experimental results
+for various datasets show that tree-based models can be out-
+performed when the representation capacity is improved with
+deep learning while retaining their feature selecting property.
+Integration of DNNs into DTs: Representing DTs with
+DNN building blocks as in (Humbird, Peterson, and McClar-
+ren 2018) yields redundancy in representation and ineffi-
+cient learning. Soft (neural) DTs (Wang, Aggarwal, and Liu
+2017; Kontschieder et al. 2015) use differentiable decision
+functions, instead of non-differentiable axis-aligned splits.
+However, losing automatic feature selection often degrades
+performance. In (Yang, Morillo, and Hospedales 2018), a soft
+binning function is proposed to simulate DTs in DNNs. (Ke
+et al. 2019) proposes a DNN architecture by explicitly lever-
+
+<<<MATH_TOKEN_0006>>>
+
+![Figure 3: Illustration of DT-like classiﬁcation using conventional DNN blocks (left) and the corresponding decision manifold
+(right). Relevant features are selected by using multiplicative sparse masks on inputs. The selected features are linearly
+transformed, and after a bias addition (to represent boundaries) ReLU performs region selection by zeroing the regions.
+Aggregation of multiple regions is based on addition. As C1 and C2 get larger, the decision boundary gets sharper.](figures/figure_03.png)
+
+<<<MATH_TOKEN_0007>>>
+Figure 3: Illustration of DT-like classification using conventional DNN blocks (left) and the corresponding decision manifold
+(right). Relevant features are selected by using multiplicative sparse masks on inputs. The selected features are linearly
+transformed, and after a bias addition (to represent boundaries) ReLU performs region selection by zeroing the regions.
+Aggregation of multiple regions is based on addition. As <<<MATH_TOKEN_0008>>> and <<<MATH_TOKEN_0009>>> get larger, the decision boundary gets sharper.
+
+aging expressive feature combinations, however, learning is
+based on transferring knowledge from gradient-boosted DT.
+(Tanno et al. 2018) proposes a DNN architecture by adap-
+tively growing from primitive blocks. TabNet differs from
+these as it embeds soft feature selection with controllable
+sparsity via sequential attention.
+
+Self-supervised learning: Unsupervised representation
+learning improves supervised learning especially in small
+data regime (Raina et al. 2007). Recent work for text (Devlin
+et al. 2018) and image (Trinh, Luong, and Le 2019) data
+has shown significant advances – driven by the judicious
+choice of the unsupervised learning objective (masked input
+prediction) and attention-based deep learning.
+
+DTs are successful for learning from real-world tabular
+datasets. With a specific design, conventional DNN building
+blocks can be used to implement DT-like output manifold,
+e.g. see Fig. 3). In such a design, individual feature selec-
+tion is key to obtain decision boundaries in hyperplane form,
+which can be generalized to a linear combination of features
+where coefficients determine the proportion of each feature.
+TabNet is based on such functionality and it outperforms DTs
+while reaping their benefits by careful design which: (i) uses
+sparse instance-wise feature selection learned from data; (ii)
+constructs a sequential multi-step architecture, where each
+step contributes to a portion of the decision based on the
+selected features; (iii) improves the learning capacity via non-
+linear processing of the selected features; and (iv) mimics
+ensembling via higher dimensions and more steps.
+
+Fig. 4 shows the TabNet architecture for encoding tabu-
+lar data. We use the raw numerical features and consider
+mapping of categorical features with trainable embeddings.
+We do not consider any global feature normalization, but
+merely apply batch normalization (BN). We pass the same D-
+dimensional features <<<MATH_TOKEN_0010>>> to each decision step, where
+<<<MATH_TOKEN_0011>>> is the batch size. TabNet’s encoding is based on sequential
+multi-step processing with <<<MATH_TOKEN_0012>>> decision steps. The <<<MATH_TOKEN_0013>>>
+step inputs the processed information from the <<<MATH_TOKEN_0014>>> step
+to decide which features to use and outputs the processed
+feature representation to be aggregated into the overall deci-
+sion. The idea of top-down attention in the sequential form
+is inspired by its applications in processing visual and text

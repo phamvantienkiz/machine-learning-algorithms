@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nền Tảng 02: Giải Mã Cơ Chế Chú Ý (Attention) & Toán Học Sparsemax | CS2229 UIT</title>
+
+    <!-- Theme Controller (In Head to prevent flash) -->
+    <script src="js/theme.js"></script>
+
+    <!-- Google Fonts & KaTeX -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Modular CSS -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="brand-badge">CS2229 · UIT VNUHCM</span>
+            <span class="topbar-title">Nền Tảng 02: Cơ Chế Chú Ý & Toán Học Sparsemax</span>
+        </div>
+        <div class="topbar-right">
+            <a href="foundations-tree-vs-nn.html" class="nav-link-btn" title="Về Nền tảng 01">
+                <span>◀</span>
+                <span class="nav-btn-text-long">Tree vs DL</span>
+                <span class="nav-btn-text-short">Trees</span>
+            </a>
+            <a href="index.html" class="nav-link-btn" title="Trở về Trang Bài Giảng Chính">
+                <span>🏠</span>
+                <span class="nav-btn-text-long">Trang Chủ Paper</span>
+                <span class="nav-btn-text-short">Paper</span>
+            </a>
+            <a href="foundations-deep-blocks.html" class="nav-link-btn" title="Sang Nền tảng 03">
+                <span class="nav-btn-text-long">Tiếp: Nơ-ron Blocks ➔</span>
+                <span class="nav-btn-text-short">Blocks ➔</span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Đổi giao diện">
+            </button>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" style="background: var(--data-2);">⚡</div>
+                <div>
+                    <h1>Module Nền Tảng 02</h1>
+                    <p>Attention & Sparsemax</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+            <span class="nav-group-title">Mục Lục Chuyên Đề</span>
+            <a href="#sec-attention-concept" class="nav-item active">1. Trực Giác Đời Thực: Attention Là Gì?</a>
+            <a href="#sec-from-rnn-to-attn" class="nav-item">2. Từ Nghẽn Cổ Chai RNN Đến Attention</a>
+            <a href="#sec-transformer-anatomy" class="nav-item">3. Giải Phẫu Transformer (Vaswani 2017)</a>
+            <a href="#sec-tabnet-seq-attn" class="nav-item">4. Sequential Attention Của TabNet: O(D)</a>
+            <a href="#sec-softmax-flaw" class="nav-item">5. Nhược Điểm Dày Đặc Của Softmax</a>
+            <a href="#sec-sparsemax-math" class="nav-item">6. Toán Học Chiếu Simplex Của Sparsemax</a>
+            <a href="#sec-step-by-step-calc" class="nav-item">7. Tính Toán Bằng Tay Từng Bước Ngưỡng Tau</a>
+            <a href="#sec-interactive-widget" class="nav-item">8. Widget Thử Nghiệm Softmax vs Sparsemax</a>
+            <a href="#sec-entmax" class="nav-item">9. Mở Rộng: Họ Hàm Phổ Quát Alpha-Entmax</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section id="sec-attention-concept" class="hero-header">
+            <div class="hero-pill" style="color: var(--data-2); border-color: rgba(177, 59, 240, 0.3);">
+                <span>🌱 Sư Phạm Cho Người Học Chậm · Từ Trực Giác Đến Đạo Hàm KKT</span>
+            </div>
+            <h1 class="hero-title">Giải Mã Bản Chất Attention & Phép Chiếu Toán Học Sparsemax</h1>
+            <p class="hero-subtitle">
+                Dành cho học viên bắt đầu từ con số 0: Hiểu cặn kẽ vì sao Attention không phải là điều gì thần bí, cách TabNet tinh gọn cơ chế chú ý cho dữ liệu bảng từ $O(D^2)$ xuống $O(D)$, và tại sao phép chiếu Euclidean Sparsemax là phát minh mang tính cách mạng cho tính minh bạch.
+            </p>
+        </section>
+
+        <!-- SECTION 1: ATTENTION LÀ GÌ -->
+        <section>
+            <h2 class="section-heading">
+                <span class="section-number">01</span>
+                Cơ Chế Chú Ý (Attention) Là Gì Trong Đời Thực?
+            </h2>
+
+            <div class="callout intuition">
+                <div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Chiếc Đèn Pin Soi Trong Kho Tối & Bác Sĩ Đọc Bệnh Án</div>
+                <p>
+                    Hãy tưởng tượng bạn bước vào một nhà kho rộng lớn tối om với hàng ngàn món đồ lộn xộn. Bạn cầm trên tay một <strong>chiếc đèn pin có thể thu hẹp hoặc mở rộng chùm sáng</strong>:
+                </p>
+                <ul>
+                    <li>Nếu bạn bật đèn pha rộng khắp phòng (như Mạng nơ-ron đa tầng MLP truyền thống), ánh sáng bị phân tán mờ nhạt, bạn chẳng nhìn rõ được chi tiết của món đồ nào cả.</li>
+                    <li>Nếu bạn cần tìm chiếc chìa khóa xe, bạn sẽ <strong>gom chùm sáng đèn pin rọi thẳng vào góc bàn</strong> (nơi nhiều khả năng để chìa khóa nhất) và phớt lờ hoàn toàn 99% căn phòng còn lại!</li>
+                </ul>
+                <p>
+                    Một ví dụ khác: Khi một bác sĩ tim mạch đọc một tập hồ sơ bệnh án dày 50 trang của một bệnh nhân lớn tuổi. Bác sĩ sẽ không đọc từng từ từ trang 1 đến trang 50 với sự tập trung như nhau. Mắt của bác sĩ sẽ <strong>lập tức quét và chú ý</strong> vào các chỉ số: <em>Huyết áp tâm thu, Nhịp tim, Điện tâm đồ, Chỉ số Troponin</em>; đồng thời hoàn toàn lướt qua các thông tin như màu tóc, quê quán hay sở thích cá nhân.
+                </p>
+                <p>
+                    <strong>Cơ chế Chú Ý (Attention) trong Trí tuệ Nhân tạo thực chất chỉ là một phép toán mô phỏng sự tập trung đó:</strong> Nó gán cho mỗi thành phần đầu vào một "trọng số chú ý" $\alpha_j \in [0, 1]$, sao cho tổng lượng chú ý bằng $100\%$ ($\sum \alpha_j = 1$). Phần nào quan trọng với bài toán thì nhận trọng số lớn, phần nào vô nghĩa thì nhận trọng số nhỏ hoặc bằng 0!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TỪ RNN ĐẾN ATTENTION -->
+        <section id="sec-from-rnn-to-attn" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">02</span>
+                Từ "Nghẽn Cổ Chai" Của Mạng Hồi Quy (RNN/LSTM) Đến Sự Ra Đời Của Attention
+            </h2>
+
+            <p>
+                Trong slide khóa học <em>Deep Learning for Computer Vision & NLP</em> (Trang 220–232), chúng ta đã được học về Mạng nơ-ron hồi quy (RNN) và Mạng bộ nhớ dài-ngắn (LSTM). Hãy cùng nhìn lại hạn chế kinh điển của chúng:
+            </p>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Thảm Họa "Nghẽn Cổ Chai Thông Tin" (Information Bottleneck)</div>
+                <p>
+                    Trong mô hình Tuần tự truyền thống (Encoder - Decoder RNN/LSTM), mạng duyệt qua từng từ trong câu văn từ trái sang phải: $x_1, x_2, \dots, x_T$. Toàn bộ ý nghĩa của một câu văn dài 50 từ bắt buộc phải được "nén" vào <strong>một vector trạng thái ẩn duy nhất ở cuối câu $h_T \in \mathbb{R}^d$</strong>!
+                </p>
+                <p>
+                    Điều này giống như việc bạn bắt một học sinh đọc một cuốn tiểu thuyết 500 trang, sau đó yêu cầu học sinh chỉ được ghi nhớ vỏn vẹn trong một mẩu giấy nhỏ bằng ngón tay. Chắc chắn học sinh sẽ quên sạch những chi tiết ở các trang đầu tiên (hiện tượng quên dài hạn - Catastrophic Forgetting)!
+                </p>
+            </div>
+
+            <p>
+                Để phá vỡ cái nghẽn cổ chai này, Dzmitry Bahdanau (2014) và sau đó là Minh-Thang Luong (2015) đã đưa ra phát kiến chấn động: <strong>Đừng nén mọi thứ vào một vector duy nhất nữa! Hãy giữ lại toàn bộ các trạng thái ẩn $h_1, h_2, \dots, h_T$ của từng bước</strong>.
+            </p>
+            <p>
+                Khi cần dịch một từ ở đầu ra, bộ giải mã (Decoder) được quyền "nhìn lại" toàn bộ các trạng thái $h_t$ trong quá khứ, tính độ tương đồng xem từ hiện tại liên quan nhiều nhất đến từ nào, rồi tính trung bình có trọng số. Đó chính là bình minh của Kỷ nguyên Chú Ý!
+            </p>
+        </section>
+
+        <!-- SECTION 3: GIẢI PHẪU TRANSFORMER KINH ĐIỂN -->
+        <section id="sec-transformer-anatomy" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">03</span>
+                Giải Phẫu Transformer Kinh Điển: Bộ Ba (Q, K, V) & Tích Vô Hướng Tỉ Lệ (Vaswani et al., 2017)
+            </h2>
+
+            <p>
+                Năm 2017, nhóm nghiên cứu Google Brain đã công bố bài báo lịch sử <em>"Attention Is All You Need"</em> (Vaswani et al.), loại bỏ hoàn toàn mạng hồi quy RNN để tạo nên kiến trúc Transformer. Trọng tâm của bài báo là công thức tính chú ý dựa trên ba đại lượng: <strong>Query ($Q$), Key ($K$), và Value ($V$)</strong>.
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-1); margin-bottom: 8px;">1. Query ($Q$) — Câu Hỏi / Nhu Cầu</h4>
+                        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                            Giống như từ khóa bạn gõ vào thanh tìm kiếm Google: <em>"Tôi đang muốn tìm cái gì vào lúc này?"</em>.
+                        </p>
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-2); margin-bottom: 8px;">2. Key ($K$) — Tiêu Đề / Nhãn Định Danh</h4>
+                        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                            Giống như tiêu đề của hàng triệu trang web: <em>"Nội dung ở đây là gì để đem ra so khớp với Query?"</em>.
+                        </p>
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-4); margin-bottom: 8px;">3. Value ($V$) — Nội Dung Thực Tế</h4>
+                        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                            Nội dung chi tiết của trang web được trích xuất về sau khi tiêu đề khớp với từ khóa tìm kiếm.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <p style="font-weight: 600; margin-bottom: 6px;">Công thức Chú Ý Tích Vô Hướng Có Tỉ Lệ (Scaled Dot-Product Attention):</p>
+                    <p style="text-align: center; font-family: var(--font-mono); font-size: 1.15rem; background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-sm);">
+                        $$\text{Attention}(Q, K, V) = \text{softmax}\left( \frac{Q K^T}{\sqrt{d_k}} \right) V$$
+                    </p>
+                </div>
+            </div>
+
+            <details class="proof-box" open style="margin-top: 20px;">
+                <summary>🔍 Chứng minh Toán học từ Paper Vaswani: Vì sao bắt buộc phải chia cho $\sqrt{d_k}$?</summary>
+                <div class="proof-content">
+                    <p>
+                        Rất nhiều học viên thắc mắc: <em>Tại sao lại có mẫu số $\sqrt{d_k}$ mà không phải là $d_k$ hay $1.0$?</em> Hãy xem xét bản chất thống kê của tích vô hướng:
+                    </p>
+                    <p>
+                        Xét hai vector $q, k \in \mathbb{R}^{d_k}$. Giả sử các thành phần tọa độ $q_i$ và $k_i$ là các biến ngẫu nhiên độc lập có kỳ vọng bằng 0 và phương sai bằng 1: $\mathbb{E}[q_i] = \mathbb{E}[k_i] = 0, \text{Var}(q_i) = \text{Var}(k_i) = 1$.
+                    </p>
+                    <p>Tích vô hướng của chúng là tổng của $d_k$ biến ngẫu nhiên:</p>
+                    <p>$$q \cdot k = \sum_{i=1}^{d_k} q_i k_i$$</p>
+                    <p>Kỳ vọng và phương sai của tích vô hướng này là:</p>
+                    <p>$$\mathbb{E}[q \cdot k] = \sum_{i=1}^{d_k} \mathbb{E}[q_i k_i] = 0$$</p>
+                    <p>$$\text{Var}(q \cdot k) = \sum_{i=1}^{d_k} \text{Var}(q_i k_i) = \sum_{i=1}^{d_k} \left( \mathbb{E}[q_i^2]\mathbb{E}[k_i^2] - (\mathbb{E}[q_i]\mathbb{E}[k_i])^2 \right) = \sum_{i=1}^{d_k} (1 \times 1 - 0) = d_k$$</p>
+                    <p>
+                        Độ lệch chuẩn là $\sigma = \sqrt{\text{Var}} = \sqrt{d_k}$!
+                    </p>
+                    <p>
+                        <strong>Hậu quả nếu KHÔNG chia cho $\sqrt{d_k}$ (khi số chiều $d_k$ lớn, ví dụ $d_k = 64$):</strong><br>
+                        Biên độ của giá trị tích vô hướng $q \cdot k$ sẽ dao động rất lớn (từ $-24$ đến $+24$). Khi đưa các con số cực lớn này vào hàm Softmax: $\frac{e^{24}}{e^{24} + \dots} \approx 1.000$, còn các phần tử khác rơi vào $e^{-24} \approx 0$. Ở các vùng cực trị này, <strong>đạo hàm của Softmax xấp xỉ bằng 0 tuyệt đối (Gradient Vanishing)</strong>! Mạng nơ-ron hoàn toàn bị đông cứng và ngừng học!
+                    </p>
+                    <p>
+                        Bằng cách chia cho $\sqrt{d_k}$, ta chuẩn hóa phương sai của tích vô hướng trở về đúng $1.0$:
+                        $$\text{Var}\left( \frac{q \cdot k}{\sqrt{d_k}} \right) = \frac{1}{d_k} \text{Var}(q \cdot k) = \frac{d_k}{d_k} = 1.0$$
+                        Nhờ đó, giá trị đầu vào của Softmax luôn nằm trong "vùng nhạy cảm" có độ dốc lớn nhất, gradient lan truyền trơn tru 100%!
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 4: SEQUENTIAL ATTENTION CỦA TABNET -->
+        <section id="sec-tabnet-seq-attn" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">04</span>
+                Vì Sao Self-Attention Bị Cấm Trên Dữ Liệu Bảng & Giải Pháp Tuyến Tính $O(D)$ Của TabNet
+            </h2>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Thảm Họa Khi Đưa Self-Attention $O(D^2)$ Vào Bảng Dữ Liệu Lớn</div>
+                <p>
+                    Trong văn bản (NLP), một câu thường chỉ dài 20 đến 100 từ. Ma trận chú ý giữa các từ có kích thước $100 \times 100 = 10,000$ phần tử, máy tính xử lý rất dễ dàng.
+                </p>
+                <p>
+                    Tuy nhiên, trong bài toán dữ liệu bảng thực tế (ví dụ: phát hiện gian lận tài chính, sinh học gen di truyền), một dòng dữ liệu có thể chứa $D = 2,000$ đến $10,000$ cột đặc trưng! Nếu áp dụng Self-Attention kinh điển tính tương tác cặp $(X_i, X_j)$:
+                </p>
+                <ul>
+                    <li>Ma trận tương tác sẽ có kích thước $10,000 \times 10,000 = 100,000,000$ (100 triệu phần tử) cho MỖI mẫu dữ liệu! Với một batch $B = 4096$, card đồ họa GPU sẽ lập tức tràn bộ nhớ (Out of Memory) trong vòng 1 giây!</li>
+                    <li>Về mặt bản chất: Các cột trong bảng thường độc lập phân phối. Việc ép cột "Số lần đăng nhập thất bại" phải tính chú ý với "Mã số thuế của công ty" tạo ra hàng triệu liên kết giả (Spurious Correlations) gây nhiễu loạn mô hình.</li>
+                </ul>
+            </div>
+
+            <div class="callout tip">
+                <div class="callout-title">💡 Giải Pháp Tinh Gọn Của Google AI: Chú Ý Tuần Tự (Sequential Attention)</div>
+                <p>
+                    TabNet <strong>hoàn toàn không tính toán ma trận tương tác cặp $D \times D$</strong>! Thay vào đó, nó tiếp cận theo phong cách tuần tự thông minh:
+                </p>
+                <p>
+                    Tại mỗi bước thứ $i$, khối <strong>Attentive Transformer</strong> nhận vector trạng thái bối cảnh $a[i-1]$ từ bước xử lý trước. Vector này tóm tắt thông tin: <em>"Ở các bước trước ta đã hiểu được những gì và đang còn thiếu thông tin gì?"</em>.
+                </p>
+                <p>
+                    Từ $a[i-1]$, mô hình chỉ cần đi qua một tầng Tuyến tính đơn giản để chấm điểm trực tiếp cho từng cột đặc trưng:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem; background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm);">
+                    $$h_i(a[i-1]) = W_a a[i-1] \in \mathbb{R}^{B \times D}$$
+                </p>
+                <p>
+                    Độ phức tạp chỉ là <strong>$O(D)$ tuyến tính</strong> theo số lượng đặc trưng! Nếu có 10,000 cột thì chỉ mất đúng 10,000 phép tính, nhanh hơn gấp hàng ngàn lần so với Transformer kinh điển và hoàn toàn không bao giờ tràn bộ nhớ!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: VÌ SAO SOFTMAX KHÔNG CHO RA SỐ 0 -->
+        <section id="sec-softmax-flaw" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">05</span>
+                Vì Sao Softmax Không Bao Giờ Cho Ra Số 0 Tuyệt Đối? Nhược Điểm Dày Đặc (Dense Flaw)
+            </h2>
+
+            <p>
+                Trong hầu hết các bài toán Deep Learning phân loại, ta dùng hàm Softmax:
+            </p>
+            <p style="text-align: center; font-family: var(--font-mono); font-size: 1.1rem; background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm);">
+                $$\text{softmax}(z)_i = \frac{e^{z_i}}{\sum_{j=1}^D e^{z_j}}$$
+            </p>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Bản Chất Giải Tích Khiến Softmax Thất Bại Trong Việc Tạo Ra Độ Thưa</div>
+                <p>
+                    Hãy nhìn vào hàm số mũ cơ bản $f(x) = e^x$:
+                </p>
+                <ul>
+                    <li>Khi $x = 0 \implies e^0 = 1 > 0$.</li>
+                    <li>Khi $x = 10 \implies e^{10} \approx 22,026 > 0$.</li>
+                    <li>Khi bạn đưa vào một số âm cực kỳ nhỏ, ví dụ $x = -100 \implies e^{-100} \approx 3.72 \times 10^{-44} > 0$.</li>
+                </ul>
+                <p>
+                    <strong>Định lý toán học:</strong> Với mọi số thực $x \in (-\infty, +\infty)$, ta luôn có $e^x > 0$ nghiêm ngặt! Giá trị $e^x$ chỉ chạm về 0 khi và chỉ khi $x \to -\infty$ (âm vô cùng)!
+                </p>
+                <p>
+                    Điều này dẫn tới một hệ quả vật lý cực kỳ tai hại: <strong>Hàm Softmax KHÔNG BAO GIỜ gán xác suất bằng đúng số 0 tròn trĩnh!</strong> Mọi thành phần đều sẽ nhận một con số dương li ti: $0.00001, 0.000003, \dots$
+                </p>
+            </div>
+
+            <div class="card" style="padding: 24px; margin-top: 20px;">
+                <h4 style="color: var(--data-alert); margin-bottom: 8px;">Vì Sao Các Nhà Khoa Học Dữ Liệu Bảng Ghét Sự Dày Đặc Của Softmax?</h4>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Giả sử bài toán thẩm định hồ sơ vay vốn có 100 đặc trưng, nhưng thực chất chỉ có 2 đặc trưng quan trọng là <strong>Thu nhập</strong> và <strong>Lịch sử nợ xấu</strong>; 98 đặc trưng còn lại hoàn toàn là nhiễu rác.
+                </p>
+                <ul>
+                    <li>Nếu dùng <strong>Softmax</strong>: Hai đặc trưng chính nhận trọng số $0.45$ và $0.45$. Nhưng 98 đặc trưng rác còn lại mỗi đặc trưng vẫn được chia $0.00102$! Khi nhân ma trận, 98 con số nhỏ này cộng dồn lại chiếm tới $10\%$ tổng trọng số, liên tục tiêm nhiễu vào mạng nơ-ron.</li>
+                    <li>Quan trọng hơn cả là <strong>Khía cạnh Pháp lý & Minh bạch (Interpretability)</strong>: Khi thanh tra Ngân hàng Nhà nước hoặc Bác sĩ hỏi: <em>"Tại sao hệ thống AI lại từ chối khoản vay này?"</em>, bạn không thể đưa ra một báo cáo bảo rằng: <em>"Khoản vay bị từ chối vì 45% do nợ xấu, 45% do thu nhập, và 98 cột còn lại mỗi cột góp 0.1%!"</em>. Khách hàng và luật pháp bắt buộc phải có câu trả lời dứt khoát: <strong>Những cột nào KHÔNG ĐƯỢC PHÉP can thiệp (trọng số bằng đúng 0 tuyệt đối)?</strong></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 6: TOÁN HỌC SPARSEMAX -->
+        <section id="sec-sparsemax-math" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">06</span>
+                Toán Học Phép Chiếu Simplex Của Sparsemax (Martins & Astudillo, ICML 2016)
+            </h2>
+
+            <p>
+                Để giải quyết triệt để nhược điểm của Softmax, hai nhà toán học André F. T. Martins và Ramón Fernandez Astudillo đã công bố công trình đột phá tại hội nghị ICML 2016: <strong>Sparsemax — Một mô hình chú ý thưa có khả năng gán xác suất bằng đúng số 0 tuyệt đối!</strong>
+            </p>
+
+            <div class="callout theorem">
+                <div class="callout-title">📜 Định Nghĩa Toán Học: Phép Chiếu Euclidean Lên Đơn Giải Xác Suất (Simplex)</div>
+                <p>
+                    Cho vector điểm thô $z \in \mathbb{R}^D$. Đơn giải xác suất $(D-1)$ chiều được định nghĩa là tập hợp tất cả các phân phối xác suất hợp lệ:
+                </p>
+                <p>$$\Delta^{D-1} = \left\{ p \in \mathbb{R}^D \;\middle|\; \sum_{j=1}^D p_j = 1, \; p_j \ge 0, \; \forall j = 1, \dots, D \right\}$$</p>
+                <p>
+                    Hàm <strong>Sparsemax</strong> được định nghĩa là <strong>hình chiếu Euclidean vuông góc</strong> của vector điểm $z$ lên đơn giải $\Delta^{D-1}$:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.15rem; background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                    $$\text{sparsemax}(z) = \arg\min_{p \in \Delta^{D-1}} \|p - z\|^2 = \arg\min_{p \in \Delta^{D-1}} \frac{1}{2} \sum_{j=1}^D (p_j - z_j)^2$$
+                </p>
+            </div>
+
+            <div class="card" style="padding: 24px; margin-top: 20px;">
+                <h4 style="color: var(--data-1); margin-bottom: 12px;">Trực Giác Hình Học Tuyệt Mỹ: Vì Sao Xuất Hiện Số 0?</h4>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Hãy tưởng tượng trong không gian 3 chiều ($D=3$), đơn giải xác suất $\Delta^2$ là một <strong>hình tam giác đều phẳng</strong> có 3 đỉnh nằm tại $(1,0,0)$, $(0,1,0)$, và $(0,0,1)$.
+                </p>
+                <ul>
+                    <li><strong>Hàm Softmax:</strong> Tương đương với việc chiếu điểm $z$ theo khoảng cách Kullback-Leibler (KL Divergence). Khoảng cách KL có một "hàng rào thế năng vô hạn" ở các cạnh tam giác, nên hình chiếu luôn bị giữ chặt ở <em>bên trong lòng tam giác</em>, không bao giờ được chạm vào các cạnh. Vì thế tọa độ không bao giờ bằng 0!</li>
+                    <li><strong>Hàm Sparsemax:</strong> Chiếu trực tiếp theo đường vuông góc Euclidean thông thường (như thả một hòn bi rơi thẳng xuống mặt phẳng). Nếu điểm $z$ nằm lệch hẳn về một phía ngoài tam giác, <strong>hình chiếu của nó sẽ rơi trúng ngay vào cạnh hoặc đỉnh của tam giác</strong>! Mà tại các cạnh và đỉnh, một hoặc hai tọa độ sẽ <strong>bằng đúng 0.0000 hoàn hảo!</strong></li>
+                </ul>
+            </div>
+
+            <details class="proof-box" open style="margin-top: 24px;">
+                <summary>🔍 Chứng minh Toán học Tường minh bằng Điều kiện KKT (Karush-Kuhn-Tucker)</summary>
+                <div class="proof-content">
+                    <p>Bài toán tối ưu có ràng buộc:</p>
+                    <p>$$\min_p \frac{1}{2} \|p - z\|^2 \quad \text{thỏa mãn: } \sum_{j=1}^D p_j = 1 \quad \text{và} \quad -p_j \le 0, \; \forall j$$</p>
+                    <p>Thiết lập hàm Lagrange với nhân tử Lagrange $\tau \in \mathbb{R}$ cho ràng buộc đẳng thức và $\mu \in \mathbb{R}^D, \mu_j \ge 0$ cho ràng buộc bất đẳng thức:</p>
+                    <p>$$\mathcal{L}(p, \tau, \mu) = \frac{1}{2} \sum_{j=1}^D (p_j - z_j)^2 - \tau \left(\sum_{j=1}^D p_j - 1\right) - \sum_{j=1}^D \mu_j p_j$$</p>
+                    <p><strong>1. Điều kiện dừng (Stationarity):</strong> Lấy đạo hàm riêng theo từng biến $p_j$ và cho bằng 0:</p>
+                    <p>$$\frac{\partial \mathcal{L}}{\partial p_j} = (p_j - z_j) - \tau - \mu_j = 0 \implies p_j = z_j + \tau + \mu_j$$</p>
+                    <p><strong>2. Điều kiện bù (Complementary Slackness):</strong></p>
+                    <p>$$\mu_j p_j = 0 \quad \text{với } \mu_j \ge 0, \; p_j \ge 0$$</p>
+                    <p>Phân tích 2 trường hợp khả dĩ:</p>
+                    <ul>
+                        <li><strong>Trường hợp 1 (Tọa độ dương):</strong> Nếu $p_j > 0$, để thỏa mãn $\mu_j p_j = 0$ thì bắt buộc nhân tử $\mu_j$ phải bằng 0! Thay $\mu_j = 0$ vào công thức trên:
+                            $$p_j = z_j + \tau$$
+                        </li>
+                        <li><strong>Trường hợp 2 (Tọa độ bị triệt tiêu về 0):</strong> Nếu $p_j = 0$, ta có $0 = z_j + \tau + \mu_j \implies \mu_j = -(z_j + \tau)$. Vì điều kiện $\mu_j \ge 0$ nên $z_j + \tau \le 0$.</li>
+                    </ul>
+                    <p>Gộp cả 2 trường hợp lại thành một công thức giải tích đóng duy nhất vô cùng ngắn gọn:</p>
+                    <p style="text-align: center; font-family: var(--font-mono); font-size: 1.15rem; background: var(--bg-card); padding: 10px; border-radius: var(--radius-sm);">
+                        $$p_j = \max\Big(0, \; z_j + \tau\Big) = \max\Big(0, \; z_j - \tau(z)\Big) \quad \blacksquare$$
+                    </p>
+                    <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                        Trong đó $\tau(z)$ là một <strong>ngưỡng cắt số thực duy nhất (Threshold)</strong>. Bất kỳ đặc trưng nào có điểm số $z_j \le \tau(z)$ sẽ bị hàm $\max(0, \cdot)$ <strong>cắt phăng về đúng số 0 tròn trĩnh</strong>!
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 7: TÍNH TOÁN BẰNG TAY TỪNG BƯỚC -->
+        <section id="sec-step-by-step-calc" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">07</span>
+                Tính Toán Bằng Tay Từng Bước: Thuật Toán Tìm Ngưỡng Cắt $\tau(z)$ Chính Xác
+            </h2>
+
+            <p>
+                Làm thế nào để tìm ra con số ngưỡng $\tau(z)$ đó trong thực tế? Martins & Astudillo đã đề xuất một thuật toán sắp xếp chính xác tuyệt đối (Exact Sorting-based Algorithm) chỉ mất 3 bước:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="background: var(--bg-subtle); padding: 18px; border-radius: var(--radius-md); margin-bottom: 20px;">
+                    <h4 style="color: var(--data-1); margin-bottom: 8px;">Quy Trình 3 Bước Thuật Toán:</h4>
+                    <ol style="margin-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+                        <li><strong>Bước 1 (Sắp xếp giảm dần):</strong> Sắp xếp vector $z$ từ lớn đến bé: $z_{(1)} \ge z_{(2)} \ge \dots \ge z_{(D)}$.</li>
+                        <li><strong>Bước 2 (Tìm số phần tử sống sót $k^*$):</strong> Tìm chỉ số lớn nhất $k^* \in \{1, \dots, D\}$ thỏa mãn bất đẳng thức:
+                            $$1 + k^* z_{(k^*)} > \sum_{j=1}^{k^*} z_{(j)}$$
+                        </li>
+                        <li><strong>Bước 3 (Tính ngưỡng $\tau$ & phân phối):</strong> Tính ngưỡng cắt chính xác:
+                            $$\tau(z) = \frac{\left(\sum_{j=1}^{k^*} z_{(j)}\right) - 1}{k^*}$$
+                            Sau đó tính: $p_j = \max(0, z_j - \tau(z))$. Toàn bộ các phần tử từ vị trí $k^*+1$ trở đi sẽ nhận giá trị 0!
+                        </li>
+                    </ol>
+                </div>
+
+                <h4 style="color: var(--data-2); margin-bottom: 12px;">Thực Hành Tính Bằng Số Cụ Thể (Arithmetic Walkthrough):</h4>
+                <p style="font-size: 0.92rem;">
+                    Giả sử mô hình TabNet tại bước 1 đưa ra vector điểm cho 5 đặc trưng:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem;">
+                    $$z = [z_1: 2.5, \quad z_2: 1.8, \quad z_3: 0.4, \quad z_4: -0.9, \quad z_5: -2.1]$$
+                </p>
+                <p style="font-size: 0.92rem;">
+                    <strong>Bước 1:</strong> Vector đã được sắp xếp giảm dần: $z_{(1)}=2.5, z_{(2)}=1.8, z_{(3)}=0.4, z_{(4)}=-0.9, z_{(5)}=-2.1$.
+                </p>
+                <p style="font-size: 0.92rem;">
+                    <strong>Bước 2:</strong> Kiểm tra điều kiện $1 + k \cdot z_{(k)} > \sum_{j=1}^k z_{(j)}$ cho từng $k$:
+                </p>
+                <ul>
+                    <li>Với $k=1$: Vế trái = $1 + 1 \times 2.5 = 3.5$. Vế phải = $2.5$. Do $3.5 > 2.5$ $\implies$ <strong>Thỏa mãn</strong>.</li>
+                    <li>Với $k=2$: Vế trái = $1 + 2 \times 1.8 = 4.6$. Vế phải = $2.5 + 1.8 = 4.3$. Do $4.6 > 4.3$ $\implies$ <strong>Thỏa mãn</strong>.</li>
+                    <li>Với $k=3$: Vế trái = $1 + 3 \times 0.4 = 2.2$. Vế phải = $2.5 + 1.8 + 0.4 = 4.7$. Do $2.2 < 4.7$ $\implies$ <strong>Vi phạm! Dừng lại!</strong></li>
+                </ul>
+                <p style="font-size: 0.92rem;">
+                    Chỉ số lớn nhất thỏa mãn là <strong>$k^* = 2$</strong>! Điều này có nghĩa là: <em>Chỉ có đúng 2 đặc trưng đầu tiên được phép nhận trọng số dương, toàn bộ các đặc trưng còn lại sẽ bị cắt về 0!</em>
+                </p>
+                <p style="font-size: 0.92rem;">
+                    <strong>Bước 3:</strong> Tính ngưỡng $\tau(z)$:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.1rem; background: var(--bg-subtle); padding: 8px; border-radius: var(--radius-sm);">
+                    $$\tau(z) = \frac{(2.5 + 1.8) - 1}{2} = \frac{4.3 - 1}{2} = \frac{3.3}{2} = 1.65$$
+                </p>
+                <p style="font-size: 0.92rem;">
+                    Tính các trọng số xác suất Sparsemax:
+                </p>
+                <ul style="font-family: var(--font-mono); font-size: 0.92rem;">
+                    <li>$p_1 = \max(0, 2.5 - 1.65) = \mathbf{0.85}$</li>
+                    <li>$p_2 = \max(0, 1.8 - 1.65) = \mathbf{0.15}$</li>
+                    <li>$p_3 = \max(0, 0.4 - 1.65) = \max(0, -1.25) = \mathbf{0.0000}$</li>
+                    <li>$p_4 = \max(0, -0.9 - 1.65) = \max(0, -2.55) = \mathbf{0.0000}$</li>
+                    <li>$p_5 = \max(0, -2.1 - 1.65) = \max(0, -3.75) = \mathbf{0.0000}$</li>
+                </ul>
+                <div class="callout tip" style="margin-top: 14px; margin-bottom: 0;">
+                    <div class="callout-title">🎉 Kiểm Tra Kết Quả Tuyệt Đẹp</div>
+                    <p style="margin-bottom: 0;">
+                        Tổng xác suất: $0.85 + 0.15 + 0 + 0 + 0 = 1.0000$ (Hợp lệ 100%!). Và đặc biệt nhất: 3 đặc trưng rác $z_3, z_4, z_5$ đã bị <strong>triệt tiêu hoàn toàn về 0.0000 tuyệt đối</strong>! Không còn một giọt nhiễu nào có thể lọt qua!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: WIDGET THỬ NGHIỆM TƯƠNG TÁC -->
+        <section id="sec-interactive-widget" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">08</span>
+                Widget Tương Tác: Thử Nghiệm Softmax vs Sparsemax Trực Tiếp
+            </h2>
+
+            <div class="interactive-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <h3>Trình So Sánh Trực Quan: Softmax (Đầy Đủ) vs Sparsemax (Thưa Thớt)</h3>
+                        <p class="card-desc">Chỉnh các giá trị điểm số logits ($z_1 \dots z_5$) dưới đây để quan sát sự khác biệt khi Sparsemax tạo ra các số 0 tuyệt đối và tự động tính ngưỡng $\tau(z)$.</p>
+                    </div>
+                    <span class="card-badge">Interactive Testbench</span>
+                </div>
+
+                <!-- Sliders for 5 Logits -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px;">
+                    <div style="background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                        <label style="font-size: 0.82rem; font-weight: 700;">$z_1$ (Tuổi): <span id="z1-val" style="color: var(--data-1);">2.5</span></label>
+                        <input type="range" class="slider-input" id="s1" min="-3" max="5" step="0.1" value="2.5" oninput="updateLogits()">
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                        <label style="font-size: 0.82rem; font-weight: 700;">$z_2$ (Thu nhập): <span id="z2-val" style="color: var(--data-1);">1.8</span></label>
+                        <input type="range" class="slider-input" id="s2" min="-3" max="5" step="0.1" value="1.8" oninput="updateLogits()">
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                        <label style="font-size: 0.82rem; font-weight: 700;">$z_3$ (Tín dụng): <span id="z3-val" style="color: var(--data-1);">0.4</span></label>
+                        <input type="range" class="slider-input" id="s3" min="-3" max="5" step="0.1" value="0.4" oninput="updateLogits()">
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                        <label style="font-size: 0.82rem; font-weight: 700;">$z_4$ (Khoản nợ): <span id="z4-val" style="color: var(--data-1);">-0.9</span></label>
+                        <input type="range" class="slider-input" id="s4" min="-3" max="5" step="0.1" value="-0.9" oninput="updateLogits()">
+                    </div>
+                    <div style="background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                        <label style="font-size: 0.82rem; font-weight: 700;">$z_5$ (Kỳ hạn): <span id="z5-val" style="color: var(--data-1);">-2.1</span></label>
+                        <input type="range" class="slider-input" id="s5" min="-3" max="5" step="0.1" value="-2.1" oninput="updateLogits()">
+                    </div>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="table-container">
+                    <table style="font-family: var(--font-mono);">
+                        <thead>
+                            <tr>
+                                <th>Đặc trưng</th>
+                                <th>Điểm Logit ($z$)</th>
+                                <th>Softmax truyền thống</th>
+                                <th>Sparsemax (TabNet)</th>
+                                <th>Trạng Thái Số 0 Tuyệt Đối?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody">
+                            <!-- Injected by script -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="sparsemax-summary-box" style="margin-top: 14px; background: var(--bg-subtle); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--text-secondary); line-height: 1.8;">
+                    <!-- Dynamic summary -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 9: MỞ RỘNG ALPHA ENTMAX -->
+        <section id="sec-entmax" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">09</span>
+                Mở Rộng Học Thuật: Họ Hàm Phổ Quát $\alpha$-Entmax (Peters et al., 2019)
+            </h2>
+
+            <p>
+                Trong các công trình nghiên cứu mở rộng sau TabNet (Ben Peters, Vlad Niculae, André Martins - ACL 2019), các nhà khoa học đã chứng minh Softmax và Sparsemax thực chất chỉ là hai trường hợp đặc biệt của một họ hàm tổng quát gọi là <strong>$\alpha$-Entmax</strong> dựa trên Tsallis Entropy:
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Hàm Chuyển Đổi</th>
+                            <th style="width: 15%;">Tham số $\alpha$</th>
+                            <th style="width: 35%;">Đặc Tính Toán Học</th>
+                            <th style="width: 30%;">Ứng Dụng Khuyên Dùng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Softmax</strong></td>
+                            <td>$\alpha = 1.0$</td>
+                            <td>Dựa trên Shannon Entropy. Hoàn toàn khả vi trơn tru vô hạn, nhưng <strong>mật độ 100% (không có số 0 nào)</strong>.</td>
+                            <td>Phân loại ảnh thông thường, mô hình ngôn ngữ lớn (LLMs).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sparsemax</strong></td>
+                            <td>$\alpha = 2.0$</td>
+                            <td>Dựa trên Gini Entropy / Khoảng cách Euclidean. <strong>Tạo độ thưa cực mạnh</strong>, nhiều số 0 tuyệt đối.</td>
+                            <td>TabNet tiêu chuẩn, trích xuất đặc trưng quan trọng cho ngân hàng/y tế.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>$1.5$-Entmax</strong></td>
+                            <td>$\alpha = 1.5$</td>
+                            <td><strong>Điểm ngọt ngào (Sweet Spot)</strong>: Vừa có tính thưa (loại bỏ nhiễu) vừa giữ được độ trơn tốt hơn Sparsemax.</td>
+                            <td><strong>Đề tài mở rộng cao học xuất sắc:</strong> Thay thế Sparsemax trong TabNet bằng $1.5$-Entmax để đo lường cải thiện!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 48px; text-align: center;">
+                <a href="foundations-deep-blocks.html" class="interactive-btn" style="background: var(--ink); color: var(--ink-text); padding: 14px 32px; font-size: 1.05rem; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    Sang Nền Tảng 03: Giải Phẫu GLU, GBN & Residual Scaling ➔
+                </a>
+            </div>
+        </section>
+
+        <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border-card); text-align: center; color: var(--text-tertiary); font-size: 0.85rem;">
+            CS2229 - Lý Thuyết Thuật Toán & Học Máy · UIT VNUHCM 2026.
+        </footer>
+    </main>
+
+    <!-- JS Scripts -->
+    <script src="js/scrollspy.js"></script>
+    <script>
+        function updateLogits() {
+            const z = [
+                parseFloat(document.getElementById('s1').value),
+                parseFloat(document.getElementById('s2').value),
+                parseFloat(document.getElementById('s3').value),
+                parseFloat(document.getElementById('s4').value),
+                parseFloat(document.getElementById('s5').value)
+            ];
+
+            // Update label badges
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`z${i+1}-val`).innerText = z[i].toFixed(1);
+            }
+
+            // Compute Softmax
+            const maxZ = Math.max(...z);
+            const expZ = z.map(v => Math.exp(v - maxZ));
+            const sumExp = expZ.reduce((a, b) => a + b, 0);
+            const softmax = expZ.map(v => v / sumExp);
+
+            // Compute Sparsemax
+            // Step 1: Sort descending with original indices
+            const sortedIndices = [0, 1, 2, 3, 4].sort((a, b) => z[b] - z[a]);
+            const sortedZ = sortedIndices.map(idx => z[idx]);
+
+            // Step 2: Find k*
+            let cumsum = 0;
+            let kStar = 1;
+            for (let k = 1; k <= 5; k++) {
+                cumsum += sortedZ[k-1];
+                if (1 + k * sortedZ[k-1] > cumsum) {
+                    kStar = k;
+                }
+            }
+
+            // Step 3: Compute tau
+            let sumK = 0;
+            for (let i = 0; i < kStar; i++) {
+                sumK += sortedZ[i];
+            }
+            const tau = (sumK - 1) / kStar;
+
+            // Step 4: Compute sparsemax probabilities
+            const sparsemax = z.map(v => Math.max(0, v - tau));
+
+            // Render table
+            const names = ['X1: Tuổi', 'X2: Thu nhập', 'X3: Điểm tín dụng', 'X4: Khoản nợ', 'X5: Kỳ hạn vay'];
+            const tbody = document.getElementById('comparison-tbody');
+            tbody.innerHTML = z.map((val, i) => {
+                const sm = softmax[i];
+                const sp = sparsemax[i];
+                const isZero = sp === 0;
+                const statusBadge = isZero ? 
+                    `<span style="color: var(--data-alert); font-weight: 700; background: rgba(239, 68, 68, 0.1); padding: 2px 8px; border-radius: 4px;">✅ Đúng 0.0000 (Loại bỏ)</span>` : 
+                    `<span style="color: var(--data-4); font-weight: 700; background: rgba(31, 166, 58, 0.1); padding: 2px 8px; border-radius: 4px;">Giữ lại (${(sp*100).toFixed(1)}%)</span>`;
+
+                return `
+                    <tr>
+                        <td><strong>${names[i]}</strong></td>
+                        <td style="font-weight: 600;">${val.toFixed(2)}</td>
+                        <td style="color: var(--data-3);">${(sm * 100).toFixed(2)}% <span style="font-size: 0.8rem; color: var(--text-tertiary);">(${sm.toFixed(4)})</span></td>
+                        <td style="color: ${isZero ? 'var(--text-tertiary)' : 'var(--data-1)'}; font-weight: ${isZero ? '400' : '700'};">
+                            ${(sp * 100).toFixed(2)}% <span style="font-size: 0.8rem;">(${sp.toFixed(4)})</span>
+                        </td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Update summary box
+            const zeroCount = sparsemax.filter(v => v === 0).length;
+            const summaryBox = document.getElementById('sparsemax-summary-box');
+            summaryBox.innerHTML = `
+                <strong>Kết quả phân tích giải tích:</strong> Ngưỡng cắt ngưỡng tính được là $\\tau(z) = \\mathbf{${tau.toFixed(4)}}$. 
+                Số phần tử sống sót là $k^* = \\mathbf{${kStar}}$ phần tử. 
+                Sparsemax đã <strong>triệt tiêu thành công ${zeroCount} trên 5 đặc trưng về đúng số 0 tuyệt đối</strong>! 
+                Trong khi đó, Softmax vẫn chia trọng số dương cho cả 5 đặc trưng, không có bất kỳ số 0 nào.
+            `;
+
+            if (window.renderMathInElement) {
+                renderMathInElement(summaryBox, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", function() {
+                renderAllMath();
+                updateLogits();
+            });
+        } else {
+            renderAllMath();
+            updateLogits();
+        }
+        window.addEventListener('load', function() {
+            renderAllMath();
+            updateLogits();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyên Đề 3: Discriminant Analysis (Trọng Tâm BT2) | CSS229 - UIT</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- KaTeX CSS & JS for Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Custom Modular CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/widgets.css">
+
+  <!-- Immediate Theme Engine (Anti-FOUC) -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <a href="index.html" class="brand-logo" title="Về Trang Chủ Dashboard">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </a>
+        <div class="brand-text">
+          <h1>CSS229: Lý Thuyết & Thuật Toán Học Máy</h1>
+          <span class="course-tag"><i class="fa-solid fa-university"></i> UIT - VNU-HCM | Cao Học & ĐH</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Theme Toggle -->
+      <div class="header-right">
+        <nav class="nav-tabs" aria-label="Course Sections">
+          <a href="index.html" class="nav-tab-btn">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="pca.html" class="nav-tab-btn">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>1. PCA</span>
+            <span class="nav-tab-badge">26 Slide</span>
+          </a>
+          <a href="classification.html" class="nav-tab-btn">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>2. Classification</span>
+            <span class="nav-tab-badge">17 Slide</span>
+          </a>
+          <a href="discriminant.html" class="nav-tab-btn active">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>3. Discriminant (BT2)</span>
+            <span class="nav-tab-badge">58 Slide</span>
+          </a>
+        </nav>
+
+        <!-- Layout Toggle Button (Icon Only: 1 Cột vs 2 Cột) -->
+        <button id="layout-toggle-btn" class="header-icon-btn" title="Chuyển chế độ bố cục: 1 Cột toàn chiều rộng hoặc 2 Cột song song" aria-label="Toggle Layout Mode">
+          <i class="fa-solid fa-table-columns"></i>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" title="Chuyển chế độ Giao diện" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+          <span class="theme-btn-text">Giao diện Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Wrapper -->
+  <div class="layout-wrapper">
+    <!-- Sticky Notion/Word-style Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-search-box">
+        <i class="fa-solid fa-magnifying-glass sidebar-search-icon"></i>
+        <input type="text" id="sidebar-search" class="sidebar-search-input" placeholder="Tìm slide, công thức, QDA, LDA, GNB...">
+      </div>
+
+      <div class="category-filter-chips">
+        <button class="filter-chip active" data-category="all">Tất cả (58)</button>
+        <button class="filter-chip" data-category="Khái niệm nền tảng">Khái niệm</button>
+        <button class="filter-chip" data-category="Biến đổi toán học">Toán học</button>
+        <button class="filter-chip" data-category="Chứng minh định lý">Chứng minh</button>
+        <button class="filter-chip" data-category="Trực giác hình học">Trực giác</button>
+        <button class="filter-chip" data-category="So sánh & Đánh giá">So sánh 1-1</button>
+      </div>
+
+      <ul class="sidebar-slide-list" id="sidebar-slide-list">
+        <!-- Rendered dynamically by app.js -->
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Topic Hero Banner -->
+      <div class="topic-hero">
+        <span class="topic-hero-badge"><i class="fa-solid fa-star text-amber-400"></i> Chuyên Đề Trọng Tâm: Trực Tiếp Cho Bài Tập 2 (BT2)</span>
+        <h2>Discriminant Analysis: Fisher LDA, CDA, QDA & Gaussian Naive Bayes</h2>
+        <p>
+          Bóc tách toàn diện 58 slide bài giảng: Từ bài toán phân rã phương sai ANOVA ($TSS = BSS + WSS$), tỷ số Rayleigh và tiêu chuẩn tối ưu Fisher ($W^{-1}B u = \rho u$), khoảng cách Mahalanobis, tới các hàm phân biệt Gaussian, ma trận đường chéo trong Naive Bayes, và bảng so sánh đánh đổi Bias-Variance để làm trọn vẹn Bài tập 2.
+        </p>
+        <div class="topic-hero-meta">
+          <span><i class="fa-solid fa-file-powerpoint text-amber-400"></i> Nguồn slide: <code>CS2229_Discriminant_Analysis.pdf</code> (58 Slide)</span>
+          <span><i class="fa-solid fa-user-tie text-blue-400"></i> Giảng viên: TS. Lương Ngọc Hoàng (UIT)</span>
+          <span><i class="fa-solid fa-laptop-code text-rose-400"></i> Liên kết trực tiếp: <code>BT2_MSHV.ipynb</code> (GNB, LDA, QDA)</span>
+        </div>
+      </div>
+
+      <!-- Bảng Từ Điển Ký Hiệu 4 Cột Cho Người Học Chậm -->
+      <div class="slide-card" style="margin-bottom: 32px;">
+        <h3 class="slide-card-title" style="margin-bottom: 16px;">
+          <i class="fa-solid fa-book-atlas text-indigo-600"></i>
+          Bảng Từ Điển Ký Hiệu Đối Chiếu 4 Cột (Dành Cho Người Học Chậm)
+        </h3>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:18px;">
+          Toàn bộ các ký hiệu toán học quan trọng của Phân tích Phân biệt được giải nghĩa mộc mạc:
+        </p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.84rem; text-align:left;">
+            <thead>
+              <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1; color:#1e293b;">
+                <th style="padding:10px 14px;">Ký hiệu toán học</th>
+                <th style="padding:10px 14px;">Tên tiếng Anh học thuật</th>
+                <th style="padding:10px 14px;">Tên tiếng Việt chính xác</th>
+                <th style="padding:10px 14px;">Ý nghĩa đời thường dễ hiểu</th>
+              </tr>
+            </thead>
+            <tbody style="divide-y: 1px solid #e2e8f0;">
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$TSS, BSS, WSS$</td>
+                <td style="padding:10px 14px;">Total, Between, Within Sum of Squares</td>
+                <td style="padding:10px 14px;">Tổng bình phương: Toàn phần, Giữa các nhóm, Trong nội bộ nhóm</td>
+                <td style="padding:10px 14px;">TSS: Tổng năng lượng; BSS: Khoảng cách giữa các làng; WSS: Sự lộn xộn trong từng làng.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$V, B, W$</td>
+                <td style="padding:10px 14px;">Total, Between, Within Covariance</td>
+                <td style="padding:10px 14px;">Ma trận hiệp phương sai: Toàn cục, Giữa các nhóm, Trong nội bộ gộp</td>
+                <td style="padding:10px 14px;">Dạng ma trận của bộ ba trên (sau khi chia bậc tự do $n-1$). $V = B + W$.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$\frac{u^T B u}{u^T W u}$</td>
+                <td style="padding:10px 14px;">Rayleigh Quotient / Fisher Criterion</td>
+                <td style="padding:10px 14px;">Tỷ số Rayleigh / Tiêu chuẩn Fisher</td>
+                <td style="padding:10px 14px;">Tỷ số Tín hiệu trên Nhiễu (Signal-to-Noise Ratio). Càng to phân tách càng đẹp!</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$W^{-1} B u = \rho u$</td>
+                <td style="padding:10px 14px;">Generalized Eigenvalue Problem</td>
+                <td style="padding:10px 14px;">Bài toán trị riêng tổng quát Fisher</td>
+                <td style="padding:10px 14px;">Công thức vàng tìm hướng chiếu tốt nhất của Fisher Linear Discriminant.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$d_W^2(x, g_k)$</td>
+                <td style="padding:10px 14px;">Squared Mahalanobis Distance</td>
+                <td style="padding:10px 14px;">Khoảng cách Mahalanobis bình phương</td>
+                <td style="padding:10px 14px;">Đo khoảng cách tới tâm có tính đến độ co dãn elip và góc nghiêng của cụm.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$\delta_k(x)$</td>
+                <td style="padding:10px 14px;">Discriminant Function</td>
+                <td style="padding:10px 14px;">Hàm phân biệt của lớp $k$</td>
+                <td style="padding:10px 14px;">Bảng điểm số chấm cho mẫu $x$ đối với lớp $k$. Lớp nào điểm cao nhất thì chọn!</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">QDA</td>
+                <td style="padding:10px 14px;">Quadratic Discriminant Analysis</td>
+                <td style="padding:10px 14px;">Phân tích phân biệt bậc hai</td>
+                <td style="padding:10px 14px;">Mỗi lớp có $\Sigma_k$ riêng $\implies$ Đường biên cong uốn lượn (parabol, hyperbol).</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">LDA</td>
+                <td style="padding:10px 14px;">Linear Discriminant Analysis</td>
+                <td style="padding:10px 14px;">Phân tích phân biệt tuyến tính</td>
+                <td style="padding:10px 14px;">Tất cả các lớp dùng chung $\Sigma$ $\implies$ Đường biên thẳng tắp (siêu phẳng).</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">Gaussian Naive Bayes</td>
+                <td style="padding:10px 14px;">Gaussian Naive Bayes</td>
+                <td style="padding:10px 14px;">Bayes ngây thơ Gaussian</td>
+                <td style="padding:10px 14px;">$\Sigma_k$ đường chéo $\implies$ Các elip luôn đứng thẳng song song trục tọa độ.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Widget 2: Fisher vs PCA -->
+      <div id="fisher-widget-container" class="widget-container"></div>
+
+      <!-- Interactive Widget 3: GNB vs LDA vs QDA Simulator (Directly for BT2) -->
+      <div id="bayes-widget-container" class="widget-container"></div>
+
+      <!-- Slides Container (Dynamic Cards 1 to 58) -->
+      <div id="slides-container">
+        <!-- Rendered by app.js from data/discriminant-data.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    window.PAGE_TOPIC = "discriminant";
+  </script>
+  <script src="data/discriminant-data.js"></script>
+  <script src="js/katex-config.js"></script>
+  <script src="js/slide-modal.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.AppWidgets.initFisherLDAWidget("fisher-widget-container");
+      window.AppWidgets.initBayesDecisionWidget("bayes-widget-container");
+    });
+  </script>
+</body>
+</html>

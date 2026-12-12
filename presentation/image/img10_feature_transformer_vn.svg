@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="420" fill="#FFFFFF"/>
+
+  <!-- Top badge -->
+  <rect x="380" y="14" width="360" height="40" rx="20" fill="#1E3A8A"/>
+  <text x="560" y="39" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">Feature Transformer f_i (4 khối FC–BN–GLU)</text>
+
+  <!-- Input arrow -->
+  <text x="48" y="142" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">Đầu vào</text>
+  <text x="48" y="160" text-anchor="middle" fill="#475569" font-size="12.5">M[i] ⊙ f</text>
+  <path d="M 48 172 L 48 192 L 96 192" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrDark)"/>
+
+  <!-- Shared block container -->
+  <rect x="104" y="74" width="444" height="236" rx="14" fill="#FFFBEB" stroke="#B45309" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="326" y="100" text-anchor="middle" fill="#B45309" font-size="15" font-weight="700">Dùng chung qua các bước (Shared)</text>
+  <text x="326" y="118" text-anchor="middle" fill="#92400E" font-size="12">Trích xuất đặc trưng tổng quát — tiết kiệm tham số</text>
+
+  <!-- Shared Block 1 -->
+  <rect x="122" y="156" width="52" height="72" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="148" y="197" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">FC</text>
+  <path d="M 174 192 L 188 192" stroke="#334155" stroke-width="2" marker-end="url(#arrDark)"/>
+  <rect x="192" y="156" width="52" height="72" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+  <text x="218" y="197" text-anchor="middle" fill="#166534" font-size="13.5" font-weight="700">BN</text>
+  <path d="M 244 192 L 258 192" stroke="#334155" stroke-width="2" marker-end="url(#arrDark)"/>
+  <rect x="262" y="156" width="56" height="72" rx="6" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8"/>
+  <text x="290" y="197" text-anchor="middle" fill="#9D174D" font-size="13.5" font-weight="700">GLU</text>
+
+  <!-- Arrow to Shared Block 2 -->
+  <path d="M 318 192 L 340 192" stroke="#334155" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- Shared Block 2 -->
+  <rect x="344" y="156" width="46" height="72" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="367" y="197" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">FC</text>
+  <rect x="396" y="156" width="46" height="72" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+  <text x="419" y="197" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">BN</text>
+  <rect x="448" y="156" width="50" height="72" rx="6" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8"/>
+  <text x="473" y="197" text-anchor="middle" fill="#9D174D" font-size="13" font-weight="700">GLU</text>
+
+  <!-- Residual skip 1 -->
+  <path d="M 329 192 L 329 266 L 520 266 L 520 212" fill="none" stroke="#B45309" stroke-width="2" marker-end="url(#arrAmber)"/>
+  <path d="M 498 192 L 505 192" stroke="#334155" stroke-width="2"/>
+  <circle cx="520" cy="192" r="14" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+  <text x="520" y="197" text-anchor="middle" fill="#B45309" font-size="16" font-weight="700">+</text>
+  <text x="424" y="290" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="600">Nhân √0.5 (ổn định phương sai)</text>
+
+  <!-- Connector between Shared & Step-dependent -->
+  <path d="M 534 192 L 570 192" stroke="#334155" stroke-width="2.4" marker-end="url(#arrDark)"/>
+
+  <!-- Decision step dependent container -->
+  <rect x="578" y="74" width="452" height="236" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="804" y="100" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="700">Riêng từng bước (Decision step dependent)</text>
+  <text x="804" y="118" text-anchor="middle" fill="#115E59" font-size="12">Chuyên biệt hóa cho bước quyết định thứ i</text>
+
+  <!-- Step Block 3 -->
+  <rect x="596" y="156" width="46" height="72" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.8"/>
+  <text x="619" y="197" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">FC</text>
+  <rect x="648" y="156" width="46" height="72" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+  <text x="671" y="197" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">BN</text>
+  <rect x="700" y="156" width="50" height="72" rx="6" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8"/>
+  <text x="725" y="197" text-anchor="middle" fill="#9D174D" font-size="13" font-weight="700">GLU</text>
+
+  <!-- Residual skip 2 -->
+  <path d="M 586 192 L 586 266 L 774 266 L 774 212" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arrTeal)"/>
+  <path d="M 750 192 L 759 192" stroke="#334155" stroke-width="2"/>
+  <circle cx="774" cy="192" r="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <text x="774" y="197" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">+</text>
+
+  <path d="M 788 192 L 806 192" stroke="#334155" stroke-width="2" marker-end="url(#arrDark)"/>
+
+  <!-- Step Block 4 -->
+  <rect x="812" y="156" width="46" height="72" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.8"/>
+  <text x="835" y="197" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">FC</text>
+  <rect x="864" y="156" width="46" height="72" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+  <text x="887" y="197" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">BN</text>
+  <rect x="916" y="156" width="50" height="72" rx="6" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8"/>
+  <text x="941" y="197" text-anchor="middle" fill="#9D174D" font-size="13" font-weight="700">GLU</text>
+
+  <!-- Residual skip 3 -->
+  <path d="M 800 192 L 800 266 L 992 266 L 992 212" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arrTeal)"/>
+  <path d="M 966 192 L 977 192" stroke="#334155" stroke-width="2"/>
+  <circle cx="992" cy="192" r="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <text x="992" y="197" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">+</text>
+  <text x="884" y="290" text-anchor="middle" fill="#115E59" font-size="11.5" font-weight="600">Kết nối dư (Residual) × √0.5 ở mỗi khối</text>
+
+  <!-- Output arrow -->
+  <path d="M 1006 192 L 1054 192" stroke="#334155" stroke-width="2.4" marker-end="url(#arrDark)"/>
+  <text x="1082" y="176" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">Split</text>
+  <text x="1082" y="196" text-anchor="middle" fill="#D97706" font-size="13" font-weight="700">d[i]</text>
+  <text x="1082" y="214" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">a[i]</text>
+
+  <!-- Bottom summary -->
+  <rect x="104" y="334" width="926" height="64" rx="12" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.8"/>
+  <text x="567" y="362" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">Vai trò tương đương trong Cây quyết định: Học các ngưỡng chia mềm khả vi trên cột đã chọn</text>
+  <text x="567" y="384" text-anchor="middle" fill="#475569" font-size="13">Đầu ra tách làm 2 nhánh: d[i] đóng góp vào dự đoán cuối, a[i] truyền ngữ cảnh sang bước i + 1</text>
+</svg>

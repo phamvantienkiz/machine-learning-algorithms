@@ -1,0 +1,528 @@
+/* ==========================================================================
+   VIDEO-MONITOR.CSS — 16:9 HIGH-FIDELITY ANIMATION MONITOR
+   Course: CS2229 - UIT VNUHCM | Academic Year 2026
+   Style: Studio Video Monitor & Continuous Architectural Simulation Engine
+   ========================================================================== */
+
+/* -------------------------------------------------------------
+   1. MAIN MONITOR FRAME & 16:9 ASPECT CONTAINER
+   ------------------------------------------------------------- */
+.video-monitor-section {
+    margin: 40px 0 60px;
+}
+
+.video-monitor-card {
+    background: #080D1A;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.08);
+    overflow: hidden;
+    position: relative;
+    color: #F1F5F9;
+    font-family: var(--font-sans);
+}
+
+/* Studio Bezel Top Header */
+.monitor-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0E1626;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.monitor-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.monitor-rec-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #EF4444;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+}
+
+.monitor-rec-dot {
+    width: 8px;
+    height: 8px;
+    background: #EF4444;
+    border-radius: 50%;
+    animation: recPulse 1.5s infinite;
+}
+
+@keyframes recPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.85); }
+}
+
+.monitor-scene-title-badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: #38BDF8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.monitor-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #94A3B8;
+}
+
+.monitor-badge-tag {
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+}
+
+/* 16:9 VIEWPORT STAGE - CLEAN WHITEBOARD / CAD MONITOR */
+.monitor-viewport-16-9 {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0B0F19;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Engineering Technical Grid (Ultra-clean, zero CRT blur) */
+.monitor-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.monitor-scanline {
+    display: none; /* Removed for clean, readable whiteboard look */
+}
+
+/* Canvas & SVG Layers */
+.monitor-canvas-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+}
+
+.monitor-svg-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+}
+
+/* HUD Overlay Elements */
+.monitor-hud-telemetry {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    z-index: 10;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.85);
+    background: rgba(11, 15, 23, 0.75);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    line-height: 1.5;
+}
+
+.monitor-hud-telemetry span.highlight {
+    color: #38BDF8;
+    font-weight: 700;
+}
+
+.monitor-hud-energy {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    z-index: 10;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: rgba(11, 15, 23, 0.75);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.energy-bar-wrap {
+    width: 60px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.energy-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #10B981, #38BDF8);
+    transition: width 0.3s ease, background 0.3s ease;
+}
+
+/* -------------------------------------------------------------
+   2. SUBTITLE DISPLAY (CLOSED CAPTIONS)
+   ------------------------------------------------------------- */
+.monitor-subtitles-bar {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 36px);
+    max-width: 900px;
+    background: rgba(11, 15, 25, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-align: left;
+    color: #F8FAFC;
+    font-size: clamp(0.85rem, 1.35vw, 0.96rem);
+    line-height: 1.6;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+    z-index: 20;
+    backdrop-filter: blur(12px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.monitor-subtitles-bar.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 15px);
+}
+
+.sub-scene-tag {
+    color: #F59E0B;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 8px;
+    display: inline-block;
+    padding: 2px 6px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 4px;
+}
+
+.sub-text-content {
+    display: inline;
+}
+
+.sub-text-content strong {
+    color: #38BDF8;
+}
+
+/* 3Blue1Brown Style Neural Node and Synapse Classes */
+.neural-node {
+    transition: all 0.25s ease;
+}
+.synapse-line {
+    transition: stroke 0.3s ease, stroke-width 0.3s ease;
+}
+.pulse-glow {
+    animation: pulse3B1B 2s infinite ease-in-out;
+}
+@keyframes pulse3B1B {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.5)); }
+    50% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.9)); }
+}
+
+/* -------------------------------------------------------------
+   3. VIDEO CONTROLLER DECK & TIMELINE SCRUBBER
+   ------------------------------------------------------------- */
+.monitor-controls-deck {
+    background: #0B111E;
+    padding: 12px 18px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Timeline & Scrubber */
+.timeline-scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.timeline-slider-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.timeline-range-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #1E293B;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    transition: height 0.15s ease;
+}
+
+.timeline-range-slider:hover {
+    height: 9px;
+}
+
+.timeline-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #38BDF8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.timeline-range-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+}
+
+.timeline-time-display {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #94A3B8;
+    min-width: 95px;
+    text-align: right;
+}
+
+/* Main Buttons Row */
+.monitor-buttons-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.player-main-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-ctrl-btn {
+    background: #192336;
+    color: #E2E8F0;
+    border: 1px solid #2B3A55;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.player-ctrl-btn:hover {
+    background: #23324C;
+    border-color: #38BDF8;
+    color: #FFFFFF;
+}
+
+.player-ctrl-btn.btn-play-pause {
+    background: #0284C7;
+    border-color: #38BDF8;
+    color: #FFFFFF;
+    padding: 7px 18px;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+}
+
+.player-ctrl-btn.btn-play-pause:hover {
+    background: #0369A1;
+}
+
+/* Chapter Jump Pills */
+.scene-jump-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0;
+}
+
+.scene-pill-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94A3B8;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.scene-pill-btn:hover {
+    background: rgba(56, 189, 248, 0.15);
+    color: #E2E8F0;
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+.scene-pill-btn.active {
+    background: #38BDF8;
+    color: #080D1A;
+    font-weight: 700;
+    border-color: #38BDF8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+
+/* Speed & Tool Controls */
+.player-aux-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.speed-select-btn {
+    background: #192336;
+    border: 1px solid #2B3A55;
+    color: #94A3B8;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.speed-select-btn:hover {
+    color: #FFFFFF;
+    border-color: #38BDF8;
+}
+
+.aux-icon-btn {
+    background: #192336;
+    border: 1px solid #2B3A55;
+    color: #94A3B8;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.aux-icon-btn:hover, .aux-icon-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38BDF8;
+    color: #38BDF8;
+}
+
+/* -------------------------------------------------------------
+   4. SVG DIAGRAM STYLES INSIDE 16:9 VIEWPORT
+   ------------------------------------------------------------- */
+.node-box {
+    transition: transform 0.2s ease, filter 0.2s ease;
+    cursor: pointer;
+}
+
+.node-box:hover {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+}
+
+.flow-cable {
+    stroke-dasharray: 6 6;
+    animation: cablePulse 1.2s linear infinite;
+}
+
+@keyframes cablePulse {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+}
+
+.signal-packet {
+    fill: #38BDF8;
+    filter: drop-shadow(0 0 6px #38BDF8);
+}
+
+.gate-highlight {
+    animation: gateGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes gateGlow {
+    from { filter: drop-shadow(0 0 4px #A855F7); }
+    to { filter: drop-shadow(0 0 14px #A855F7); }
+}
+
+/* Fullscreen Mode Optimization */
+.video-monitor-card:fullscreen {
+    border-radius: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #000000;
+}
+
+.video-monitor-card:fullscreen .monitor-viewport-16-9 {
+    max-height: calc(100vh - 120px);
+}
+
+/* Responsive Optimization */
+@media (max-width: 768px) {
+    .monitor-buttons-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .player-main-btns, .player-aux-btns {
+        justify-content: center;
+    }
+    .scene-jump-pills {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
+    .monitor-subtitles-bar {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+        bottom: 6px;
+        width: calc(100% - 16px);
+    }
+    .monitor-hud-telemetry, .monitor-hud-energy {
+        font-size: 0.65rem;
+        padding: 4px 8px;
+    }
+}
+

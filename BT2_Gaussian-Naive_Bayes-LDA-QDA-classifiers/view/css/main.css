@@ -1,0 +1,484 @@
+/* ==========================================================================
+   MAIN.CSS - Base Design System, Typography & Layout
+   Course: CSS229 - Machine Learning Theory & Algorithms (UIT)
+   Style: Soft Clean Cards, Full-Width Notion/Word-style Sidebar
+   ========================================================================== */
+
+:root {
+  /* Colors */
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --text-inverse: #ffffff;
+
+  /* Brand Accents */
+  --primary: #4338ca;         /* Deep Indigo */
+  --primary-light: #e0e7ff;
+  --primary-hover: #3730a3;
+  --accent-emerald: #059669;  /* Emerald for intuition */
+  --accent-emerald-light: #ecfdf5;
+  --accent-amber: #d97706;    /* Amber for alerts */
+  --accent-amber-light: #fffbeb;
+  --accent-rose: #e11d48;     /* Rose for critical math */
+  --accent-rose-light: #fff1f2;
+  --accent-blue: #0284c7;     /* Sky blue for technical details */
+  --accent-blue-light: #f0f9ff;
+
+  /* Card & Shadow Tokens (Soft Clean Cards Standard) */
+  --border-card: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+
+  /* Layout dimensions */
+  --sidebar-width: 320px;
+  --header-height: 72px;
+  --transition-normal: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   BỘ MÀU DARK MODE ĐỘC LẬP THỦ CÔNG (CUSTOM DEDICATED DARK PALETTE)
+   Chuẩn mực Deep Obsidian / Slate tối ưu cho học tập kéo dài, độ tương phản cao
+   ========================================================================== */
+html[data-theme="dark"] {
+  /* Nền và Bề mặt */
+  --bg-app: #080c16;          /* Nền không gian sâu */
+  --bg-card: #0f172a;         /* Nền thẻ slate-900 sang trọng */
+  --bg-sidebar: #0b1120;      /* Nền sidebar phân tách rõ rệt */
+
+  /* Văn bản (High Contrast, Dịu mắt chuẩn WCAG AAA) */
+  --text-main: #f8fafc;       /* Trắng tinh khiết cho tiêu đề và công thức KaTeX */
+  --text-muted: #cbd5e1;      /* Xám bạc dễ đọc cho đoạn văn dài */
+  --text-light: #94a3b8;      /* Xám trung tính cho ghi chú phụ */
+  --text-inverse: #080c16;
+
+  /* Điểm nhấn & Thương hiệu (Dạ quang Luminous trên nền tối) */
+  --primary: #818cf8;         /* Indigo sáng */
+  --primary-light: rgba(99, 102, 241, 0.22);
+  --primary-hover: #a5b4fc;
+  --accent-emerald: #34d399;  /* Emerald dạ quang cho trực giác */
+  --accent-emerald-light: rgba(16, 185, 129, 0.18);
+  --accent-amber: #fbbf24;    /* Amber ấm cho cảnh báo */
+  --accent-amber-light: rgba(245, 158, 11, 0.18);
+  --accent-rose: #fb7185;     /* Rose cho các biến đổi toán cốt lõi */
+  --accent-rose-light: rgba(244, 63, 94, 0.18);
+  --accent-blue: #38bdf8;     /* Sky blue cho giải thích kỹ thuật */
+  --accent-blue-light: rgba(56, 189, 248, 0.18);
+
+  /* Viền và Đổ bóng mềm mại trong không gian tối */
+  --border-card: #1e293b;
+  --border-subtle: #162033;
+  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 4px 10px -2px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 25px 60px -12px rgba(0, 0, 0, 0.9);
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-app);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden; /* Cấm triệt để cuộn ngang cấp trang */
+}
+
+body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  padding-top: var(--header-height);
+  box-sizing: border-box;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Top Progress Bar */
+#reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
+  width: 0%;
+  z-index: 10001;
+  transition: width 0.1s linear;
+}
+
+/* App Header: Cố định vĩnh viễn ở đỉnh màn hình (Rock-solid Fixed Header) */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-card);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.header-container {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #4f46e5, #3b82f6);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.brand-text h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.brand-text .course-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4f46e5;
+  background: #eef2ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 2px;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.nav-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--transition-normal);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-tab-btn:hover {
+  color: var(--text-main);
+}
+
+.nav-tab-btn.active {
+  background: var(--bg-card);
+  color: #4f46e5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.nav-tab-badge {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.nav-tab-btn.active .nav-tab-badge {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+/* Layout Core (Sidebar + Full Width Content) */
+.layout-wrapper {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+/* Sidebar: Cố định vĩnh viễn bên trái màn hình khi lướt (Rock-solid Fixed Sidebar) */
+.sidebar {
+  width: var(--sidebar-width);
+  height: calc(100vh - var(--header-height));
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  z-index: 90;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-card);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Main Content: Khi nằm trong layout-wrapper thì chừa lề trái đúng bằng độ rộng sidebar */
+.layout-wrapper .main-content {
+  flex: 1 1 0%;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  max-width: calc(100% - var(--sidebar-width));
+  padding: 32px 36px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* Khi không nằm trong layout-wrapper (như dashboard index.html) */
+.main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 32px 40px;
+  box-sizing: border-box;
+}
+
+/* Header Right Section & Theme Toggle Button */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: #f1f5f9;
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  white-space: nowrap;
+}
+
+.theme-toggle-btn:hover {
+  background: #e2e8f0;
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+.theme-toggle-btn i {
+  font-size: 0.9rem;
+  color: #4338ca;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle-btn:hover i {
+  transform: rotate(15deg);
+}
+
+/* Header Icon-Only Button (Compact Round Button for Layout Toggle) */
+.header-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: #f1f5f9;
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  flex-shrink: 0;
+}
+
+.header-icon-btn:hover {
+  background: #e2e8f0;
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.header-icon-btn i {
+  color: #4338ca;
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES CHO MAIN LAYOUT
+   ========================================================================== */
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #080c16;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #1e293b;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+html[data-theme="dark"] .app-header {
+  background: rgba(11, 17, 32, 0.88);
+  border-bottom-color: var(--border-card);
+}
+
+html[data-theme="dark"] .brand-text .course-tag {
+  background: #18223c;
+  color: #a5b4fc;
+}
+
+html[data-theme="dark"] .nav-tabs {
+  background: #111a2e;
+}
+
+html[data-theme="dark"] .nav-tab-btn {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .nav-tab-btn:hover {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .nav-tab-btn.active {
+  background: #1e293b;
+  color: #a5b4fc;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .nav-tab-badge {
+  background: #182238;
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .nav-tab-btn.active .nav-tab-badge {
+  background: rgba(99, 102, 241, 0.3);
+  color: #c7d2fe;
+}
+
+html[data-theme="dark"] .theme-toggle-btn {
+  background: #151f35;
+  border-color: #24324f;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .theme-toggle-btn:hover {
+  background: #1e2d4d;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .theme-toggle-btn i {
+  color: #fbbf24; /* Mặt trời vàng rực rỡ */
+}
+
+html[data-theme="dark"] .header-icon-btn {
+  background: #151f35;
+  border-color: #24324f;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .header-icon-btn:hover {
+  background: #1e2d4d;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .header-icon-btn i {
+  color: #818cf8;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .layout-wrapper {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border-card);
+    padding: 16px;
+  }
+  .layout-wrapper .main-content,
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 16px;
+  }
+  .nav-tabs {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,188 @@
+/* ==========================================================================
+   DESIGN-SYSTEM.CSS — TOKENS, THEMES & TYPOGRAPHY
+   Course: CS2229 - UIT VNUHCM | Academic Year 2026
+   Style: Soft Clean Cards with Dual Theme (Light & Dark)
+   ========================================================================== */
+
+/* -------------------------------------------------------------
+   1. NEUTRAL PALETTE — LIGHT THEME (DEFAULT)
+   ------------------------------------------------------------- */
+:root, html[data-theme="light"] {
+    --bg-page: #F5F5F7;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F4F4F6;
+    --bg-subtle-hover: #ECECEF;
+    --bg-sidebar: #FAFAFB;
+    --border-hairline: #EFEFF2;
+    --border-card: #E9E9EE;
+    --border-subtle: #D8D8DF;
+    
+    --text-primary: #0B0B0F;
+    --text-secondary: #585864;
+    --text-tertiary: #8C8C99;
+    --ink: #111114;
+    --ink-text: #FFFFFF;
+
+    /* Semantic Callouts (Light) */
+    --callout-def-border: #2563EB;
+    --callout-def-bg: #EFF6FF;
+    --callout-def-text: #1E3A8A;
+
+    --callout-intuition-border: #059669;
+    --callout-intuition-bg: #ECFDF5;
+    --callout-intuition-text: #064E3B;
+
+    --callout-tip-border: #7C3AED;
+    --callout-tip-bg: #F5F3FF;
+    --callout-tip-text: #4C1D95;
+
+    --callout-warn-border: #DC2626;
+    --callout-warn-bg: #FEF2F2;
+    --callout-warn-text: #991B1B;
+
+    --callout-theorem-border: #4338CA;
+    --callout-theorem-bg: #EEF2FF;
+    --callout-theorem-text: #312E81;
+
+    --shadow-card: 0 1px 2px rgba(16, 16, 24, 0.04), 0 8px 24px rgba(16, 16, 24, 0.06);
+    --shadow-control: 0 1px 2px rgba(16, 16, 24, 0.08), 0 0 0 1px rgba(16, 16, 24, 0.04);
+    --shadow-primary: 0 6px 16px rgba(16, 16, 24, 0.22);
+    --shadow-hover: 0 12px 32px rgba(16, 16, 24, 0.12);
+
+    /* 3D Canvas Light Background */
+    --canvas-3d-bg: #F1F5F9;
+}
+
+/* -------------------------------------------------------------
+   2. DARK THEME TOKENS (html[data-theme="dark"])
+   ------------------------------------------------------------- */
+html[data-theme="dark"] {
+    --bg-page: #0B0F17;
+    --bg-card: #131B29;
+    --bg-subtle: #192336;
+    --bg-subtle-hover: #223049;
+    --bg-sidebar: #0E1420;
+    --border-hairline: #1C293D;
+    --border-card: #22324B;
+    --border-subtle: #2A3C59;
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #64748B;
+    --ink: #38BDF8;
+    --ink-text: #0B0F17;
+
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.55);
+    --shadow-control: 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-primary: 0 6px 20px rgba(56, 189, 248, 0.35);
+    --shadow-hover: 0 14px 40px rgba(0, 0, 0, 0.7);
+
+    /* Callouts in Dark Theme */
+    --callout-def-border: #3B82F6;
+    --callout-def-bg: rgba(37, 99, 235, 0.16);
+    --callout-def-text: #93C5FD;
+
+    --callout-intuition-border: #10B981;
+    --callout-intuition-bg: rgba(5, 150, 105, 0.16);
+    --callout-intuition-text: #6EE7B7;
+
+    --callout-tip-border: #A855F7;
+    --callout-tip-bg: rgba(124, 58, 237, 0.16);
+    --callout-tip-text: #D8B4FE;
+
+    --callout-warn-border: #EF4444;
+    --callout-warn-bg: rgba(220, 38, 38, 0.16);
+    --callout-warn-text: #FCA5A5;
+
+    --callout-theorem-border: #6366F1;
+    --callout-theorem-bg: rgba(67, 56, 202, 0.16);
+    --callout-theorem-text: #A5B4FC;
+
+    /* 3D Canvas Dark Background */
+    --canvas-3d-bg: #080D1A;
+}
+
+/* -------------------------------------------------------------
+   3. DATA-DRIVEN PALETTE (Charts, Status, Mathematical Modules)
+   ------------------------------------------------------------- */
+:root {
+    --data-1: #1F5FFF;   /* Blue: Feature Transformer / Input Flow */
+    --data-2: #B13BF0;   /* Purple: Attentive Transformer / Mask M[i] */
+    --data-3: #FF8A1F;   /* Orange: Prior Scale P[i] / Sparsity lambda */
+    --data-4: #1FA63A;   /* Green: Decision Output d[i] / Ground Truth */
+    --data-alert: #E5483D;/* Red: Reconstruction Error / Missing Mask S */
+    --data-cyan: #06B6D4; /* Cyan: Shared Layers */
+
+    /* Radii */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 28px;    /* Mandatory Card Radius */
+    --radius-full: 999px;
+
+    /* Typography & Spacing Tokens */
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    --sidebar-width: 290px;
+    --topbar-height: 60px;
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* -------------------------------------------------------------
+   4. BASE RESETS & UNIFORM THEME TRANSITIONS
+   ------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    line-height: 1.78;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color var(--transition-smooth), color var(--transition-smooth);
+}
+
+/* Tabular numbers for clean numeric layout */
+.num, .math-num, table td {
+    font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* Inputs in Dark Mode */
+input, select, textarea {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-card);
+}
+input::placeholder {
+    color: var(--text-tertiary);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--text-tertiary);
+    border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}

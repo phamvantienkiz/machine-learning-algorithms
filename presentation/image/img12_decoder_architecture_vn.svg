@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="480" fill="#FFFFFF"/>
+
+  <!-- Top input & encoder -->
+  <rect x="130" y="18" width="260" height="52" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="260" y="42" text-anchor="middle" fill="#92400E" font-size="14.5" font-weight="700">Đầu vào bị che (Masked input)</text>
+  <text x="260" y="60" text-anchor="middle" fill="#B45309" font-size="12">Che ngẫu nhiên một số ô với xác suất p</text>
+
+  <path d="M 390 44 L 444 44" stroke="#334155" stroke-width="2.2" marker-end="url(#arrDark)"/>
+
+  <rect x="452" y="18" width="240" height="52" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="572" y="42" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">TabNet Encoder</text>
+  <text x="572" y="60" text-anchor="middle" fill="#475569" font-size="12">Mã hóa phần đặc trưng còn lại</text>
+
+  <path d="M 572 70 L 572 108" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+
+  <!-- Decoder container -->
+  <rect x="70" y="114" width="900" height="278" rx="16" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+  <rect x="380" y="96" width="280" height="34" rx="17" fill="#0F766E"/>
+  <text x="520" y="118" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">TabNet Decoder (Tái tạo từng bước)</text>
+
+  <!-- Encoded representation bar -->
+  <rect x="250" y="144" width="540" height="36" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <text x="520" y="167" text-anchor="middle" fill="#0F766E" font-size="14" font-weight="700">Biểu diễn đã mã hóa (Encoded representation)</text>
+
+  <!-- Distribution lines -->
+  <line x1="250" y1="180" x2="250" y2="204" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <line x1="520" y1="180" x2="520" y2="204" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+  <!-- Step 1 -->
+  <rect x="145" y="210" width="210" height="114" rx="12" fill="#FFFFFF" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="250" y="230" text-anchor="middle" fill="#2B549F" font-size="13.5" font-weight="700">Bước 1 (Step 1)</text>
+  <rect x="165" y="240" width="170" height="34" rx="6" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="250" y="262" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">Feature Transformer</text>
+  <rect x="195" y="284" width="110" height="30" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="250" y="304" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">FC</text>
+
+  <!-- Step 2 -->
+  <rect x="415" y="210" width="210" height="114" rx="12" fill="#FFFFFF" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="520" y="230" text-anchor="middle" fill="#2B549F" font-size="13.5" font-weight="700">Bước 2 (Step 2)</text>
+  <rect x="435" y="240" width="170" height="34" rx="6" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="520" y="262" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">Feature Transformer</text>
+  <rect x="465" y="284" width="110" height="30" rx="6" fill="#DBEAFE" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="520" y="304" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">FC</text>
+
+  <!-- Ellipsis -->
+  <text x="675" y="272" text-anchor="middle" fill="#0F766E" font-size="24" font-weight="700">• • •</text>
+
+  <!-- Sum node & Reconstructed output -->
+  <path d="M 250 314 L 250 356 L 496 356" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrDark)"/>
+  <path d="M 520 314 L 520 334" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrDark)"/>
+  <circle cx="520" cy="356" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="520" y="362" text-anchor="middle" fill="#0F766E" font-size="18" font-weight="700">+</text>
+
+  <path d="M 536 356 L 714 356" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <rect x="722" y="330" width="224" height="50" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <text x="834" y="352" text-anchor="middle" fill="#0F766E" font-size="14" font-weight="700">Đặc trưng tái tạo (f̂)</text>
+  <text x="834" y="370" text-anchor="middle" fill="#047857" font-size="12">Tính L_recon trên các ô bị che</text>
+
+  <!-- Bottom note -->
+  <rect x="130" y="408" width="780" height="54" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.6"/>
+  <text x="520" y="432" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">Cộng dồn đầu ra các bước để khôi phục giá trị bị che — không cần nhãn dữ liệu</text>
+  <text x="520" y="451" text-anchor="middle" fill="#475569" font-size="12.5">Sau khi tiền huấn luyện, Decoder được bỏ đi và chỉ giữ lại Encoder để tinh chỉnh cho bài toán có nhãn</text>
+</svg>

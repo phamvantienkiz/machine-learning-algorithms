@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khảo Sát & Trực Quan Hóa Bài Giảng: PCA, Classification & Discriminant Analysis | CSS229 - UIT</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- KaTeX CSS & JS for Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Custom Modular CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/widgets.css">
+
+  <!-- Immediate Theme Engine (Anti-FOUC) -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Top Reading Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h1>CSS229: Lý Thuyết & Thuật Toán Học Máy</h1>
+          <span class="course-tag"><i class="fa-solid fa-university"></i> UIT - VNU-HCM | Cao Học & ĐH</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Theme Toggle -->
+      <div class="header-right">
+        <nav class="nav-tabs" aria-label="Course Sections">
+          <a href="index.html" class="nav-tab-btn active">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="pca.html" class="nav-tab-btn">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>1. PCA</span>
+            <span class="nav-tab-badge">26 Slide</span>
+          </a>
+          <a href="classification.html" class="nav-tab-btn">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>2. Classification</span>
+            <span class="nav-tab-badge">17 Slide</span>
+          </a>
+          <a href="discriminant.html" class="nav-tab-btn">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>3. Discriminant (BT2)</span>
+            <span class="nav-tab-badge">58 Slide</span>
+          </a>
+        </nav>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" title="Chuyển chế độ Giao diện" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+          <span class="theme-btn-text">Giao diện Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="main-content" style="max-width: 1400px; padding: 40px 24px;">
+    
+    <!-- Hero Banner -->
+    <div class="topic-hero" style="margin-bottom: 40px;">
+      <span class="topic-hero-badge"><i class="fa-solid fa-chalkboard-user"></i> Cổng Học Tập & Visualizer Bài Giảng Tương Tác Cao Cấp</span>
+      <h2>Khảo Sát Toàn Diện: PCA, Classification & Discriminant Analysis</h2>
+      <p>
+        Hệ thống trực quan hóa chi tiết 101 slide bài giảng chính khóa môn CSS229 (UIT). Được biên soạn theo phương pháp sư phạm <strong>"Dành Cho Người Học Chậm"</strong>: Trực giác đời thường trước — Ký hiệu toán học sau — Bóc tách biến đổi toán học step-by-step — Bảng đối chiếu 1-1 — Widget tương tác 2D mô phỏng thời gian thực.
+      </p>
+      <div class="topic-hero-meta">
+        <span><i class="fa-solid fa-book-open text-blue-400"></i> Tổng số: 101 Slide nguyên bản</span>
+        <span><i class="fa-solid fa-cubes text-emerald-400"></i> 3 Widget mô phỏng thời gian thực</span>
+        <span><i class="fa-solid fa-certificate text-amber-400"></i> Chuẩn bị toàn diện cho Bài Tập 2 (BT2: GNB - LDA - QDA)</span>
+      </div>
+    </div>
+
+    <!-- 3 Core Modules Navigation Cards (Soft Clean Cards) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px; margin-bottom: 48px;">
+      
+      <!-- Module 1 Card: PCA -->
+      <div class="slide-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <span class="slide-index-pill" style="background: #eef2ff; color: #4f46e5;">Chuyên Đề 01</span>
+            <span class="slide-category-pill">26 Slides</span>
+          </div>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">
+            Principal Component Analysis (PCA)
+          </h3>
+          <p style="font-size: 0.88rem; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+            Giảm số chiều dữ liệu không giám sát. Bắt đầu từ trực giác chiếc cốc sứ 3D, phép chiếu trực giao, định lý Huygens về mô-men quán tính, đến bài toán tối ưu Lagrange và phân rã trị riêng ma trận hiệp phương sai $S v = \lambda v$.
+          </p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 20px; font-size: 0.82rem; color: #334155;">
+            <i class="fa-solid fa-key text-indigo-600"></i> <strong>Toán cốt lõi:</strong> Nhân tử Lagrange, Trị riêng $\lambda_k = \text{Var}(z_k)$, Chéo hóa $S = V \Lambda V^T$.
+          </div>
+        </div>
+        <a href="pca.html" class="btn-action-primary" style="text-decoration: none;">
+          <span>Vào Học Chuyên Đề PCA</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Module 2 Card: Classification -->
+      <div class="slide-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <span class="slide-index-pill" style="background: #ecfdf5; color: #059669; border-color: #a7f3d0;">Chuyên Đề 02</span>
+            <span class="slide-category-pill">17 Slides</span>
+          </div>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">
+            Classification & Bayes Decision Theory
+          </h3>
+          <p style="font-size: 0.88rem; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+            Nền tảng xác suất của học có giám sát. Ví dụ thẩm định hồ sơ tín dụng ngân hàng, không gian đặc trưng, vùng quyết định $\mathcal{R}_k$, Định lý Bayes và Bộ phân loại Bayes tối ưu cực tiểu hóa sai số $0-1$ loss.
+          </p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 20px; font-size: 0.82rem; color: #334155;">
+            <i class="fa-solid fa-key text-emerald-600"></i> <strong>Toán cốt lõi:</strong> $\text{Posterior} = \frac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}}$, Rủi ro Bayes $\min [1 - P(y=k|x)]$.
+          </div>
+        </div>
+        <a href="classification.html" class="btn-action-primary" style="background: #059669; text-decoration: none; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);">
+          <span>Vào Học Chuyên Đề Classification</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Module 3 Card: Discriminant Analysis -->
+      <div class="slide-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-color: #cbd5e1; box-shadow: 0 8px 30px rgba(0,0,0,0.06);">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <span class="slide-index-pill" style="background: #fff1f2; color: #e11d48; border-color: #fecdd3;">Chuyên Đề 03 (Trọng Tâm BT2)</span>
+            <span class="slide-category-pill" style="background: #eef2ff; color: #4338ca; font-weight: 700;">58 Slides</span>
+          </div>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">
+            Discriminant Analysis: Fisher, GNB, LDA & QDA
+          </h3>
+          <p style="font-size: 0.88rem; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+            Toàn bộ lý thuyết của Bài tập 2. Phân rã phương sai ANOVA $TSS = BSS + WSS$, tỷ số Rayleigh $W^{-1}B u = \rho u$, khoảng cách Mahalanobis, và chứng minh vì sao LDA biên thẳng, QDA biên cong, GNB elip đứng thẳng!
+          </p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 20px; font-size: 0.82rem; color: #334155;">
+            <i class="fa-solid fa-key text-rose-600"></i> <strong>Toán cốt lõi:</strong> Hàm phân biệt $\delta_k(x)$, Triệt tiêu số hạng bậc 2 trong LDA, Ma trận đường chéo GNB.
+          </div>
+        </div>
+        <a href="discriminant.html" class="btn-action-primary" style="background: #e11d48; text-decoration: none; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);">
+          <span>Vào Học Chuyên Đề Discriminant (BT2)</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Grand Comparison Table (Bảng Đối Chiếu 1-1 Giữa 5 Mô Hình) -->
+    <div class="slide-card" style="margin-bottom: 48px;">
+      <div class="slide-card-header">
+        <h3 class="slide-card-title">
+          <i class="fa-solid fa-table-columns text-indigo-600"></i>
+          Bảng Đối Chiếu 1-1 Toàn Diện: PCA vs Fisher LDA vs CDA vs GNB vs LDA vs QDA
+        </h3>
+        <span class="slide-category-pill" style="background: #e0e7ff; color: #4338ca; font-weight: 700;">Bảng Độc Quyền</span>
+      </div>
+      <p style="font-size: 0.88rem; color: #475569; margin-bottom: 20px;">
+        Bảng tổng hợp đối chiếu giúp học viên nắm bắt bản chất khác biệt giữa các phương pháp trong một cái nhìn duy nhất:
+      </p>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+          <thead>
+            <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #0f172a;">
+              <th style="padding: 12px 16px;">Thuật Toán</th>
+              <th style="padding: 12px 16px; white-space: nowrap; text-align: center;">Học Giám Sát?</th>
+              <th style="padding: 12px 16px;">Mục Tiêu Tối Ưu Cốt Lõi</th>
+              <th style="padding: 12px 16px;">Giả Định Ma Trận $\Sigma$</th>
+              <th style="padding: 12px 16px;">Hình Dạng Đường Biên</th>
+              <th style="padding: 12px 16px;">Đánh Đổi Bias - Variance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 12px 16px; font-weight: 700; color: #4338ca;">PCA</td>
+              <td style="padding: 12px 16px; white-space: nowrap; text-align: center;"><span class="table-badge table-badge-unsupervised"><i class="fa-solid fa-unlock-keyhole"></i> Không giám sát</span></td>
+              <td style="padding: 12px 16px;">Cực đại hóa phương sai toàn cục: $\max u^T S u$</td>
+              <td style="padding: 12px 16px;">Không giả định nhãn</td>
+              <td style="padding: 12px 16px;">Không có (chỉ hạ chiều)</td>
+              <td style="padding: 12px 16px;">Bảo toàn tối đa năng lượng toàn cục</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background: #fafafa;">
+              <td style="padding: 12px 16px; font-weight: 700; color: #059669;">Fisher LDA / CDA</td>
+              <td style="padding: 12px 16px; white-space: nowrap; text-align: center;"><span class="table-badge table-badge-supervised"><i class="fa-solid fa-shield-halved"></i> Có giám sát</span></td>
+              <td style="padding: 12px 16px;">Cực đại hóa tỷ số Rayleigh: $\max \frac{u^T B u}{u^T W u}$</td>
+              <td style="padding: 12px 16px;">Dùng chung ma trận gộp $W$</td>
+              <td style="padding: 12px 16px;">Tuyến tính (Siêu phẳng)</td>
+              <td style="padding: 12px 16px;">Tách tâm các nhóm, co cụm nội bộ</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 12px 16px; font-weight: 700; color: #7c3aed;">Gaussian Naive Bayes</td>
+              <td style="padding: 12px 16px; white-space: nowrap; text-align: center;"><span class="table-badge table-badge-supervised"><i class="fa-solid fa-shield-halved"></i> Có giám sát</span></td>
+              <td style="padding: 12px 16px;">Cực đại hóa xác suất hậu nghiệm (MAP)</td>
+              <td style="padding: 12px 16px;"><strong>Đường chéo riêng từng lớp</strong> ($\sigma_{kj}^2$)</td>
+              <td style="padding: 12px 16px;">Bậc hai (Mặt cong, elip thẳng đứng)</td>
+              <td style="padding: 12px 16px;">Variance rất thấp, nhanh, ít tham số</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background: #fafafa;">
+              <td style="padding: 12px 16px; font-weight: 700; color: #2563eb;">LDA (Gaussian)</td>
+              <td style="padding: 12px 16px; white-space: nowrap; text-align: center;"><span class="table-badge table-badge-supervised"><i class="fa-solid fa-shield-halved"></i> Có giám sát</span></td>
+              <td style="padding: 12px 16px;">Cực đại hóa hàm phân biệt tuyến tính $\delta_k(x)$</td>
+              <td style="padding: 12px 16px;"><strong>Dùng chung 1 ma trận</strong> $\Sigma_k = \Sigma$</td>
+              <td style="padding: 12px 16px;"><strong>Tuyến tính tuyệt đối (Đường thẳng)</strong></td>
+              <td style="padding: 12px 16px;">Bias cao hơn QDA, Variance rất thấp, ổn định</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 16px; font-weight: 700; color: #e11d48;">QDA (Gaussian)</td>
+              <td style="padding: 12px 16px; white-space: nowrap; text-align: center;"><span class="table-badge table-badge-supervised"><i class="fa-solid fa-shield-halved"></i> Có giám sát</span></td>
+              <td style="padding: 12px 16px;">Cực đại hóa hàm phân biệt bậc hai $\delta_k(x)$</td>
+              <td style="padding: 12px 16px;"><strong>Riêng biệt đầy đủ cho từng lớp</strong> $\Sigma_k$</td>
+              <td style="padding: 12px 16px;"><strong>Mặt cong bậc hai (Parabol, elip)</strong></td>
+              <td style="padding: 12px 16px;">Bias cực thấp, Variance cao (cần nhiều dữ liệu)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tích Hợp 3 Interactive Simulators Trên Dashboard -->
+    <div style="margin-bottom: 48px;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <span class="slide-index-pill" style="background: #eef2ff; color: #4338ca;">Phòng Thí Nghiệm Tương Tác</span>
+        <h2 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin-top: 8px;">
+          Trải Nghiệm Trực Quan 3 Mô Phỏng Thời Gian Thực (60fps)
+        </h2>
+        <p style="font-size: 0.95rem; color: #64748b; max-width: 700px; margin: 8px auto 0;">
+          Kéo thanh trượt để tận mắt quan sát sự dịch chuyển của các trục chiếu, phép chiếu bóng và các mặt biên quyết định.
+        </p>
+      </div>
+
+      <!-- Simulator 1 -->
+      <div id="sim-pca" class="widget-container"></div>
+
+      <!-- Simulator 2 -->
+      <div id="sim-fisher" class="widget-container"></div>
+
+      <!-- Simulator 3 -->
+      <div id="sim-bayes" class="widget-container"></div>
+    </div>
+
+    <!-- Hướng Dẫn Giải Mã Bài Tập 2 (BT2 Guide) -->
+    <div class="slide-card" style="margin-bottom: 48px; border-left: 6px solid #4f46e5;">
+      <div class="slide-card-header">
+        <h3 class="slide-card-title">
+          <i class="fa-solid fa-code text-indigo-600"></i>
+          Hướng Dẫn Giải Mã Bài Tập 2: Gaussian Naive Bayes, LDA và QDA
+        </h3>
+        <span class="slide-category-pill" style="background: #fef3c7; color: #92400e; font-weight: 700;">Học Viên Cần Đọc Kỹ</span>
+      </div>
+      <div style="font-size: 0.9rem; color: #334155; line-height: 1.7; display: flex; flex-direction: column; gap: 14px;">
+        <p>
+          Trong file nộp <code>BT2_MSHV.ipynb</code>, giảng viên yêu cầu các bạn hoàn thành 8 vị trí (trong đó có 4 vị trí code toán học cốt lõi). Hãy đối chiếu với lý thuyết trong Slide 51 và Slide 57 để điền chuẩn xác 100%:
+        </p>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 16px;">
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">1. Tham số ma trận lớp 2 từ MSHV:</h4>
+          <p style="font-size: 0.85rem; color: #475569;">
+            Thay <code>A</code> và <code>B</code> bằng 2 chữ số cuối trong MSHV của bạn. Nếu chữ số nào bằng 0 thì cộng thêm 1 (ví dụ MSHV đuôi <code>30</code> thì thành <code>A = 3, B = 1</code>). Seed train là <code>AB</code>, Seed test là <code>BA</code>.
+          </p>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 16px;">
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">2. Cài đặt hàm `estimate_mvns_diag` (Dành cho Gaussian Naive Bayes - Slide 57):</h4>
+          <p style="font-size: 0.85rem; color: #475569; font-family: monospace; background: #ffffff; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            mu_c = np.mean(X[y == c], axis=0)<br>
+            Sigma_c = np.diag(np.var(X[y == c], axis=0, ddof=1))
+          </p>
+          <p style="font-size: 0.8rem; color: #059669; margin-top: 6px;">
+            <i class="fa-solid fa-check"></i> <em>Lưu ý vàng:</em> Phải dùng <code>np.diag(...)</code> để tạo ma trận đường chéo, ép toàn bộ các phần tử ngoài đường chéo bằng 0 đúng theo giả định của Naive Bayes!
+          </p>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 16px;">
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">3. Cài đặt hàm `estimate_mvns` (Dành cho QDA - Slide 51 & 54):</h4>
+          <p style="font-size: 0.85rem; color: #475569; font-family: monospace; background: #ffffff; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            mu_c = np.mean(X[y == c], axis=0)<br>
+            Sigma_c = np.cov(X[y == c], rowvar=False)
+          </p>
+          <p style="font-size: 0.8rem; color: #059669; margin-top: 6px;">
+            <i class="fa-solid fa-check"></i> <em>Lưu ý vàng:</em> Dùng <code>np.cov(..., rowvar=False)</code> để tính ma trận hiệp phương sai đầy đủ với mẫu số $n_c - 1$.
+          </p>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 16px;">
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">4. Hướng dẫn viết nhận xét cuối notebook (Comments & Discussion - Slide 58):</h4>
+          <p style="font-size: 0.85rem; color: #475569;">
+            Hãy chia nhận xét thành 3 luận điểm chặt chẽ:
+            <br><strong>(a) Về hình dạng đường biên:</strong> LDA có biên thẳng tuyến tính vì triệt tiêu số hạng bậc 2. QDA có biên cong bậc 2 vì mỗi lớp có ma trận hiệp phương sai riêng. GNB có các đường đồng mức elip đứng thẳng song song trục tọa độ vì hiệp phương sai ngoài đường chéo bằng 0.
+            <br><strong>(b) Về Test Accuracy:</strong> So sánh con số accuracy cụ thể của 3 mô hình trên bộ seed của bạn. Thường QDA đạt kết quả cao nhất vì dữ liệu được sinh từ các phân phối có ma trận hiệp phương sai khác nhau (lớp 2 phụ thuộc A, B), đúng với giả định tự do của QDA.
+            <br><strong>(c) Đánh đổi Bias-Variance:</strong> LDA có bias cao hơn nhưng ít tham số; QDA linh hoạt nhất nhưng nếu cỡ mẫu nhỏ sẽ dễ bị overfitting; GNB là giải pháp thỏa hiệp tốc độ cao.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15 Câu Hỏi Phản Biện Bảo Vệ Đề Tài & Thi Vấn Đáp (Accordion) -->
+    <div class="slide-card">
+      <div class="slide-card-header">
+        <h3 class="slide-card-title">
+          <i class="fa-solid fa-clipboard-question text-indigo-600"></i>
+          Bộ 15 Câu Hỏi Phản Biện & Vấn Đáp Bảo Vệ Đề Tài (Chuẩn Bị Thi Cuối Kỳ)
+        </h3>
+        <span class="slide-category-pill" style="background:#eef2ff; color:#4338ca; font-weight:700;">15 Questions Q&A</span>
+      </div>
+      <p style="font-size: 0.88rem; color: #475569; margin-bottom: 20px;">
+        Các câu hỏi kinh điển của hội đồng chấm luận văn và đề thi kết thúc học phần môn CSS229:
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 1: Tại sao PCA là phương pháp không giám sát mà lại được xếp cạnh LDA trong học máy?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Cả hai đều là phương pháp giảm số chiều tuyến tính thông qua việc tìm các trục chiếu tối ưu dựa trên bài toán trị riêng của ma trận hiệp phương sai. Tuy nhiên, PCA bỏ qua nhãn lớp Y và chỉ tối đa hóa phương sai toàn cục $V$; trong khi Fisher LDA sử dụng nhãn lớp để tối đa hóa tỷ số giữa phân tán liên lớp $B$ và phân tán nội lớp $W$ (Tỷ số Rayleigh).
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 2: Tại sao trong PCA bắt buộc phải chuẩn hóa Mean-Centering (trừ vector trung bình) trước khi tính toán?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Nếu không trừ trung bình ($g=0$), trục thành phần chính đầu tiên sẽ bị kéo chệch hướng về phía vector vị trí của trọng tâm đám mây thay vì hướng theo độ biến thiên thực sự của dữ liệu. Mean-centering đưa gốc tọa độ về tâm đám mây, biến khoảng cách tới trọng tâm thành khoảng cách tới gốc tọa độ, giúp $S = \frac{1}{n} X^T X$ trở thành ma trận hiệp phương sai thực sự.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 3: Hãy chứng minh ngắn gọn vì sao phương sai cực đại trong PCA chính bằng trị riêng lớn nhất $\lambda_1$?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Lập hàm Lagrange $\mathcal{L}(v, \lambda) = v^T S v - \lambda (v^T v - 1)$. Đạo hàm $\nabla_v \mathcal{L} = 2Sv - 2\lambda v = 0 \implies Sv = \lambda v$. Khi đó phương sai chiếu là $v^T S v = v^T (\lambda v) = \lambda (v^T v) = \lambda \cdot 1 = \lambda$. Do đó phương sai chiếu bằng đúng trị riêng $\lambda$. Muốn phương sai lớn nhất thì phải chọn trị riêng lớn nhất $\lambda_1$.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 4: Định lý Huygens về mô-men quán tính trong Slide 13 có ý nghĩa gì đối với PCA?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Định lý chứng minh $\sum_{i, l} d^2(i, l) = 2n \sum_i d^2(i, g) = 2n^2 \text{Inertia}$. Nhờ đó, việc bảo toàn khoảng cách giữa tất cả $n^2$ cặp điểm tương đương với việc tối đa hóa khoảng cách từ các điểm tới trọng tâm $g$. Điều này giảm độ phức tạp tính toán từ $O(n^2)$ xuống $O(n)$, mở đường cho phép chiếu giải tích.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 5: Tại sao các thành phần chính trong PCA hoàn toàn không tương quan với nhau?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Hiệp phương sai giữa hai thành phần chính $z_h$ và $z_l$ là $\frac{1}{n} z_h^T z_l = v_h^T S v_l = \lambda_l (v_h^T v_l)$. Do các vector riêng của ma trận đối xứng ứng với các trị riêng khác nhau luôn trực giao ($v_h^T v_l = 0$ khi $h \ne l$), tích này bằng 0 tuyệt đối!
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 6: Phân biệt sự khác nhau giữa Likelihood $P(X|Y)$ và Posterior $P(Y|X)$?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Likelihood $P(X|Y)$ là độ hợp lý: Nếu đã biết đối tượng thuộc nhóm $Y$, xác suất đối tượng đó có đặc trưng $X$ là bao nhiêu (quan sát từ quá khứ). Posterior $P(Y|X)$ là xác suất hậu nghiệm: Khi nhận được một hồ sơ mới có đặc trưng $X$, xác suất đối tượng này thuộc nhóm $Y$ là bao nhiêu (mục tiêu cần dự đoán trong thực tế).
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 7: Vì sao bộ phân loại Bayes tối ưu (Bayes Optimal Classifier) lại đạt sai số thấp nhất?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Dưới hàm mất mát 0-1 loss, rủi ro có điều kiện khi chọn nhãn $k$ là $R(k|x) = 1 - P(y=k|x)$. Để cực tiểu hóa rủi ro này, ta bắt buộc phải chọn nhãn $k$ có xác suất hậu nghiệm $P(y=k|x)$ lớn nhất. Đây là cận trên lý thuyết không thể vượt qua.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 8: Chứng minh đẳng thức phân rã phương sai ANOVA $TSS = BSS + WSS$?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Khai triển $(x_{ik} - \bar{x}) = (\bar{x}_k - \bar{x}) + (x_{ik} - \bar{x}_k)$. Bình phương và lấy tổng hai vế. Số hạng tích chéo $2(\bar{x}_k - \bar{x}) \sum (x_{ik} - \bar{x}_k) = 0$ vì tổng độ lệch quanh trung bình nhóm luôn bằng 0. Kết quả suy ra $TSS = BSS + WSS$.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 9: Tỷ số Rayleigh $\frac{u^T B u}{u^T W u}$ trong Fisher LDA mang ý nghĩa gì?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Nó là tỷ số Tín hiệu trên Nhiễu (Signal-to-Noise Ratio). Tử số $u^T B u$ đo khoảng cách giữa các trung tâm lớp sau khi chiếu; mẫu số $u^T W u$ đo độ tản mát nội bộ của từng lớp. Tối đa hóa tỷ số này đảm bảo các lớp vừa cách xa nhau nhất vừa gom cụm thon gọn nhất.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 10: Tại sao phương trình tối ưu Fisher lại dẫn đến bài toán trị riêng của ma trận $W^{-1} B$?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Áp dụng nhân tử Lagrange với ràng buộc $u^T W u = 1$: $\mathcal{L} = u^T B u - \rho (u^T W u - 1)$. Đạo hàm $\nabla_u \mathcal{L} = 2Bu - 2\rho Wu = 0 \implies Bu = \rho Wu$. Nhân cả hai vế với $W^{-1}$ ta được $W^{-1} B u = \rho u$. Vector tối ưu $u$ là vector riêng ứng với trị riêng lớn nhất $\rho_1$.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 11: Khoảng cách Mahalanobis khác gì so với khoảng cách Euclid thông thường?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Khoảng cách Euclid xem không gian là hình cầu hoàn hảo, bỏ qua mối tương quan và độ lệch chuẩn giữa các biến. Khoảng cách Mahalanobis $d^2 = (x - \mu)^T \Sigma^{-1} (x - \mu)$ sử dụng ma trận nghịch đảo $\Sigma^{-1}$ để co dãn và xoay các trục, đo khoảng cách theo đơn vị độ lệch chuẩn thực tế của dữ liệu.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 12: Tại sao biên quyết định của LDA là đường thẳng tuyến tính, còn QDA là đường cong bậc hai?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Trong LDA, tất cả các lớp dùng chung ma trận $\Sigma$, nên số hạng bậc hai $-\frac{1}{2} x^T \Sigma^{-1} x$ giống nhau ở mọi lớp và triệt tiêu khi xét hiệu $\delta_j(x) - \delta_k(x) = 0$, để lại phương trình bậc nhất (đường thẳng/siêu phẳng). Trong QDA, mỗi lớp có $\Sigma_k$ riêng nên số hạng bậc hai $x^T (\Sigma_k^{-1} - \Sigma_j^{-1}) x \ne 0$ không bị triệt tiêu, tạo thành phương trình mặt bậc hai (parabol, elip, hyperbol).
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 13: Tại sao trong Gaussian Naive Bayes các đường đồng mức elip luôn đứng thẳng song song trục tọa độ?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Vì giả định độc lập có điều kiện ép ma trận hiệp phương sai $\Sigma_k$ thành ma trận ĐƯỜNG CHÉO (Diagonal), tức là mọi hiệp phương sai ngoài đường chéo bằng 0. Khi không có số hạng tích chéo $x_1 x_2$, phương trình elip có các trục đối xứng trùng khít với các trục tọa độ Oxy.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 14: Khi nào nên chọn LDA thay vì QDA?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Nên chọn LDA khi tập dữ liệu huấn luyện có kích thước nhỏ ($n$ bé) hoặc số chiều $p$ lớn, vì LDA chỉ cần ước lượng 1 ma trận hiệp phương sai chung ($O(p^2)$ tham số), ít bị Overfitting. QDA cần ước lượng $K$ ma trận riêng ($K \times O(p^2)$ tham số), dễ bị phương sai cao (High Variance) nếu không có đủ dữ liệu.
+          </div>
+        </details>
+
+        <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; cursor:pointer;">
+          <summary style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+            Câu 15: Tại sao trong bài tập BT2, QDA thường đạt Test Accuracy cao nhất trong 3 mô hình?
+          </summary>
+          <div style="font-size:0.86rem; color:#334155; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <strong>Trả lời:</strong> Bởi vì theo đề bài BT2, dữ liệu mẫu được phát sinh từ 3 phân phối Gauss thực sự có ma trận hiệp phương sai KHÁC NHAU (Lớp 2 có $\Sigma_2 = \text{diag}(A, B)$ phụ thuộc MSHV, khác với lớp 1 và lớp 3). Giả định của QDA trùng khớp với cơ chế sinh dữ liệu thật (Ground truth), nên QDA khớp chính xác nhất và cho ra accuracy cao nhất!
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/katex-config.js"></script>
+  <script src="js/widgets.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Initialize 3 simulators on Dashboard
+      window.AppWidgets.initPCAWidget("sim-pca");
+      window.AppWidgets.initFisherLDAWidget("sim-fisher");
+      window.AppWidgets.initBayesDecisionWidget("sim-bayes");
+    });
+  </script>
+</body>
+</html>

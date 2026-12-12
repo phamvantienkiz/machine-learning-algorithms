@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 470" width="1060" height="470" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/></marker>
+  </defs>
+  <rect width="1060" height="470" fill="#FFFFFF"/>
+
+  <!-- STAGE 1 -->
+  <rect x="16" y="16" width="480" height="438" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <rect x="16" y="16" width="480" height="40" rx="14" fill="#0F766E"/>
+  <rect x="16" y="42" width="480" height="14" fill="#0F766E"/>
+  <text x="256" y="42" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">Giai đoạn 1: Tự giám sát (Chưa nhãn)</text>
+
+  <g transform="translate(34, 74)">
+    <rect x="0" y="0" width="444" height="26" rx="4" fill="#1E293B"/>
+    <text x="50" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Tuổi</text>
+    <text x="140" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Cap.gain</text>
+    <text x="245" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Học vấn</text>
+    <text x="368" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Nghề nghiệp</text>
+
+    <rect x="0" y="26" width="444" height="26" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="50" y="43" text-anchor="middle" fill="#334155" font-size="12">53</text>
+    <text x="140" y="43" text-anchor="middle" fill="#334155" font-size="12">200,000</text>
+    <rect x="195" y="28" width="100" height="22" fill="#FEF3C7" stroke="#D97706"/><text x="245" y="43" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700">? (Che)</text>
+    <text x="368" y="43" text-anchor="middle" fill="#334155" font-size="12">Exec-managerial</text>
+
+    <rect x="0" y="52" width="444" height="26" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="4" y="54" width="92" height="22" fill="#FEF3C7" stroke="#D97706"/><text x="50" y="69" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700">? (Che)</text>
+    <text x="140" y="69" text-anchor="middle" fill="#334155" font-size="12">0</text>
+    <text x="245" y="69" text-anchor="middle" fill="#334155" font-size="12">Doctorate</text>
+    <rect x="308" y="54" width="120" height="22" fill="#FEF3C7" stroke="#D97706"/><text x="368" y="69" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700">? (Che)</text>
+  </g>
+
+  <path d="M 256 156 L 256 184" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrT)"/>
+  <rect x="96" y="190" width="320" height="46" rx="9" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="256" y="218" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">TabNet Encoder</text>
+
+  <path d="M 256 236 L 256 264" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrT)"/>
+  <rect x="96" y="270" width="320" height="46" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <text x="256" y="298" text-anchor="middle" fill="#0F766E" font-size="14.5" font-weight="700">TabNet Decoder</text>
+
+  <path d="M 256 316 L 256 344" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrT)"/>
+  <g transform="translate(34, 350)">
+    <rect x="0" y="0" width="444" height="24" rx="4" fill="#0F766E"/>
+    <text x="222" y="16" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Tái tạo &amp; Tính L_recon trên ô bị che</text>
+    <rect x="0" y="24" width="444" height="26" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="50" y="41" text-anchor="middle" fill="#94A3B8" font-size="11.5">(bỏ qua)</text>
+    <text x="140" y="41" text-anchor="middle" fill="#94A3B8" font-size="11.5">(bỏ qua)</text>
+    <rect x="195" y="26" width="100" height="22" fill="#DCFCE7" stroke="#16A34A"/><text x="245" y="41" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">Masters ✓</text>
+    <text x="368" y="41" text-anchor="middle" fill="#94A3B8" font-size="11.5">(bỏ qua)</text>
+    <rect x="0" y="50" width="444" height="26" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="4" y="52" width="92" height="22" fill="#DCFCE7" stroke="#16A34A"/><text x="50" y="67" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">43 ✓</text>
+    <text x="140" y="67" text-anchor="middle" fill="#94A3B8" font-size="11.5">(bỏ qua)</text>
+    <text x="245" y="67" text-anchor="middle" fill="#94A3B8" font-size="11.5">(bỏ qua)</text>
+    <rect x="308" y="52" width="120" height="22" fill="#DCFCE7" stroke="#16A34A"/><text x="368" y="67" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">Prof-spec ✓</text>
+  </g>
+
+  <!-- STAGE 2 -->
+  <rect x="564" y="16" width="480" height="438" rx="14" fill="#FFFFFF" stroke="#2B549F" stroke-width="2"/>
+  <rect x="564" y="16" width="480" height="40" rx="14" fill="#2B549F"/>
+  <rect x="564" y="42" width="480" height="14" fill="#2B549F"/>
+  <text x="804" y="42" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">Giai đoạn 2: Tinh chỉnh (Ít nhãn)</text>
+
+  <g transform="translate(582, 74)">
+    <rect x="0" y="0" width="444" height="26" rx="4" fill="#1E293B"/>
+    <text x="50" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Tuổi</text>
+    <text x="140" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Cap.gain</text>
+    <text x="245" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Học vấn</text>
+    <text x="368" y="17" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Nghề nghiệp</text>
+    <rect x="0" y="26" width="444" height="26" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="50" y="43" text-anchor="middle" fill="#334155" font-size="12">60</text>
+    <text x="140" y="43" text-anchor="middle" fill="#334155" font-size="12">200,000</text>
+    <text x="245" y="43" text-anchor="middle" fill="#334155" font-size="12">Bachelors</text>
+    <text x="368" y="43" text-anchor="middle" fill="#334155" font-size="12">Exec-managerial</text>
+    <rect x="0" y="52" width="444" height="26" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="50" y="69" text-anchor="middle" fill="#334155" font-size="12">23</text>
+    <text x="140" y="69" text-anchor="middle" fill="#334155" font-size="12">0</text>
+    <text x="245" y="69" text-anchor="middle" fill="#334155" font-size="12">High-school</text>
+    <text x="368" y="69" text-anchor="middle" fill="#334155" font-size="12">Farming-fishing</text>
+  </g>
+
+  <path d="M 804 156 L 804 184" stroke="#2B549F" stroke-width="2.2" marker-end="url(#arrB)"/>
+  <rect x="644" y="190" width="320" height="46" rx="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
+  <text x="804" y="218" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">Pre-trained TabNet Encoder</text>
+
+  <path d="M 804 236 L 804 264" stroke="#2B549F" stroke-width="2.2" marker-end="url(#arrB)"/>
+  <rect x="644" y="270" width="320" height="46" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="804" y="298" text-anchor="middle" fill="#92400E" font-size="14.5" font-weight="700">Lớp FC đầu ra</text>
+
+  <path d="M 804 316 L 804 344" stroke="#2B549F" stroke-width="2.2" marker-end="url(#arrB)"/>
+  <g transform="translate(644, 350)">
+    <rect x="0" y="0" width="320" height="24" rx="4" fill="#2B549F"/>
+    <text x="160" y="16" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Dự đoán nhãn (Thu nhập &gt; $50k)</text>
+    <rect x="0" y="24" width="320" height="26" fill="#DCFCE7" stroke="#CBD5E1"/><text x="160" y="41" text-anchor="middle" fill="#166534" font-size="12.5" font-weight="700">Đúng (&gt; $50k)</text>
+    <rect x="0" y="50" width="320" height="26" fill="#FEE2E2" stroke="#CBD5E1"/><text x="160" y="67" text-anchor="middle" fill="#991B1B" font-size="12.5" font-weight="700">Sai (&lt;= $50k)</text>
+  </g>
+
+  <!-- Transfer arrow drawn last (on top) -->
+  <path d="M 416 213 L 638 213" stroke="#2B549F" stroke-width="3" stroke-dasharray="7,4" marker-end="url(#arrB)"/>
+  <rect x="466" y="174" width="128" height="28" rx="7" fill="#162447"/>
+  <text x="530" y="193" text-anchor="middle" fill="#FBBF24" font-size="11.5" font-weight="700">Chuyển trọng số</text>
+</svg>

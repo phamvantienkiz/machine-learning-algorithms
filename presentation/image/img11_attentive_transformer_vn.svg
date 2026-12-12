@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 400" width="1060" height="400" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#BE185D"/>
+    </marker>
+  </defs>
+  <rect width="1060" height="400" fill="#FFFFFF"/>
+
+  <!-- Outer Attentive Transformer container -->
+  <rect x="210" y="36" width="660" height="252" rx="16" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.2"/>
+  <rect x="370" y="16" width="340" height="36" rx="18" fill="#B91C1C"/>
+  <text x="540" y="39" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">Attentive Transformer (Tại bước i)</text>
+
+  <!-- Input a[i-1] -->
+  <rect x="24" y="150" width="150" height="84" rx="12" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <text x="99" y="185" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="700">Nhánh a[i − 1]</text>
+  <text x="99" y="208" text-anchor="middle" fill="#475569" font-size="12.5">Thông tin từ bước trước</text>
+  <path d="M 174 192 L 234 192" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arrR)"/>
+
+  <!-- FC -->
+  <rect x="242" y="148" width="90" height="88" rx="10" fill="#DBEAFE" stroke="#2B549F" stroke-width="2"/>
+  <text x="287" y="188" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="700">FC</text>
+  <text x="287" y="210" text-anchor="middle" fill="#475569" font-size="12">Chiều D cột</text>
+  <path d="M 332 192 L 358 192" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrB)"/>
+
+  <!-- BN -->
+  <rect x="366" y="148" width="90" height="88" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+  <text x="411" y="188" text-anchor="middle" fill="#166534" font-size="16" font-weight="700">BN</text>
+  <text x="411" y="210" text-anchor="middle" fill="#475569" font-size="12">Chuẩn hóa</text>
+  <path d="M 456 192 L 494 192" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrB)"/>
+
+  <!-- Prior scales box above -->
+  <rect x="434" y="68" width="180" height="48" rx="10" fill="#FCE7F3" stroke="#BE185D" stroke-width="2"/>
+  <text x="524" y="90" text-anchor="middle" fill="#9D174D" font-size="14" font-weight="700">Prior scales P[i − 1]</text>
+  <text x="524" y="107" text-anchor="middle" fill="#831843" font-size="11.5">Phạt cột đã dùng trước đó</text>
+  <path d="M 524 116 L 524 162" stroke="#BE185D" stroke-width="2.3" marker-end="url(#arrP)"/>
+
+  <!-- Multiply node -->
+  <circle cx="524" cy="192" r="22" fill="#FFFFFF" stroke="#BE185D" stroke-width="2.5"/>
+  <text x="524" y="200" text-anchor="middle" fill="#9D174D" font-size="22" font-weight="700">⊙</text>
+  <path d="M 546 192 L 584 192" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arrR)"/>
+
+  <!-- Sparsemax -->
+  <rect x="592" y="142" width="150" height="100" rx="10" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/>
+  <text x="667" y="184" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">Sparsemax</text>
+  <text x="667" y="206" text-anchor="middle" fill="#FEE2E2" font-size="12">Ép cột yếu về 0.00</text>
+  <text x="667" y="224" text-anchor="middle" fill="#FEE2E2" font-size="12">Tổng trọng số = 1</text>
+
+  <!-- Feedback loop from Sparsemax output to Prior scales -->
+  <path d="M 742 192 L 820 192 L 820 92 L 622 92" fill="none" stroke="#BE185D" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrP)"/>
+  <rect x="652" y="76" width="150" height="32" rx="8" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5"/>
+  <text x="727" y="96" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">Cập nhật P[i] cho bước sau</text>
+
+  <!-- Output Mask M[i] -->
+  <path d="M 742 192 L 902 192" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arrR)"/>
+  <rect x="910" y="146" width="128" height="92" rx="12" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2.2"/>
+  <text x="974" y="184" text-anchor="middle" fill="#991B1B" font-size="16" font-weight="700">Mask M[i]</text>
+  <text x="974" y="206" text-anchor="middle" fill="#7F1D1D" font-size="12">Chọn cột thưa</text>
+  <text x="974" y="222" text-anchor="middle" fill="#7F1D1D" font-size="12">riêng từng mẫu</text>
+
+  <!-- Bottom summary -->
+  <rect x="90" y="314" width="880" height="64" rx="12" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.8"/>
+  <text x="530" y="341" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">M[i] = sparsemax( P[i − 1] ⊙ BN(FC(a[i − 1])) )</text>
+  <text x="530" y="363" text-anchor="middle" fill="#475569" font-size="13">Tương đương việc chọn cột chia nhánh trong Cây quyết định, nhưng hoàn toàn khả vi và thay đổi theo từng mẫu</text>
+</svg>

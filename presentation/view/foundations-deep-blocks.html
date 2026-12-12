@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nền Tảng 03: Giải Phẫu GLU, Ghost Batch Normalization & Residual Scaling | CS2229 UIT</title>
+
+    <!-- Theme Controller (In Head to prevent flash) -->
+    <script src="js/theme.js"></script>
+
+    <!-- Google Fonts & KaTeX -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Modular CSS -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="brand-badge">CS2229 · UIT VNUHCM</span>
+            <span class="topbar-title">Nền Tảng 03: Giải Phẫu GLU, GBN & Residual</span>
+        </div>
+        <div class="topbar-right">
+            <a href="foundations-attention-transformers.html" class="nav-link-btn" title="Về Nền tảng 02">
+                <span>◀</span>
+                <span class="nav-btn-text-long">Attention & Math</span>
+                <span class="nav-btn-text-short">Attention</span>
+            </a>
+            <a href="deep-dive-feature-transformer.html" class="nav-link-btn" title="Chuyên đề sâu: FT, GLU & Aggregation">
+                <span>🔬</span>
+                <span class="nav-btn-text-long">Chuyên Đề FT & GLU</span>
+                <span class="nav-btn-text-short">FT Deep-Dive</span>
+            </a>
+            <a href="index.html" class="nav-link-btn" title="Trở về Trang Bài Giảng Chính">
+                <span>🏠</span>
+                <span class="nav-btn-text-long">Trang Chủ Paper</span>
+                <span class="nav-btn-text-short">Paper</span>
+            </a>
+            <a href="foundations-self-supervised.html" class="nav-link-btn" title="Sang Nền tảng 04">
+                <span class="nav-btn-text-long">Tiếp: Self-Supervised ➔</span>
+                <span class="nav-btn-text-short">SSL ➔</span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Đổi giao diện">
+            </button>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon" style="background: var(--data-1);">🧩</div>
+                <div>
+                    <h1>Module Nền Tảng 03</h1>
+                    <p>Advanced Neural Blocks</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+            <span class="nav-group-title">Mục Lục Chuyên Đề</span>
+            <a href="#sec-vanishing-gradient" class="nav-item active">1. Nguồn Gốc: Triệt Tiêu Gradient (AIO)</a>
+            <a href="#sec-glu-concept" class="nav-item">2. Van Đóng Mở Thông Tin GLU (Dauphin)</a>
+            <a href="#sec-internal-covariate" class="nav-item">3. Trôi Phân Phối Nội Tại & BatchNorm</a>
+            <a href="#sec-gbn-paradox" class="nav-item">4. Nghịch Lý Lô Lớn & Ghost BatchNorm</a>
+            <a href="#sec-feature-transformer" class="nav-item">5. Kiến Trúc Khối Feature Transformer</a>
+            <a href="#sec-residual-math" class="nav-item">6. Toán Học Hệ Số Kỳ Lạ $\sqrt{0.5}$</a>
+            <a href="#sec-sim-variance" class="nav-item">7. Widget Mô Phỏng Phương Sai $2^L$</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section id="sec-vanishing-gradient" class="hero-header">
+            <div class="hero-pill" style="color: var(--data-1); border-color: rgba(31, 95, 255, 0.3);">
+                <span>🌱 Sư Phạm Cho Người Học Chậm · Khối Nơ-ron Tiên Tiến</span>
+            </div>
+            <h1 class="hero-title">Giải Phẫu GLU, Ghost Batch Normalization & Residual Scaling</h1>
+            <p class="hero-subtitle">
+                Tìm hiểu bản chất cơ học của các khối cấu trúc bên trong Feature Transformer: Van đóng mở thông tin phi tuyến GLU, chuẩn hóa lô ảo GBN giúp tối ưu hóa GPU mà không mất tính ngẫu nhiên, và chứng minh toán học vì sao mọi kết nối tắt trong TabNet đều nhân với hệ số $\sqrt{0.5}$.
+            </p>
+        </section>
+
+        <!-- SECTION 1: TRIỆT TIÊU GRADIENT (AIO2025) -->
+        <section>
+            <h2 class="section-heading">
+                <span class="section-number">01</span>
+                Nguồn Căn Sâu Xa: Hiểm Họa Triệt Tiêu Gradient (Vanishing Gradient)
+            </h2>
+
+            <div class="callout intuition">
+                <div class="callout-title">🌱 Góc Dành Cho Người Học Chậm: Trò Chơi "Tam Sao Thất Bản" Qua 10 Tầng</div>
+                <p>
+                    Hãy tưởng tượng một hàng gồm 10 người đứng xếp hàng truyền tin bí mật:
+                </p>
+                <ul>
+                    <li>Người thứ 10 (Output Layer) nhận được thông điệp sai lệch từ đáp án, bắt đầu truyền thông tin sửa lỗi ngược về người thứ 9.</li>
+                    <li>Mỗi khi thông điệp truyền qua một người, nếu người đó nghe không rõ và làm suy giảm thông tin đi 4 lần (nhân với hệ số $0.25$):</li>
+                </ul>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem; background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm);">
+                    $$0.25 \times 0.25 \times 0.25 \times \dots \times 0.25 = (0.25)^{10} \approx 0.00000095$$
+                </p>
+                <p>
+                    Đến lượt người đứng đầu hàng (Input Layer), thông điệp sửa sai đã bị biến mất hoàn toàn! Người đầu hàng không nhận được bất kỳ chỉ dẫn nào, đứng trơ ra như tượng! Mạng nơ-ron sâu hoàn toàn bị tê liệt!
+                </p>
+            </div>
+
+            <p>
+                Trong tài liệu hướng dẫn <em>"Tutorial: Vanishing Gradient" (AI VIỆT NAM, AIO 2025)</em>, hiện tượng này được phân tích thông qua <strong>Quy tắc Đạo hàm Dây chuyền (Chain Rule)</strong> khi lan truyền ngược:
+            </p>
+            <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem;">
+                $$\frac{\partial \mathcal{L}}{\partial W_1} = \frac{\partial \mathcal{L}}{\partial z_L} \cdot \left( \prod_{l=2}^L \frac{\partial z_l}{\partial z_{l-1}} \right) \cdot \frac{\partial z_1}{\partial W_1}$$
+            </p>
+            <p>
+                Trong đó $\frac{\partial z_l}{\partial z_{l-1}} = W_l^T \cdot \sigma'(a_{l-1})$. Nếu hàm kích hoạt là Sigmoid, đạo hàm cực đại của nó chỉ là:
+                $$\sigma'(x) = \sigma(x)(1 - \sigma(x)) \le 0.25$$
+                Tích của chuỗi các số hạng nhỏ hơn $0.25$ sẽ nhanh chóng hội tụ về 0 theo cấp số nhân!
+            </p>
+            <p>
+                Mặc dù hàm <strong>ReLU</strong> ($\max(0, x)$) có đạo hàm bằng 1 khi $x > 0$, nó lại sinh ra căn bệnh <strong>Dying ReLU</strong>: Bất kỳ nơ-ron nào rơi vào vùng âm ($x < 0$) sẽ có đạo hàm bằng 0 vĩnh viễn, khiến nơ-ron đó "chết não" và không bao giờ hồi phục lại được.
+            </p>
+        </section>
+
+        <!-- SECTION 2: GATED LINEAR UNIT (GLU) -->
+        <section id="sec-glu-concept" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">02</span>
+                Gated Linear Unit (GLU) — Cổng Đóng Mở Thông Tin Phi Tuyến (Dauphin et al., 2017)
+            </h2>
+
+            <p>
+                Để vừa có tính phi tuyến phong phú, vừa tạo ra một "làn đường cao tốc" cho gradient lan truyền không bị cản trở, Yann Dauphin và các cộng sự tại Facebook AI Research (ICML 2017) đã phát minh ra <strong>Khối Tuyến Tính Có Cổng (Gated Linear Unit - GLU)</strong>.
+            </p>
+
+            <div class="callout def">
+                <div class="callout-title">📜 Công Thức Cơ Bản Của GLU</div>
+                <p>Cho vector đầu vào $x \in \mathbb{R}^d$. Tầng biến đổi sẽ sinh ra 2 nhánh vector cùng kích thước $[a, b] \in \mathbb{R}^d \times \mathbb{R}^d$ qua 2 ma trận trọng số:</p>
+                <p>$$a = W_1 x + b_1 \quad \text{(Nhánh Giá Trị Tuyến Tính - Linear Feature)}$$</p>
+                <p>$$b = W_2 x + b_2 \quad \text{(Nhánh Cổng Điều Tiết - Gate)}$$</p>
+                <p>Đầu ra của khối GLU là phép nhân từng phần tử (Hadamard product $\otimes$) giữa nhánh $a$ và giá trị Sigmoid của nhánh $b$:</p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.15rem; background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+                    $$\text{GLU}(x) = a \otimes \sigma(b) = (W_1 x + b_1) \otimes \sigma(W_2 x + b_2)$$
+                </p>
+            </div>
+
+            <div class="card" style="padding: 24px; margin-top: 20px;">
+                <h4 style="color: var(--data-2); margin-bottom: 8px;">Vì Sao GLU Là Cứu Tinh Cho Lan Truyền Gradient?</h4>
+                <p style="font-size: 0.92rem; line-height: 1.8;">
+                    Hãy tính đạo hàm của $\text{GLU}(x)$ theo nhánh giá trị $a$:
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 1.1rem; background: var(--bg-card); padding: 8px; border-radius: var(--radius-sm);">
+                    $$\frac{\partial}{\partial a} \Big(a \otimes \sigma(b)\Big) = \sigma(b)$$
+                </p>
+                <p style="font-size: 0.92rem; line-height: 1.8; margin-bottom: 0;">
+                    Nhận xét mang tính quyết định: Đạo hàm này <strong>hoàn toàn không bị phụ thuộc vào đạo hàm của hàm phi tuyến</strong>! Nó chỉ đơn thuần là giá trị của cổng $\sigma(b) \in (0, 1)$. Khi mạng nơ-ron nhận thấy thông tin ở nhánh $a$ là hữu ích, nó chỉ cần mở cổng ($\sigma(b) \approx 1$), và khi đó gradient sẽ chảy ngược về tầng trước với hệ số gần như bằng 1.0 trọn vẹn! Không hề có hiện tượng Dying ReLU hay triệt tiêu gradient!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: TRÔI PHÂN PHỐI NỘI TẠI & BATCHNORM -->
+        <section id="sec-internal-covariate" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">03</span>
+                Hiện Tượng Trôi Phân Phối Nội Tại & Batch Normalization (Ioffe & Szegedy, 2015)
+            </h2>
+
+            <p>
+                Trong slide khóa học (Trang 91–93), chúng ta đã làm quen với khái niệm <strong>Internal Covariate Shift</strong> do Sergey Ioffe và Christian Szegedy phát biểu:
+            </p>
+
+            <div class="callout def">
+                <div class="callout-title">📚 Định Nghĩa: Internal Covariate Shift Là Gì?</div>
+                <p>
+                    Trong quá trình huấn luyện mạng nơ-ron sâu, khi các trọng số của tầng 1 thay đổi, phân phối xác suất của các giá trị kích hoạt đầu ra tại tầng 1 cũng bị thay đổi theo.
+                </p>
+                <p>
+                    Đối với tầng 2, đầu vào của nó liên tục bị "dịch chuyển mặt đất" (Ground shifting). Tầng 2 vừa mới học cách thích nghi với phân phối cũ thì phân phối mới lại ập đến! Toàn bộ các tầng sâu hơn phải liên tục rượt đuổi một mục tiêu di động, làm tốc độ hội tụ chậm đi hàng chục lần.
+                </p>
+            </div>
+
+            <p>
+                Giải pháp là đưa vào tầng <strong>Batch Normalization (BN)</strong>: Tại mỗi mini-batch $\mathcal{B} = \{x_1, \dots, x_m\}$, tính giá trị trung bình $\mu_{\mathcal{B}}$ và phương sai $\sigma_{\mathcal{B}}^2$:
+            </p>
+            <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem;">
+                $$\mu_{\mathcal{B}} = \frac{1}{m}\sum_{i=1}^m x_i, \quad \sigma_{\mathcal{B}}^2 = \frac{1}{m}\sum_{i=1}^m (x_i - \mu_{\mathcal{B}})^2$$
+            </p>
+            <p>Sau đó chuẩn hóa từng mẫu về phân phối chuẩn hóa có trung bình 0 và phương sai 1, kết hợp thêm 2 tham số học được $\gamma$ (Scale) và $\beta$ (Shift):</p>
+            <p style="text-align: center; font-family: var(--font-mono); font-size: 1.05rem; background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm);">
+                $$\hat{x}_i = \frac{x_i - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+            </p>
+        </section>
+
+        <!-- SECTION 4: GHOST BATCH NORMALIZATION -->
+        <section id="sec-gbn-paradox" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">04</span>
+                Nghịch Lý Của Lô Lớn (Large-Batch Training) & Bí Quyết Ghost Batch Normalization (GBN)
+            </h2>
+
+            <p>
+                Khi huấn luyện TabNet trên các tập dữ liệu thực tế khổng lồ (hàng triệu dòng như Higgs Boson, Covertype), chúng ta bắt buộc phải sử dụng kích thước mini-batch cực lớn: ví dụ $B = 4096$ hoặc $8192$ để card đồ họa GPU/TPU tính toán song song với hiệu suất tối đa.
+            </p>
+
+            <div class="callout warn">
+                <div class="callout-title">⚠️ Nghịch Lý Của Batch Normalization Tiêu Chuẩn Khi Batch Quá Lớn</div>
+                <p>
+                    Một trong những công dụng ngầm định quan trọng nhất của Batch Normalization là <strong>tạo ra độ nhiễu chính quy hóa ngẫu nhiên (Stochastic Regularization Noise)</strong>.
+                </p>
+                <p>
+                    Khi $B$ nhỏ (ví dụ $B=64$), trung bình mẫu $\mu_{\mathcal{B}}$ dao động nhẹ qua từng mini-batch. Độ rung lắc ngẫu nhiên này đóng vai trò như một chiếc lò xo giúp trọng số của mô hình <em>nhảy thoát ra khỏi các hố cực tiểu cục bộ sắc nhọn (Sharp Minima)</em> và rơi vào các thung lũng cực tiểu bằng phẳng (Flat Minima) có tính khái quát hóa cực kỳ cao!
+                </p>
+                <p>
+                    Tuy nhiên, khi bạn tăng kích thước lô lên $B = 4096$ hoặc $8192$, theo <strong>Luật Số Lớn (Law of Large Numbers)</strong>, giá trị trung bình $\mu_{\mathcal{B}}$ hội tụ tuyệt đối về kỳ vọng của toàn bộ tập dữ liệu! Độ nhiễu ngẫu nhiên bị <strong>triệt tiêu hoàn toàn</strong>! Kết quả: Mạng nơ-ron huấn luyện trên tập train rất tốt nhưng khi kiểm thử trên dữ liệu mới thì độ chính xác sụt giảm nghiêm trọng (Generalization Gap).
+                </p>
+            </div>
+
+            <div class="callout tip">
+                <div class="callout-title">💡 Giải Pháp Của Ghost Batch Normalization (Hoffer et al., 2017)</div>
+                <p>
+                    TabNet sử dụng <strong>Ghost Batch Normalization (GBN)</strong>:
+                </p>
+                <ol style="margin-left: 20px; line-height: 1.85;">
+                    <li>Về mặt phần cứng: GPU vẫn nạp toàn bộ một lô cực lớn $B = 4096$ vào bộ nhớ VRAM để thực hiện các phép nhân ma trận song song siêu tốc.</li>
+                    <li>Về mặt thống kê chuẩn hóa: GBN chia lô lớn $B$ thành các <strong>"lô ảo" nhỏ (Virtual Batches)</strong> có kích thước $B_V$ (thường chọn $B_V = 128$ hoặc $256$).</li>
+                    <li>Các giá trị $\mu_v$ và $\sigma_v^2$ được tính toán <strong>độc lập bên trong từng lô ảo $B_V$</strong>!</li>
+                </ol>
+                <p style="margin-bottom: 0;">
+                    <strong>Kết quả thần kỳ:</strong> Mô hình vừa tận dụng 100% năng lực tính toán phần cứng của GPU, vừa duy trì được độ nhiễu thống kê có lợi của lô nhỏ giúp độ chính xác trên dữ liệu kiểm thử luôn đạt đỉnh cao!
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: KIẾN TRÚC FEATURE TRANSFORMER -->
+        <section id="sec-feature-transformer" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">05</span>
+                Kiến Trúc Khối Feature Transformer: Tầng Dùng Chung (Shared) vs Tầng Riêng Biệt (Step-Dependent)
+            </h2>
+
+            <p>
+                Khối <strong>Feature Transformer</strong> chính là "bộ não xử lý phi tuyến" của TabNet. Hãy cùng mổ xẻ cấu trúc 4 tầng của nó theo Hình 4(c) của bài báo gốc:
+            </p>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                    <!-- Shared Layers -->
+                    <div style="background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-1); margin-bottom: 8px;">2 Tầng Đầu: Dùng Chung (Shared Across All Steps)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            Các tham số trọng số của 2 tầng này được <strong>chia sẻ chung cho toàn bộ $N_{steps}$ bước lặp</strong>.
+                        </p>
+                        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.8;">
+                            <strong>Mục đích:</strong> Học các đặc trưng khái quát cấp cao phổ quát của bảng dữ liệu (ví dụ: mối liên hệ tổng quát giữa Tuổi và Thu nhập). Việc dùng chung giúp giảm mạnh số lượng tham số cần học, tránh overfitting và tăng tốc độ hội tụ.
+                        </p>
+                    </div>
+
+                    <!-- Step-dependent Layers -->
+                    <div style="background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-md);">
+                        <h4 style="color: var(--data-2); margin-bottom: 8px;">2 Tầng Sau: Riêng Biệt (Decision-Step-Dependent)</h4>
+                        <p style="font-size: 0.92rem; line-height: 1.8;">
+                            Mỗi bước $i \in \{1, \dots, N_{steps}\}$ sở hữu một bộ trọng số riêng biệt cho 2 tầng này.
+                        </p>
+                        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.8;">
+                            <strong>Mục đích:</strong> Học các đặc thù cục bộ chỉ xuất hiện ở bước đó (tương ứng với một nút rẽ nhánh cụ thể trong cây quyết định).
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; background: var(--bg-card); padding: 14px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-card);">
+                    <p style="font-size: 0.92rem; margin-bottom: 0;">
+                        Cấu trúc của MỖI tầng con bên trong: <code>Linear $\to$ Ghost BatchNorm $\to$ GLU $\to$ Cộng Kết Nối Tắt (Residual Add) Nhân $\sqrt{0.5}$</code>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: CHỨNG MINH TOÁN HỌC HỆ SỐ SQRT(0.5) -->
+        <section id="sec-residual-math" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">06</span>
+                Chứng Minh Toán Học Hệ Số Kỳ Lạ $\sqrt{0.5}$ (Residual Normalization Scaling)
+            </h2>
+
+            <p>
+                Khi nhìn vào sơ đồ khối Feature Transformer, bất kỳ kỹ sư nào cũng sẽ bị ấn tượng bởi hệ số nhân tại các nhánh cộng phần dư: <strong>$\times \sqrt{0.5} \approx 0.7071$</strong>. Tại sao lại là con số này?
+            </p>
+
+            <details class="proof-box" open>
+                <summary>🔍 Chứng minh Toán học Tường minh từ Cơ sở Lý thuyết Xác suất</summary>
+                <div class="proof-content">
+                    <p>Xét 2 nhánh tín hiệu được cộng lại với nhau trong mạng nơ-ron:</p>
+                    <ul>
+                        <li><strong>Nhánh đi tắt (Skip Connection):</strong> Biểu diễn bằng biến ngẫu nhiên $X$, đã được chuẩn hóa qua tầng trước sao cho có kỳ vọng $\mathbb{E}[X] = 0$ và phương sai $\text{Var}(X) = 1$.</li>
+                        <li><strong>Nhánh xử lý nơ-ron (GLU Block):</strong> Biểu diễn bằng biến ngẫu nhiên $Y$, qua tầng Ghost BatchNorm và GLU cũng có $\mathbb{E}[Y] = 0$ và $\text{Var}(Y) = 1$.</li>
+                    </ul>
+                    <p>Giả sử hai nhánh tín hiệu này độc lập thống kê với nhau ($\text{Cov}(X, Y) = 0$). Tính phương sai của tổng tín hiệu sau khi cộng gộp:</p>
+                    <p style="text-align: center; font-family: var(--font-mono); font-size: 1.1rem;">
+                        $$\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) = 1 + 1 = 2$$
+                    </p>
+                    <p>Bây giờ hãy phân tích điều gì xảy ra khi mạng có độ sâu $L$ tầng nối tiếp nhau:</p>
+
+                    <div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); margin: 14px 0;">
+                        <h5 style="color: var(--data-alert); margin-bottom: 6px;">Kịch bản 1: Không nhân hệ số nào (Hệ số = 1.0)</h5>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">
+                            Phương sai sau tầng 1 là 2. Sau tầng 2 là 4. Sau tầng 3 là 8... Sau $L$ tầng, phương sai bùng nổ theo hàm mũ:
+                            $$\text{Var} = 2^L$$
+                            Nếu mạng có 10 tầng, phương sai tín hiệu tăng vọt lên $2^{10} = 1024$ lần! Biên độ số thực quá lớn sẽ lập tức làm tràn số (Overflow / NaN) và phá hủy mô hình.
+                        </p>
+                    </div>
+
+                    <div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-sm); margin: 14px 0;">
+                        <h5 style="color: var(--data-3); margin-bottom: 6px;">Kịch bản 2: Lấy trung bình cộng thông thường (Hệ số = 0.5)</h5>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">
+                            Nhiều người nghĩ: Muốn không tăng thì chia đôi: $\frac{X + Y}{2} = 0.5(X+Y)$. Nhưng theo tính chất phương sai:
+                            $$\text{Var}(0.5(X + Y)) = (0.5)^2 \cdot \text{Var}(X + Y) = 0.25 \times 2 = 0.5$$
+                            Phương sai bị co nhỏ một nửa sau mỗi tầng! Sau 10 tầng: $(0.5)^{10} \approx 0.00097$. Tín hiệu bị suy hao hoàn toàn về 0 (Vanishing Signal)!
+                        </p>
+                    </div>
+
+                    <div style="background: rgba(31, 166, 58, 0.1); border: 1px solid rgba(31, 166, 58, 0.3); padding: 16px; border-radius: var(--radius-sm); margin: 14px 0;">
+                        <h5 style="color: var(--data-4); margin-bottom: 6px;">Kịch bản 3: Nhân hệ số cân bằng hoàn hảo $c = \sqrt{0.5}$ (TabNet Choice)</h5>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">
+                            Ta cần tìm một hằng số $c$ sao cho phương sai đầu ra bằng đúng phương sai đầu vào ($= 1.0$):
+                            $$\text{Var}(c(X + Y)) = c^2 \cdot \text{Var}(X + Y) = c^2 \cdot 2 = 1.0$$
+                            $$\iff c^2 = \frac{1}{2} \iff c = \sqrt{\frac{1}{2}} = \sqrt{0.5} \approx 0.70710678 \quad \blacksquare$$
+                        </p>
+                    </div>
+                    <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+                        Nhờ hệ số $\sqrt{0.5}$, biên độ tín hiệu được bảo toàn nguyên vẹn 100% qua hàng chục tầng nơ-ron sâu mà không bao giờ bị bùng nổ hay suy hao!
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 7: WIDGET SIMULATOR PHƯƠNG SAI -->
+        <section id="sec-sim-variance" style="margin-top: 48px;">
+            <h2 class="section-heading">
+                <span class="section-number">07</span>
+                Widget Tương Tác: Thử Nghiệm Phương Sai Bùng Nổ $2^L$ vs Ổn Định Tuyệt Đối $\sqrt{0.5}$
+            </h2>
+
+            <div class="interactive-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <h3>Mô Phỏng Độ Sâu Tầng Nơ-ron ($L$) & Phương Sai Tín Hiệu</h3>
+                        <p class="card-desc">Kéo thanh trượt số tầng mạng $L$ từ 1 đến 15 để quan sát sự bùng nổ khủng khiếp của phương sai nếu thiếu hệ số $\sqrt{0.5}$.</p>
+                    </div>
+                    <span class="card-badge">Variance Simulator</span>
+                </div>
+
+                <div class="slider-control-row" style="margin-bottom: 24px;">
+                    <span class="slider-label">Số tầng kết nối ($L$):</span>
+                    <input type="range" class="slider-input" id="layer-slider" min="1" max="15" value="6" oninput="updateVariance(this.value)">
+                    <span class="slider-badge-val" id="layer-val-label">6 tầng</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;" id="variance-output-grid">
+                    <!-- Dynamic comparison -->
+                </div>
+            </div>
+
+            <div style="margin-top: 48px; text-align: center;">
+                <a href="foundations-self-supervised.html" class="interactive-btn" style="background: var(--ink); color: var(--ink-text); padding: 14px 32px; font-size: 1.05rem; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    Sang Nền Tảng 04: Học Tự Giám Sát Trên Dữ Liệu Bảng (SSL) ➔
+                </a>
+            </div>
+        </section>
+
+        <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border-card); text-align: center; color: var(--text-tertiary); font-size: 0.85rem;">
+            CS2229 - Lý Thuyết Thuật Toán & Học Máy · UIT VNUHCM 2026.
+        </footer>
+    </main>
+
+    <script src="js/scrollspy.js"></script>
+    <script>
+        function updateVariance(layers) {
+            const L = parseInt(layers);
+            document.getElementById('layer-val-label').innerText = L + ' tầng';
+
+            const unscaledVar = Math.pow(2, L);
+            const avgScaledVar = Math.pow(0.5, L);
+
+            const grid = document.getElementById('variance-output-grid');
+            grid.innerHTML = `
+                <div style="background: rgba(229, 72, 61, 0.1); border: 1px solid rgba(229, 72, 61, 0.3); padding: 18px; border-radius: var(--radius-md);">
+                    <h4 style="color: var(--data-alert); margin-bottom: 6px;">❌ Không Nhân Hệ Số (Hệ số = 1.0)</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Phương sai bùng nổ theo công thức $2^{${L}}$:</p>
+                    <div style="font-size: 1.8rem; font-weight: 700; color: var(--data-alert); font-family: var(--font-mono);">
+                        ${unscaledVar.toLocaleString('vi-VN')}
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">Biên độ gradient tràn số cực đại, mô hình NaN lập tức!</p>
+                </div>
+
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 18px; border-radius: var(--radius-md);">
+                    <h4 style="color: var(--data-3); margin-bottom: 6px;">⚠️ Trung Bình Cộng (Hệ số = 0.5)</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Phương sai suy giảm theo công thức $(0.5)^{${L}}$:</p>
+                    <div style="font-size: 1.8rem; font-weight: 700; color: var(--data-3); font-family: var(--font-mono);">
+                        ${avgScaledVar.toFixed(6)}
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">Tín hiệu co nhỏ gần về 0, mạng bị tê liệt hoàn toàn!</p>
+                </div>
+
+                <div style="background: rgba(31, 166, 58, 0.1); border: 1px solid rgba(31, 166, 58, 0.3); padding: 18px; border-radius: var(--radius-md);">
+                    <h4 style="color: var(--data-4); margin-bottom: 6px;">✅ Có Nhân $\\sqrt{0.5}$ (TabNet Standard)</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Phương sai bảo toàn hoàn hảo:</p>
+                    <div style="font-size: 1.8rem; font-weight: 700; color: var(--data-4); font-family: var(--font-mono);">
+                        1.0000
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">Duy trì độ ổn định tín hiệu 100% qua mọi tầng sâu!</p>
+                </div>
+            `;
+
+            if (window.renderMathInElement) {
+                renderMathInElement(grid, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", function() {
+                renderAllMath();
+                updateVariance(6);
+            });
+        } else {
+            renderAllMath();
+            updateVariance(6);
+        }
+        window.addEventListener('load', renderAllMath);
+    </script>
+</body>
+</html>

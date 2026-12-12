@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">TabNet mô phỏng Cây Quyết Định (Decision Tree) như thế nào?</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Từ rẽ nhánh cứng không khả vi sang chọn đặc trưng tuần tự khả vi trên từng mẫu (Ví dụ: Dự đoán thu nhập &gt; $50k)</text>
+
+  <!-- LEFT PANEL: Traditional Decision Tree -->
+  <rect x="36" y="96" width="660" height="580" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="36" y="96" width="660" height="48" rx="16" fill="#EEF2FF"/>
+  <rect x="36" y="128" width="660" height="16" fill="#EEF2FF"/>
+  <text x="60" y="127" fill="#1E3A8A" font-size="19" font-weight="700">1. Cây quyết định truyền thống (Decision Tree)</text>
+  <rect x="520" y="108" width="156" height="26" rx="13" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+  <text x="598" y="126" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="700">KHÔNG KHẢ VI</text>
+
+  <!-- Tree Diagram -->
+  <!-- Root Node -->
+  <rect x="256" y="166" width="220" height="54" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="366" y="189" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="700">Tầng 1: Học vấn = Cao học?</text>
+  <text x="366" y="209" text-anchor="middle" fill="#475569" font-size="12">Chọn cứng 1 cột: education</text>
+
+  <!-- Branches from Root -->
+  <path d="M 300 220 L 200 278" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <rect x="206" y="236" width="44" height="20" rx="6" fill="#DCFCE7"/>
+  <text x="228" y="250" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">Đúng</text>
+
+  <path d="M 432 220 L 532 278" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <rect x="480" y="236" width="40" height="20" rx="6" fill="#FEE2E2"/>
+  <text x="500" y="250" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="700">Sai</text>
+
+  <!-- Level 2 Left -->
+  <rect x="86" y="284" width="220" height="54" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="196" y="307" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="700">Tầng 2: Giờ làm &gt; 45h?</text>
+  <text x="196" y="327" text-anchor="middle" fill="#475569" font-size="12">Chọn cứng 1 cột: hours.per.week</text>
+
+  <!-- Level 2 Right -->
+  <rect x="426" y="284" width="220" height="54" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="536" y="307" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="700">Tầng 2: Vốn lời &gt; $5,000?</text>
+  <text x="536" y="327" text-anchor="middle" fill="#475569" font-size="12">Chọn cứng 1 cột: capital.gain</text>
+
+  <!-- Leaves -->
+  <path d="M 145 338 L 105 392" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <path d="M 245 338 L 285 392" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <path d="M 485 338 L 445 392" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <path d="M 585 338 L 625 392" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+
+  <rect x="52" y="398" width="106" height="44" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="105" y="418" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">Lá: &gt; $50k</text>
+  <text x="105" y="434" text-anchor="middle" fill="#166534" font-size="11">P = 0.88</text>
+
+  <rect x="232" y="398" width="106" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="285" y="418" text-anchor="middle" fill="#78350F" font-size="13" font-weight="700">Lá: &lt;= $50k</text>
+  <text x="285" y="434" text-anchor="middle" fill="#92400E" font-size="11">P = 0.35</text>
+
+  <rect x="392" y="398" width="106" height="44" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="445" y="418" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">Lá: &gt; $50k</text>
+  <text x="445" y="434" text-anchor="middle" fill="#166534" font-size="11">P = 0.91</text>
+
+  <rect x="572" y="398" width="106" height="44" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="625" y="418" text-anchor="middle" fill="#7F1D1D" font-size="13" font-weight="700">Lá: &lt;= $50k</text>
+  <text x="625" y="434" text-anchor="middle" fill="#991B1B" font-size="11">P = 0.12</text>
+
+  <!-- 2D Feature Space Hard Split Mini-Plot -->
+  <rect x="60" y="464" width="612" height="194" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="80" y="490" fill="#1E293B" font-size="14" font-weight="700">Không gian đặc trưng (Lát cắt cứng vuông góc):</text>
+
+  <!-- Mini plot -->
+  <rect x="82" y="505" width="180" height="132" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="82" y="505" width="95" height="62" fill="#DCFCE7" fill-opacity="0.7"/>
+  <rect x="177" y="505" width="85" height="132" fill="#FEE2E2" fill-opacity="0.5"/>
+  <rect x="82" y="567" width="95" height="70" fill="#FEF3C7" fill-opacity="0.7"/>
+  <line x1="177" y1="505" x2="177" y2="637" stroke="#2B549F" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <line x1="82" y1="567" x2="177" y2="567" stroke="#D97706" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="130" y="540" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">&gt; $50k</text>
+  <text x="220" y="575" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="700">&lt;= $50k</text>
+  <text x="172" y="653" text-anchor="middle" fill="#475569" font-size="11">Đặc trưng 1 (Học vấn)</text>
+
+  <!-- Pros & Cons -->
+  <text x="284" y="524" fill="#0F766E" font-size="13.5" font-weight="700">✓ Ưu điểm:</text>
+  <text x="296" y="544" fill="#334155" font-size="13">• Chỉ dùng vài cột liên quan ở mỗi nhánh.</text>
+  <text x="296" y="564" fill="#334155" font-size="13">• Dễ giải thích rõ ràng đường đi quyết định.</text>
+  <text x="284" y="594" fill="#B91C1C" font-size="13.5" font-weight="700">✗ Hạn chế:</text>
+  <text x="296" y="614" fill="#334155" font-size="13">• Hàm bậc thang (ngưỡng cứng) → không đạo hàm được.</text>
+  <text x="296" y="634" fill="#334155" font-size="13">• Không học biểu diễn sâu hay tối ưu đầu cuối (end-to-end).</text>
+
+  <!-- RIGHT PANEL: TabNet Differentiable Tree -->
+  <rect x="720" y="96" width="844" height="580" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="720" y="96" width="844" height="48" rx="16" fill="#E6F4F1"/>
+  <rect x="720" y="128" width="844" height="16" fill="#E6F4F1"/>
+  <text x="744" y="127" fill="#0F766E" font-size="19" font-weight="700">2. TabNet: Mô phỏng cây quyết định bằng mạng nơ-ron khả vi</text>
+  <rect x="1390" y="108" width="154" height="26" rx="13" fill="#CCFBF1" stroke="#0F766E" stroke-width="1"/>
+  <text x="1467" y="126" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">KHẢ VI (END-TO-END)</text>
+
+  <!-- Shared Features Bar -->
+  <rect x="748" y="162" width="788" height="44" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="768" y="189" fill="#1E293B" font-size="14" font-weight="700">Đầu vào f = BN(Features):</text>
+  <rect x="965" y="170" width="90" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><text x="1010" y="189" text-anchor="middle" fill="#334155" font-size="12">Tuổi</text>
+  <rect x="1063" y="170" width="102" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><text x="1114" y="189" text-anchor="middle" fill="#334155" font-size="12">Học vấn</text>
+  <rect x="1173" y="170" width="110" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><text x="1228" y="189" text-anchor="middle" fill="#334155" font-size="12">Giờ làm/tuần</text>
+  <rect x="1291" y="170" width="108" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><text x="1345" y="189" text-anchor="middle" fill="#334155" font-size="12">Capital.gain</text>
+  <rect x="1407" y="170" width="110" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><text x="1462" y="189" text-anchor="middle" fill="#334155" font-size="12">Capital.loss</text>
+
+  <!-- STEP 1 -->
+  <rect x="748" y="228" width="372" height="248" rx="12" fill="#F8FAFC" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <rect x="764" y="218" width="160" height="22" rx="11" fill="#2B549F"/>
+  <text x="844" y="233" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">BƯỚC 1 ≈ TẦNG CÂY 1</text>
+
+  <rect x="768" y="252" width="332" height="54" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="934" y="274" text-anchor="middle" fill="#991B1B" font-size="13.5" font-weight="700">Attentive Transformer → Mask M[1]</text>
+  <text x="934" y="294" text-anchor="middle" fill="#7F1D1D" font-size="12">Chọn thưa: Học vấn (0.62), Giờ làm (0.38), khác = 0</text>
+
+  <path d="M 934 306 L 934 328" stroke="#2B549F" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="768" y="332" width="332" height="58" rx="8" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="934" y="355" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">Feature Transformer f₁(M[1] ⊙ f)</text>
+  <text x="934" y="375" text-anchor="middle" fill="#334155" font-size="12">FC + GLU học ngưỡng mềm khả vi trên cột đã chọn</text>
+
+  <path d="M 850 390 L 850 416" stroke="#D97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M 1018 390 L 1018 416" stroke="#0F766E" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <rect x="768" y="420" width="156" height="40" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="846" y="438" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">Nhánh d[1]</text>
+  <text x="846" y="453" text-anchor="middle" fill="#78350F" font-size="11">Đóng góp quyết định 1</text>
+
+  <rect x="944" y="420" width="156" height="40" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1022" y="438" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">Nhánh a[1]</text>
+  <text x="1022" y="453" text-anchor="middle" fill="#115E59" font-size="11">Truyền sang Bước 2</text>
+
+  <!-- Arrow Step 1 -> Step 2 -->
+  <path d="M 1100 440 L 1140 440 L 1140 279 L 1180 279" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+  <rect x="1116" y="338" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1"/>
+  <text x="1140" y="354" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">a[1]</text>
+  <text x="1140" y="368" text-anchor="middle" fill="#0F766E" font-size="10">+ P[1]</text>
+
+  <!-- STEP 2 -->
+  <rect x="1164" y="228" width="372" height="248" rx="12" fill="#F8FAFC" stroke="#2B549F" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <rect x="1180" y="218" width="160" height="22" rx="11" fill="#2B549F"/>
+  <text x="1260" y="233" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">BƯỚC 2 ≈ TẦNG CÂY 2</text>
+
+  <rect x="1184" y="252" width="332" height="54" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="1350" y="274" text-anchor="middle" fill="#991B1B" font-size="13.5" font-weight="700">Attentive Transformer → Mask M[2]</text>
+  <text x="1350" y="294" text-anchor="middle" fill="#7F1D1D" font-size="12">Chuyển sang: Cap.gain (0.55), Cap.loss (0.45)</text>
+
+  <path d="M 1350 306 L 1350 328" stroke="#2B549F" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="1184" y="332" width="332" height="58" rx="8" fill="#EFF6FF" stroke="#2B549F" stroke-width="1.5"/>
+  <text x="1350" y="355" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">Feature Transformer f₂(M[2] ⊙ f)</text>
+  <text x="1350" y="375" text-anchor="middle" fill="#334155" font-size="12">Xét đặc trưng mới dựa trên ngữ cảnh từ Bước 1</text>
+
+  <path d="M 1266 390 L 1266 416" stroke="#D97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M 1434 390 L 1434 416" stroke="#0F766E" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <rect x="1184" y="420" width="156" height="40" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="1262" y="438" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">Nhánh d[2]</text>
+  <text x="1262" y="453" text-anchor="middle" fill="#78350F" font-size="11">Đóng góp quyết định 2</text>
+
+  <rect x="1360" y="420" width="156" height="40" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1438" y="438" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">Nhánh a[2] → ...</text>
+  <text x="1438" y="453" text-anchor="middle" fill="#115E59" font-size="11">Tiếp tục Bước 3..N</text>
+
+  <!-- Aggregation / Leaf Equivalent -->
+  <path d="M 846 460 L 846 512 L 990 512" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <path d="M 1262 460 L 1262 512 L 1230 512" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+  <rect x="996" y="486" width="228" height="54" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="1110" y="509" text-anchor="middle" fill="#92400E" font-size="14" font-weight="700">d_out = ∑ ReLU(d[i])</text>
+  <text x="1110" y="529" text-anchor="middle" fill="#78350F" font-size="12">Tương đương tổng hợp lá cây</text>
+
+  <path d="M 1224 513 L 1280 513" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <rect x="1286" y="486" width="250" height="54" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="1411" y="509" text-anchor="middle" fill="#14532D" font-size="14" font-weight="700">FC → Dự đoán: &gt; $50k</text>
+  <text x="1411" y="529" text-anchor="middle" fill="#166534" font-size="12">Tối ưu hoàn toàn bằng Gradient</text>
+
+  <!-- Key Insight Box inside TabNet -->
+  <rect x="748" y="558" width="788" height="100" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="768" y="584" fill="#166534" font-size="14.5" font-weight="700">Điểm mấu chốt giúp TabNet vừa mạnh như Cây, vừa học sâu được:</text>
+  <text x="768" y="608" fill="#1E293B" font-size="13.5">1. Thay vì rẽ nhánh cứng If-Else, TabNet dùng <tspan font-weight="700" fill="#DC2626">Sparsemax Mask M[i]</tspan> để chọn đúng vài cột ở mỗi bước (các cột khác = 0).</text>
+  <text x="768" y="630" fill="#1E293B" font-size="13.5">2. Nhờ <tspan font-weight="700" fill="#0F766E">a[i] và Prior P[i]</tspan>, bước sau biết bước trước đã xét gì để chọn đặc trưng bổ sung — y hệt đi xuống tầng tiếp theo của cây.</text>
+  <text x="768" y="652" fill="#1E293B" font-size="13.5">3. Mọi phép toán (<tspan font-weight="700" fill="#2B549F">Sparsemax, GLU, ReLU</tspan>) đều khả vi → học trọng số đầu cuối trên dữ liệu lớn cực tốt.</text>
+
+  <!-- BOTTOM 1-TO-1 MAPPING TABLE -->
+  <rect x="36" y="694" width="1528" height="184" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="36" y="694" width="1528" height="38" rx="14" fill="#162447"/>
+  <rect x="36" y="718" width="1528" height="14" fill="#162447"/>
+  <text x="60" y="719" fill="#FFFFFF" font-size="15" font-weight="700">BẢNG ĐỐI CHIẾU 1–1: TỪ CÂY QUYẾT ĐỊNH SANG TABNET</text>
+
+  <!-- Columns -->
+  <line x1="418" y1="732" x2="418" y2="878" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="800" y1="732" x2="800" y2="878" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="1182" y1="732" x2="1182" y2="878" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Col 1 -->
+  <text x="227" y="762" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="700">Chọn cột tại nút chia nhánh</text>
+  <text x="227" y="786" text-anchor="middle" fill="#64748B" font-size="13">Tree: Chọn 1 cột cố định (Gini/Entropy)</text>
+  <text x="227" y="810" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">↓</text>
+  <text x="227" y="834" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">TabNet: Attentive Transformer</text>
+  <text x="227" y="856" text-anchor="middle" fill="#334155" font-size="12.5">Tạo Mask M[i] thưa bằng Sparsemax</text>
+
+  <!-- Col 2 -->
+  <text x="609" y="762" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="700">Điều kiện ngưỡng (x_j &gt; t)</text>
+  <text x="609" y="786" text-anchor="middle" fill="#64748B" font-size="13">Tree: Hàm bậc thang cứng (0 hoặc 1)</text>
+  <text x="609" y="810" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">↓</text>
+  <text x="609" y="834" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">TabNet: Feature Transformer (FC + GLU)</text>
+  <text x="609" y="856" text-anchor="middle" fill="#334155" font-size="12.5">Biến đổi tuyến tính + cổng đóng mở mềm</text>
+
+  <!-- Col 3 -->
+  <text x="991" y="762" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="700">Độ sâu cây &amp; nhánh kế tiếp</text>
+  <text x="991" y="786" text-anchor="middle" fill="#64748B" font-size="13">Tree: Đi xuống tầng con theo nhánh</text>
+  <text x="991" y="810" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">↓</text>
+  <text x="991" y="834" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">TabNet: Chuỗi N_steps bước</text>
+  <text x="991" y="856" text-anchor="middle" fill="#334155" font-size="12.5">Truyền ngữ cảnh a[i] &amp; phạt lặp P[i]</text>
+
+  <!-- Col 4 -->
+  <text x="1373" y="762" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="700">Giá trị lá cây (Kết quả)</text>
+  <text x="1373" y="786" text-anchor="middle" fill="#64748B" font-size="13">Tree / GBDT: Cộng giá trị các lá cây</text>
+  <text x="1373" y="810" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">↓</text>
+  <text x="1373" y="834" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">TabNet: d_out = ∑ ReLU(d[i])</text>
+  <text x="1373" y="856" text-anchor="middle" fill="#334155" font-size="12.5">Cộng dồn đóng góp từ mọi bước</text>
+</svg>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyên Đề 2: Classification Foundations | CSS229 - UIT</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- KaTeX CSS & JS for Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Custom Modular CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/widgets.css">
+
+  <!-- Immediate Theme Engine (Anti-FOUC) -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <a href="index.html" class="brand-logo" title="Về Trang Chủ Dashboard">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </a>
+        <div class="brand-text">
+          <h1>CSS229: Lý Thuyết & Thuật Toán Học Máy</h1>
+          <span class="course-tag"><i class="fa-solid fa-university"></i> UIT - VNU-HCM | Cao Học & ĐH</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Theme Toggle -->
+      <div class="header-right">
+        <nav class="nav-tabs" aria-label="Course Sections">
+          <a href="index.html" class="nav-tab-btn">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="pca.html" class="nav-tab-btn">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>1. PCA</span>
+            <span class="nav-tab-badge">26 Slide</span>
+          </a>
+          <a href="classification.html" class="nav-tab-btn active">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>2. Classification</span>
+            <span class="nav-tab-badge">17 Slide</span>
+          </a>
+          <a href="discriminant.html" class="nav-tab-btn">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>3. Discriminant (BT2)</span>
+            <span class="nav-tab-badge">58 Slide</span>
+          </a>
+        </nav>
+
+        <!-- Layout Toggle Button (Icon Only: 1 Cột vs 2 Cột) -->
+        <button id="layout-toggle-btn" class="header-icon-btn" title="Chuyển chế độ bố cục: 1 Cột toàn chiều rộng hoặc 2 Cột song song" aria-label="Toggle Layout Mode">
+          <i class="fa-solid fa-table-columns"></i>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" title="Chuyển chế độ Giao diện" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+          <span class="theme-btn-text">Giao diện Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Wrapper -->
+  <div class="layout-wrapper">
+    <!-- Sticky Notion/Word-style Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-search-box">
+        <i class="fa-solid fa-magnifying-glass sidebar-search-icon"></i>
+        <input type="text" id="sidebar-search" class="sidebar-search-input" placeholder="Tìm kiếm slide, công thức...">
+      </div>
+
+      <div class="category-filter-chips">
+        <button class="filter-chip active" data-category="all">Tất cả (17)</button>
+        <button class="filter-chip" data-category="Khái niệm nền tảng">Khái niệm</button>
+        <button class="filter-chip" data-category="Mô hình hóa">Mô hình hóa</button>
+        <button class="filter-chip" data-category="Biến đổi toán học">Toán học</button>
+        <button class="filter-chip" data-category="Chứng minh định lý">Chứng minh</button>
+      </div>
+
+      <ul class="sidebar-slide-list" id="sidebar-slide-list">
+        <!-- Rendered dynamically by app.js -->
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Topic Hero Banner -->
+      <div class="topic-hero">
+        <span class="topic-hero-badge"><i class="fa-solid fa-brain"></i> Chuyên Đề 02: Nền Tảng Học Có Giám Sát</span>
+        <h2>Classification & Bayes Decision Theory</h2>
+        <p>
+          Khám phá bản chất xác suất thống kê của bài toán phân lớp: Từ ví dụ thẩm định tín dụng, không gian đặc trưng, vùng quyết định, đến Định lý Bayes và Bộ phân loại Bayes tối ưu (Bayes Optimal Classifier) cực tiểu hóa rủi ro sai số.
+        </p>
+        <div class="topic-hero-meta">
+          <span><i class="fa-solid fa-file-powerpoint text-amber-400"></i> Nguồn slide: <code>CS2229_Classification.pdf</code> (17 Slide)</span>
+          <span><i class="fa-solid fa-user-tie text-blue-400"></i> Giảng viên: TS. Lương Ngọc Hoàng (UIT)</span>
+          <span><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Trọng tâm: Bayes' Theorem & Likelihood vs Posterior</span>
+        </div>
+      </div>
+
+      <!-- Bảng Từ Điển Ký Hiệu 4 Cột Cho Người Học Chậm -->
+      <div class="slide-card" style="margin-bottom: 32px;">
+        <h3 class="slide-card-title" style="margin-bottom: 16px;">
+          <i class="fa-solid fa-book-atlas text-indigo-600"></i>
+          Bảng Từ Điển Ký Hiệu Đối Chiếu 4 Cột (Dành Cho Người Học Chậm)
+        </h3>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:18px;">
+          Nắm chắc 4 khái niệm xác suất trụ cột trước khi đi vào từng slide bài giảng:
+        </p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.84rem; text-align:left;">
+            <thead>
+              <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1; color:#1e293b;">
+                <th style="padding:10px 14px;">Ký hiệu toán học</th>
+                <th style="padding:10px 14px;">Tên tiếng Anh học thuật</th>
+                <th style="padding:10px 14px;">Tên tiếng Việt chính xác</th>
+                <th style="padding:10px 14px;">Ý nghĩa đời thường dễ hiểu</th>
+              </tr>
+            </thead>
+            <tbody style="divide-y: 1px solid #e2e8f0;">
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$P(y = k) = \pi_k$</td>
+                <td style="padding:10px 14px;">Prior Probability</td>
+                <td style="padding:10px 14px;">Xác suất tiên nghiệm</td>
+                <td style="padding:10px 14px;">Tỷ lệ tự nhiên ban đầu khi chưa biết gì về đặc điểm khách hàng.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$f_k(x) = P(X = x \mid y = k)$</td>
+                <td style="padding:10px 14px;">Class-conditional Density (Likelihood)</td>
+                <td style="padding:10px 14px;">Độ hợp lý có điều kiện</td>
+                <td style="padding:10px 14px;">Nếu là người tốt thì xác suất có lương cao, nhà riêng là bao nhiêu?</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$P(y = k \mid X = x)$</td>
+                <td style="padding:10px 14px;">Posterior Probability</td>
+                <td style="padding:10px 14px;">Xác suất hậu nghiệm</td>
+                <td style="padding:10px 14px;">Đích đến cuối cùng: Nhìn thấy hồ sơ $x$, đoán xác suất người này Tốt là bao nhiêu?</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$P(X = x) = \sum f_j(x) \pi_j$</td>
+                <td style="padding:10px 14px;">Evidence / Marginal Probability</td>
+                <td style="padding:10px 14px;">Bằng chứng toàn thể</td>
+                <td style="padding:10px 14px;">Mức độ phổ biến của bộ hồ sơ $x$ trên toàn bộ dân số.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$\mathcal{R}_k$</td>
+                <td style="padding:10px 14px;">Decision Region</td>
+                <td style="padding:10px 14px;">Vùng quyết định</td>
+                <td style="padding:10px 14px;">Lãnh thổ không gian thuộc quyền sở hữu của lớp $k$.</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$\mathcal{B}_{jk}$</td>
+                <td style="padding:10px 14px;">Decision Boundary</td>
+                <td style="padding:10px 14px;">Biên quyết định</td>
+                <td style="padding:10px 14px;">Hàng rào ranh giới nơi xác suất của 2 lớp bằng nhau 50-50.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slides Container (Dynamic Cards 1 to 17) -->
+      <div id="slides-container">
+        <!-- Rendered by app.js from data/classification-data.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    window.PAGE_TOPIC = "classification";
+  </script>
+  <script src="data/classification-data.js"></script>
+  <script src="js/katex-config.js"></script>
+  <script src="js/slide-modal.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

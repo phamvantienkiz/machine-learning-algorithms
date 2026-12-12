@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#162447"/>
+      <stop offset="100%" stop-color="#2B549F"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="url(#navyGrad)"/>
+  <text x="48" y="36" fill="#FFFFFF" font-size="26" font-weight="700">Tiền huấn luyện tự giám sát (Self-supervised) &amp; Tinh chỉnh (Fine-tuning)</text>
+  <text x="48" y="61" fill="#CBD5E1" font-size="15">Cách TabNet tận dụng hàng triệu dòng dữ liệu bảng chưa gán nhãn bằng bài toán "điền vào ô trống"</text>
+
+  <!-- STAGE 1: UNSUPERVISED PRE-TRAINING -->
+  <rect x="44" y="98" width="740" height="620" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="44" y="98" width="740" height="48" rx="16" fill="#0F766E"/>
+  <rect x="44" y="130" width="740" height="16" fill="#0F766E"/>
+  <text x="70" y="129" fill="#FFFFFF" font-size="18" font-weight="700">Giai đoạn 1: Tiền huấn luyện tự giám sát (Dữ liệu chưa nhãn)</text>
+
+  <!-- Masked Input Table -->
+  <text x="70" y="176" fill="#1E293B" font-size="14" font-weight="700">1. Che ngẫu nhiên một số ô (Mặt nạ S_b,j = 1 tại ô bị che):</text>
+  <g transform="translate(70, 190)">
+    <!-- Table Header -->
+    <rect x="0" y="0" width="688" height="32" rx="4" fill="#1E293B"/>
+    <text x="55" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Tuổi</text>
+    <text x="165" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Cap.gain</text>
+    <text x="295" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Học vấn</text>
+    <text x="440" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Nghề nghiệp</text>
+    <text x="560" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Giới tính</text>
+    <text x="644" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Giờ</text>
+
+    <!-- Row 1 -->
+    <rect x="0" y="32" width="688" height="32" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="55" y="53" text-anchor="middle" fill="#334155" font-size="12.5">53</text>
+    <text x="165" y="53" text-anchor="middle" fill="#334155" font-size="12.5">200,000</text>
+    <rect x="235" y="34" width="120" height="28" fill="#FEF3C7" stroke="#D97706"/><text x="295" y="53" text-anchor="middle" fill="#B45309" font-size="13" font-weight="700">? (Che)</text>
+    <text x="440" y="53" text-anchor="middle" fill="#334155" font-size="12.5">Exec-managerial</text>
+    <text x="560" y="53" text-anchor="middle" fill="#334155" font-size="12.5">Nữ</text>
+    <text x="644" y="53" text-anchor="middle" fill="#334155" font-size="12.5">45</text>
+
+    <!-- Row 2 -->
+    <rect x="0" y="64" width="688" height="32" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="5" y="66" width="100" height="28" fill="#FEF3C7" stroke="#D97706"/><text x="55" y="85" text-anchor="middle" fill="#B45309" font-size="13" font-weight="700">? (Che)</text>
+    <text x="165" y="85" text-anchor="middle" fill="#334155" font-size="12.5">0</text>
+    <text x="295" y="85" text-anchor="middle" fill="#334155" font-size="12.5">Doctorate</text>
+    <rect x="375" y="66" width="130" height="28" fill="#FEF3C7" stroke="#D97706"/><text x="440" y="85" text-anchor="middle" fill="#B45309" font-size="13" font-weight="700">? (Che)</text>
+    <text x="560" y="85" text-anchor="middle" fill="#334155" font-size="12.5">Nam</text>
+    <text x="644" y="85" text-anchor="middle" fill="#334155" font-size="12.5">60</text>
+  </g>
+
+  <path d="M 414 294 L 414 326" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+  <!-- Encoder -->
+  <rect x="194" y="332" width="440" height="58" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="414" y="357" text-anchor="middle" fill="#1E3A8A" font-size="15.5" font-weight="700">TabNet Encoder (Chỉ nhìn các ô không bị che)</text>
+  <text x="414" y="377" text-anchor="middle" fill="#475569" font-size="12.5">Học quy luật tương quan giữa các cột trong bảng</text>
+
+  <path d="M 414 390 L 414 422" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+  <!-- Decoder -->
+  <rect x="194" y="428" width="440" height="64" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <text x="414" y="454" text-anchor="middle" fill="#0F766E" font-size="15.5" font-weight="700">TabNet Decoder (Feature Transformer + FC)</text>
+  <text x="414" y="476" text-anchor="middle" fill="#115E59" font-size="12.5">Cộng dồn nhiều bước để tái tạo lại giá trị các ô bị che</text>
+
+  <path d="M 414 492 L 414 524" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+  <!-- Reconstructed Table -->
+  <g transform="translate(70, 530)">
+    <rect x="0" y="0" width="688" height="30" rx="4" fill="#0F766E"/>
+    <text x="344" y="20" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">2. Kết quả tái tạo &amp; Tính L_recon CHỈ trên các ô bị che</text>
+
+    <rect x="0" y="30" width="688" height="32" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="55" y="51" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <text x="165" y="51" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <rect x="235" y="32" width="120" height="28" fill="#DCFCE7" stroke="#16A34A"/><text x="295" y="51" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">Masters ✓</text>
+    <text x="440" y="51" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <text x="560" y="51" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <text x="644" y="51" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+
+    <rect x="0" y="62" width="688" height="32" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="5" y="64" width="100" height="28" fill="#DCFCE7" stroke="#16A34A"/><text x="55" y="83" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">43 ✓</text>
+    <text x="165" y="83" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <text x="295" y="83" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <rect x="375" y="64" width="130" height="28" fill="#DCFCE7" stroke="#16A34A"/><text x="440" y="83" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">Prof-specialty ✓</text>
+    <text x="560" y="83" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+    <text x="644" y="83" text-anchor="middle" fill="#94A3B8" font-size="12">(bỏ qua)</text>
+  </g>
+  <text x="414" y="692" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="700">→ Encoder thu được trọng số hiểu sâu cấu trúc dữ liệu bảng!</text>
+
+  <!-- STAGE 2: SUPERVISED FINE-TUNING -->
+  <rect x="816" y="98" width="740" height="620" rx="16" fill="#FFFFFF" stroke="#2B549F" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="816" y="98" width="740" height="48" rx="16" fill="#2B549F"/>
+  <rect x="816" y="130" width="740" height="16" fill="#2B549F"/>
+  <text x="842" y="129" fill="#FFFFFF" font-size="18" font-weight="700">Giai đoạn 2: Tinh chỉnh có giám sát (Dữ liệu ít nhãn)</text>
+
+  <!-- Clean Input Table -->
+  <text x="842" y="176" fill="#1E293B" font-size="14" font-weight="700">1. Dữ liệu đầy đủ có gắn nhãn (số lượng mẫu ít, vd 1.000 mẫu):</text>
+  <g transform="translate(842, 190)">
+    <rect x="0" y="0" width="688" height="32" rx="4" fill="#1E293B"/>
+    <text x="55" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Tuổi</text>
+    <text x="165" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Cap.gain</text>
+    <text x="295" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Học vấn</text>
+    <text x="440" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Nghề nghiệp</text>
+    <text x="560" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Giới tính</text>
+    <text x="644" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Giờ</text>
+
+    <rect x="0" y="32" width="688" height="32" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="55" y="53" text-anchor="middle" fill="#334155" font-size="12.5">60</text>
+    <text x="165" y="53" text-anchor="middle" fill="#334155" font-size="12.5">200,000</text>
+    <text x="295" y="53" text-anchor="middle" fill="#334155" font-size="12.5">Bachelors</text>
+    <text x="440" y="53" text-anchor="middle" fill="#334155" font-size="12.5">Exec-managerial</text>
+    <text x="560" y="53" text-anchor="middle" fill="#334155" font-size="12.5">Nam</text>
+    <text x="644" y="53" text-anchor="middle" fill="#334155" font-size="12.5">50</text>
+
+    <rect x="0" y="64" width="688" height="32" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="55" y="85" text-anchor="middle" fill="#334155" font-size="12.5">23</text>
+    <text x="165" y="85" text-anchor="middle" fill="#334155" font-size="12.5">0</text>
+    <text x="295" y="85" text-anchor="middle" fill="#334155" font-size="12.5">High-school</text>
+    <text x="440" y="85" text-anchor="middle" fill="#334155" font-size="12.5">Farming-fishing</text>
+    <text x="560" y="85" text-anchor="middle" fill="#334155" font-size="12.5">Nam</text>
+    <text x="644" y="85" text-anchor="middle" fill="#334155" font-size="12.5">40</text>
+  </g>
+
+  <path d="M 1186 294 L 1186 326" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Pre-trained Encoder -->
+  <rect x="966" y="332" width="440" height="58" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="1186" y="357" text-anchor="middle" fill="#1E3A8A" font-size="15.5" font-weight="700">Pre-trained TabNet Encoder</text>
+  <text x="1186" y="377" text-anchor="middle" fill="#1E40AF" font-size="12.5">Khởi tạo từ trọng số Giai đoạn 1 → hội tụ nhanh &amp; chính xác hơn</text>
+
+  <path d="M 1186 390 L 1186 422" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- FC Head -->
+  <rect x="966" y="428" width="440" height="64" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="1186" y="454" text-anchor="middle" fill="#92400E" font-size="15.5" font-weight="700">Lớp FC đầu ra (Thay thế Decoder)</text>
+  <text x="1186" y="476" text-anchor="middle" fill="#78350F" font-size="12.5">Huấn luyện đầu cuối với hàm mất mát L_total = L_obj + λ L_sparse</text>
+
+  <path d="M 1186 492 L 1186 524" stroke="#2B549F" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Predicted Labels -->
+  <g transform="translate(966, 530)">
+    <rect x="0" y="0" width="440" height="30" rx="4" fill="#2B549F"/>
+    <text x="220" y="20" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">2. Dự đoán nhãn mục tiêu (Thu nhập &gt; $50k)</text>
+    <rect x="0" y="30" width="440" height="32" fill="#DCFCE7" stroke="#CBD5E1"/><text x="220" y="51" text-anchor="middle" fill="#166534" font-size="13.5" font-weight="700">Mẫu 1: Đúng (Thu nhập &gt; $50k)</text>
+    <rect x="0" y="62" width="440" height="32" fill="#FEE2E2" stroke="#CBD5E1"/><text x="220" y="83" text-anchor="middle" fill="#991B1B" font-size="13.5" font-weight="700">Mẫu 2: Sai (Thu nhập &lt;= $50k)</text>
+  </g>
+  <text x="1186" y="692" text-anchor="middle" fill="#1E3A8A" font-size="13.5" font-weight="700">→ Hiệu quả rõ rệt nhất khi dữ liệu có nhãn khan hiếm!</text>
+
+  <!-- TRANSFER ARROW (drawn above both cards) -->
+  <path d="M 634 361 L 958 361" stroke="#2B549F" stroke-width="3.5" stroke-dasharray="8,4" marker-end="url(#arrowBlue)"/>
+  <rect x="728" y="314" width="144" height="34" rx="8" fill="#162447" stroke="#FBBF24" stroke-width="1.2"/>
+  <text x="800" y="336" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="700">Chuyển trọng số</text>
+
+  <!-- BOTTOM KEY TAKEAWAY -->
+  <rect x="44" y="740" width="1512" height="134" rx="16" fill="#162447" filter="url(#shadow)"/>
+  <text x="74" y="776" fill="#FBBF24" font-size="17" font-weight="700">Kết quả thực nghiệm chứng minh (Tập Higgs Boson):</text>
+  <text x="74" y="808" fill="#F8FAFC" font-size="14.5">• Khi chỉ có <tspan font-weight="700" fill="#5EEAD4">1.000 mẫu có nhãn</tspan>: Tiền huấn luyện giúp độ chính xác tăng mạnh từ <tspan font-weight="700">57.47% → 61.37%</tspan> (+3.90% theo paper; Nhóm 10 tái hiện: 60.00% → 62.27%).</text>
+  <text x="74" y="840" fill="#F8FAFC" font-size="14.5">• Khi có nhiều nhãn hơn (<tspan font-weight="700" fill="#93C5FD">100.000 mẫu</tspan>): Lợi ích của tiền huấn luyện giảm dần (72.92% → 73.19%) vì dữ liệu có nhãn đã đủ để tự học biểu diễn.</text>
+</svg>

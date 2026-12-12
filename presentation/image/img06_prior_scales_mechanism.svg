@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2B549F"/></marker>
+  </defs>
+  <rect width="960" height="320" fill="#FFFFFF"/>
+
+  <!-- Formula Banner -->
+  <rect x="20" y="16" width="920" height="48" rx="10" fill="#FFF1F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="480" y="46" text-anchor="middle" fill="#991B1B" font-size="16.5" font-weight="700">P[i] = ∏_{k=1..i} (γ − M[k])     (ví dụ γ = 1.5)</text>
+
+  <!-- Step 1: M[1] -->
+  <rect x="20" y="84" width="260" height="216" rx="14" fill="#EFF6FF" stroke="#2B549F" stroke-width="2"/>
+  <text x="150" y="116" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="700">Bước 1: Mask M[1]</text>
+  <line x1="42" y1="130" x2="258" y2="130" stroke="#BFDBFE"/>
+  <text x="46" y="160" fill="#1E3A8A" font-size="14.5" font-weight="700">X₁: 0.75 (Đã dùng mạnh)</text>
+  <text x="46" y="190" fill="#1E3A8A" font-size="14.5">X₂: 0.25</text>
+  <text x="46" y="220" fill="#64748B" font-size="14.5">X₃: 0.00 (Chưa dùng)</text>
+  <text x="46" y="250" fill="#64748B" font-size="14.5">X₄: 0.00 (Chưa dùng)</text>
+  <text x="46" y="280" fill="#64748B" font-size="14.5">X₅: 0.00 (Chưa dùng)</text>
+
+  <path d="M 284 192 L 340 192" stroke="#DC2626" stroke-width="3" marker-end="url(#arrR)"/>
+
+  <!-- Prior P[1] -->
+  <rect x="348" y="84" width="264" height="216" rx="14" fill="#FFF1F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="480" y="116" text-anchor="middle" fill="#991B1B" font-size="16" font-weight="700">Prior P[1] = 1.5 − M[1]</text>
+  <line x1="370" y1="130" x2="590" y2="130" stroke="#FECDD3"/>
+  <text x="374" y="160" fill="#DC2626" font-size="14.5" font-weight="700">X₁: 0.75 (Bị phạt điểm!)</text>
+  <text x="374" y="190" fill="#B45309" font-size="14.5">X₂: 1.25</text>
+  <text x="374" y="220" fill="#0F766E" font-size="14.5" font-weight="700">X₃: 1.50 (Giữ tối đa)</text>
+  <text x="374" y="250" fill="#0F766E" font-size="14.5" font-weight="700">X₄: 1.50 (Giữ tối đa)</text>
+  <text x="374" y="280" fill="#0F766E" font-size="14.5" font-weight="700">X₅: 1.50 (Giữ tối đa)</text>
+
+  <path d="M 616 192 L 672 192" stroke="#2B549F" stroke-width="3" marker-end="url(#arrB)"/>
+
+  <!-- Step 2: M[2] -->
+  <rect x="680" y="84" width="260" height="216" rx="14" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <text x="810" y="116" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="700">Bước 2: Mask M[2]</text>
+  <line x1="702" y1="130" x2="918" y2="130" stroke="#A7F3D0"/>
+  <text x="706" y="160" fill="#64748B" font-size="14.5">X₁: 0.00 (Bị giảm điểm)</text>
+  <text x="706" y="190" fill="#64748B" font-size="14.5">X₂: 0.00</text>
+  <text x="706" y="220" fill="#0F766E" font-size="14.5" font-weight="700">X₃: 0.60 (Được chọn!)</text>
+  <text x="706" y="250" fill="#0F766E" font-size="14.5" font-weight="700">X₄: 0.40 (Được chọn!)</text>
+  <text x="706" y="280" fill="#64748B" font-size="14.5">X₅: 0.00</text>
+</svg>

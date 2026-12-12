@@ -1,0 +1,367 @@
+Selection of the salient features is crucial for high perfor-
+mance, especially for small datasets. We consider 6 tabular
+datasets from (Chen et al. 2018) (consisting 10k training
+samples). The datasets are constructed in such a way that
+only a subset of the features determine the output. For Syn1-
+Syn3, salient features are same for all instances (e.g., the
+output of Syn2 depends on features <<<MATH_TOKEN_0054>>> and global fea-
+ture selection, as if the salient features were known, would
+give high performance. For Syn4-Syn6, salient features are
+
+instance dependent (e.g., for Syn4, the output depends on ei-
+ther <<<MATH_TOKEN_0055>>> or <<<MATH_TOKEN_0056>>> depending on the value of <<<MATH_TOKEN_0057>>> which
+makes global feature selection suboptimal. Table 1 shows that
+TabNet outperforms others (Tree Ensembles (Geurts, Ernst,
+and Wehenkel 2006), LASSO regularization, L2X (Chen
+et al. 2018)) and is on par with INVASE (Yoon, Jordon, and
+van der Schaar 2019). For Syn1-Syn3, TabNet performance
+is close to global feature selection - <<<MATH_TOKEN_0058>>>
+features are globally important. For Syn4-Syn6, eliminating
+instance-wise redundant features, TabNet improves global
+feature selection. All other methods utilize a predictive model
+with 43k parameters, and the total number of parameters is
+101k for INVASE due to the two other models in the actor-
+critic framework. TabNet is a single architecture, and its size
+is 26k for Syn1-Syn3 and 31k for Syn4-Syn6. The compact
+representation is one of TabNet’s valuable properties.
+
+3 Specially-designed feature engineering, e.g. logarithmic trans-
+formation of variables highly-skewed distributions, may further
+improve the results but we leave it out of the scope of this paper.
+4An open-source implementation will be released.
+
+Performance on Real-World Datasets
+
+Model
+Test accuracy (%)
+XGBoost
+89.34
+89.28
+LightGBM
+CatBoost
+85.14
+AutoML Tables
+94.95
+TabNet
+96.99
+
+Table 2: Performance for Forest Cover Type dataset.
+
+Forest Cover Type (Dua and Graff 2017): The task is clas-
+sification of forest cover type from cartographic variables.
+Table 2 shows that TabNet outperforms ensemble tree based
+approaches that are known to achieve solid performance
+(Mitchell et al. 2018). We also consider AutoML Tables 5 , an
+automated search framework based on ensemble of models
+including DNN, gradient boosted DT, AdaNet (Cortes et al.
+2016) and ensembles (?) with very thorough hyperparameter
+search. A single TabNet without fine-grained hyperparameter
+search outperforms it.
+
+Poker Hand (Dua and Graff 2017): The task is classifica-
+tion of the poker hand from the raw suit and rank attributes of
+the cards. The input-output relationship is deterministic and
+hand-crafted rules can get 100% accuracy. Yet, conventional
+DNNs, DTs, and even their hybrid variant of deep neural DTs
+
+<<<MATH_TOKEN_0059>>>
+
+Model
+Test accuracy (%)
+DT
+50.0
+MLP
+50.0
+Deep neural DT
+65.1
+XGBoost
+71.1
+LightGBM
+70.0
+CatBoost
+66.6
+TabNet
+99.2
+Rule-based
+100.0
+
+Table 3: Performance for Poker Hand induction dataset.
+
+(Yang, Morillo, and Hospedales 2018) severely suffer from
+the imbalanced data and cannot learn the required sorting and
+ranking operations (Yang, Morillo, and Hospedales 2018).
+Tuned XGBoost, CatBoost, and LightGBM show very slight
+improvements over them. TabNet outperforms other methods,
+as it can perform highly-nonlinear processing with its depth,
+without overfitting thanks to instance-wise feature selection.
+
+Model
+Test MSE
+Model size
+Random forest
+2.39
+16.7K
+Stochastic DT
+2.11
+28K
+MLP
+2.13
+0.14M
+Adaptive neural tree
+1.23
+0.60M
+Gradient boosted tree
+1.44
+0.99M
+1.25
+<<<MATH_TOKEN_0060>>>
+6.3K
+0.28
+0.59M
+TabNet-M
+TabNet-L
+0.14
+1.75M
+
+Table 4: Performance on Sarcos dataset. Three TabNet mod-
+
+els of different sizes are considered.
+
+Sarcos (Vijayakumar and Schaal 2000): The task is re-
+gressing inverse dynamics of an anthropomorphic robot arm.
+(Tanno et al. 2018) shows that decent performance with a
+very small model is possible with a random forest. In the very
+small model size regime, TabNet’s performance is on par
+with the best model from (Tanno et al. 2018) with 100x more
+parameters. When the model size is not constrained, TabNet
+achieves almost an order of magnitude lower test MSE.
+
+Model
+Test acc. (%)
+Model size
+Sparse evolutionary MLP
+78.47
+81K
+Gradient boosted tree-S
+74.22
+0.12M
+Gradient boosted tree-M
+75.97
+0.69M
+MLP
+78.44
+2.04M
+Gradient boosted tree-L
+76.98
+6.96M
+TabNet-S
+78.25
+81K
+TabNet-M
+78.84
+0.66M
+
+Table 5: Performance on Higgs Boson dataset. Two TabNet
+models are denoted with -S and -M.
+
+Higgs Boson (Dua and Graff 2017): The task is distinguish-
+ing between a Higgs bosons process vs. background. Due to
+its much larger size (10.5M instances), DNNs outperform DT
+variants even with very large ensembles. TabNet outperforms
+MLPs with more compact representations. We also compare
+to the state-of-the-art evolutionary sparsification algorithm
+(Mocanu et al. 2018) that integrates non-structured sparsity
+
+into training. With its compact representation, TabNet yields
+almost similar performance to sparse evolutionary training
+for the same number of parameters. Unlike sparse evolution-
+ary training, the sparsity of TabNet is structured – it does not
+degrade the operational intensity (Wen et al. 2016) and can
+efficiently utilize modern multi-core processors.
+
+Model
+Test MSE
+MLP
+512.62
+XGBoost
+490.83
+LightGBM
+504.76
+CatBoost
+489.75
+TabNet
+485.12
+
+Table 6: Performance for Rossmann Store Sales dataset.
+Rossmann Store Sales 6 : The task is forecasting the store
+sales from static and time-varying features. We observe that
+TabNet outperforms commonly-used methods. The time fea-
+tures (e.g. day) obtain high importance, and the benefit of
+instance-wise feature selection is observed for cases like hol-
+idays where the sales dynamics are different.
+
+Synthetic datasets: Fig. 5 shows the aggregate feature im-
+portance masks for the synthetic datasets from Table 1.7 The
+output on Syn2 only depends on <<<MATH_TOKEN_0061>>> and we observe that
+the aggregate masks are almost all zero for irrelevant features
+and TabNet merely focuses on the relevant ones. For Syn4,
+the output depends on either <<<MATH_TOKEN_0062>>> or <<<MATH_TOKEN_0063>>> depending
+on the value of X11. TabNet yields accurate instance-wise
+feature selection – it allocates a mask to focus on the indi-
+cator X11, and assigns almost all-zero weights to irrelevant
+features (the ones other than two feature groups).
+
+Real-world datasets: We first consider the simple task of
+mushroom edibility prediction (Dua and Graff 2017). Tab-
+Net achieves <<<MATH_TOKEN_0064>>> test accuracy on this dataset. It is indeed
+known (Dua and Graff 2017) that “Odor” is the most discrim-
+inative feature <<<MATH_TOKEN_0065>>> with <<<MATH_TOKEN_0066>>> only, a model can get <<<MATH_TOKEN_0067>>>
+test accuracy (Dua and Graff 2017). Thus, a high feature
+importance is expected for it. TabNet assigns an importance
+score ratio of <<<MATH_TOKEN_0068>>> for it, while other methods like LIME
+(Ribeiro, Singh, and Guestrin 2016), Integrated Gradients
+(Sundararajan, Taly, and Yan 2017) and DeepLift (Shrikumar,
+Greenside, and Kundaje 2017) assign less than <<<MATH_TOKEN_0069>>> (Ibrahim
+et al. 2019). Next, we consider Adult Census Income. Tab-
+Net yields feature importance rankings consistent with the
+well-known (Lundberg, Erion, and Lee 2018; Sarkar 2020)
+(see Appendix) For the same problem, Fig. 6 shows the clear
+separation between age groups, as suggested by “Age” being
+the most important feature by TabNet.
+
+Table 7 shows that unsupervised pre-training significantly
+improves performance on the supervised classification task,
+especially in the regime where the unlabeled dataset is much
+
+6 https://www.kaggle.com/c/rossmann-store-sales
+
+7 For better illustration here, the models are trained with 10M
+samples rather than 10K as we obtain sharper selection masks.
+
+Syn2 dataset
+M[1]
+M[2]
+M[3]
+M[4]
+
+Test samples
+
+M[2]
+Syn4 dataset
+M[3]
+M[4]
+M[5]
+
+![Figure 5: Feature importance masks M[i] (that indicate feature selection at ith step) and the aggregate feature importance mask
+Magg showing the global instance-wise feature selection, on Syn2 and Syn4 (Chen et al. 2018). Brighter colors show a higher
+value. E.g. for Syn2, only X3-X6 are used.](figures/figure_05.png)
+
+Figure 5: Feature importance masks M[i] (that indicate feature selection at i th step) and the aggregate feature importance mask
+Magg showing the global instance-wise feature selection, on Syn2 and Syn4 (Chen et al. 2018). Brighter colors show a higher
+value. E.g. for Syn2, only <<<MATH_TOKEN_0070>>> are used.
+
+Test accuracy (%)
+Training
+dataset size
+Supervised
+With pre-training
+1k
+57.47 ± 1.78
+<<<MATH_TOKEN_0071>>>
+10k
+<<<MATH_TOKEN_0072>>>
+68.06 ± 0.39
+100k
+72.92 ± 0.21
+<<<MATH_TOKEN_0073>>>
+
+Table 7: Mean and std. of accuracy (over 15 runs) on Higgs
+
+![Figure 6: First two dimensions of the T-SNE of the decision
+manifold for Adult and the impact of the top feature ‘Age’.](figures/figure_06.png)
+
+Figure 6: First two dimensions of the T-SNE of the decision
+manifold for Adult and the impact of the top feature ‘Age’.
+
+Number of iterations
+
+![Figure 7: Training curves on Higgs dataset with 10k samples.](figures/figure_07.png)
+
+Figure 7: Training curves on Higgs dataset with 10k samples.
+
+with Tabnet-M model, varying the size of the training dataset
+for supervised fine-tuning.
+
+larger than the labeled dataset. As exemplified in Fig. 7 the
+model convergence is much faster with unsupervised pre-
+training. Very fast convergence can be useful for continual
+learning and domain adaptation.
+
+We have proposed TabNet, a novel deep learning architec-
+ture for tabular learning. TabNet uses a sequential attention
+mechanism to choose a subset of semantically meaningful
+features to process at each decision step. Instance-wise fea-
+ture selection enables efficient learning as the model capacity
+is fully used for the most salient features, and also yields
+more interpretable decision making via visualization of se-
+lection masks. We demonstrate that TabNet outperforms pre-
+vious work across tabular datasets from different domains.
+Lastly, we demonstrate significant benefits of unsupervised
+pre-training for fast adaptation and improved performance.
+
+Discussions with Jinsung Yoon, Long T. Le, Kihyuk Sohn,
+Ariel Kleiner, Zizhao Zhang, Andrei Kouznetsov, Chen Xing,
+Ryan Takasugi and Andrew Moore are gratefully acknowl-
+edged.
+
+Tabular data is the most common data type of real-world
+AI (Chui et al. 2018). Tabular data learning problems occur
+in many crucial AI applications from Healthcare, Energy,
+Finance, Retail, Manufacturing, Physical Sciences etc. Tab-
+Net is a novel deep neural network architecture to improve
+performance of tabular data learning, while also providing
+explainable insights on its reasoning. To emphasize broad
+applicability, in this paper, we show strong results of TabNet
+in wide range of applications from Environmental Sciences,
+Physics, Retail, Robotics and Public Sector.
+
+Besides strong performance, TabNet provides explainable
+insights on its reasoning, both locally and globally. In some
+major tabular data applications, transparency is crucial, due to
+regulatory reasons or due to the expectations of non-technical
+users. For example, a doctor should know why an AI model
+would suggest a particular treatment, or a loan officer should
+know why an AI model would flag a customer as high default
+risk. Indeed, because of this reason, deep learning has not
+been able to penetrate much into such transparency-sensitive
+tabular learning applications. We believe TabNet would be an
+important contribution along this direction (although it does
+not constitute the complete solution). The feature attribution
+masks of TabNet can shed light on what features the model
+is using for reasoning, for each instance separately, and can
+be useful in building trust to the model for decision makers,
+or can provide guidance for regulatory authorities. Such in-
+sights can also be used by data scientists to improve model
+performance via feature engineering.
+
+Last but not least, we demonstrate the potential of self-
+supervised learning for tabular data, for the first time to our
+knowledge. Self-supervised learning has been one of the most
+active AI research areas recently, but almost all of the litera-
+ture has been focusing on text or image data. We demonstrate
+that the real world tabular datasets also have structured in-
+formation that a self-supervised learning framework based
+on TabNet can utilize efficiently. We show significant perfor-
+mance improvements with unsupervised pre-training and we
+expect this direction to improve AI penetration into applica-
+tions where human labeling is very costly (which is the case
+for Healthcare, Finance or Retail for example, as the human
+labelers should have domain-specific expertise).
+
+Amodei, D.; Anubhai, R.; Battenberg, E.; Case, C.; Casper, J.;
+et al. 2015. Deep Speech 2: End-to-End Speech Recognition
+in English and Mandarin. <<<MATH_TOKEN_0074>>> .
+
+Bansal, S. 2020. Historical Data Science Trends on Kaggle.
+URL https://www.kaggle.com/shivamb/data-science-trends-
+on-kaggle.

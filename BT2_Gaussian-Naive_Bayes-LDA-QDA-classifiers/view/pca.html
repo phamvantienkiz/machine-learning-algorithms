@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyên Đề 1: Principal Component Analysis (PCA) | CSS229 - UIT</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- KaTeX CSS & JS for Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Custom Modular CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/widgets.css">
+
+  <!-- Immediate Theme Engine (Anti-FOUC) -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <a href="index.html" class="brand-logo" title="Về Trang Chủ Dashboard">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </a>
+        <div class="brand-text">
+          <h1>CSS229: Lý Thuyết & Thuật Toán Học Máy</h1>
+          <span class="course-tag"><i class="fa-solid fa-university"></i> UIT - VNU-HCM | Cao Học & ĐH</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Theme Toggle -->
+      <div class="header-right">
+        <nav class="nav-tabs" aria-label="Course Sections">
+          <a href="index.html" class="nav-tab-btn">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="pca.html" class="nav-tab-btn active">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>1. PCA</span>
+            <span class="nav-tab-badge">26 Slide</span>
+          </a>
+          <a href="classification.html" class="nav-tab-btn">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>2. Classification</span>
+            <span class="nav-tab-badge">17 Slide</span>
+          </a>
+          <a href="discriminant.html" class="nav-tab-btn">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>3. Discriminant (BT2)</span>
+            <span class="nav-tab-badge">58 Slide</span>
+          </a>
+        </nav>
+
+        <!-- Layout Toggle Button (Icon Only: 1 Cột vs 2 Cột) -->
+        <button id="layout-toggle-btn" class="header-icon-btn" title="Chuyển chế độ bố cục: 1 Cột toàn chiều rộng hoặc 2 Cột song song" aria-label="Toggle Layout Mode">
+          <i class="fa-solid fa-table-columns"></i>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" title="Chuyển chế độ Giao diện" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+          <span class="theme-btn-text">Giao diện Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Wrapper -->
+  <div class="layout-wrapper">
+    <!-- Sticky Notion/Word-style Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-search-box">
+        <i class="fa-solid fa-magnifying-glass sidebar-search-icon"></i>
+        <input type="text" id="sidebar-search" class="sidebar-search-input" placeholder="Tìm kiếm slide, công thức...">
+      </div>
+
+      <div class="category-filter-chips">
+        <button class="filter-chip active" data-category="all">Tất cả (26)</button>
+        <button class="filter-chip" data-category="Khái niệm nền tảng">Khái niệm</button>
+        <button class="filter-chip" data-category="Biến đổi toán học">Toán học</button>
+        <button class="filter-chip" data-category="Chứng minh định lý">Chứng minh</button>
+        <button class="filter-chip" data-category="Trực giác hình học">Trực giác</button>
+      </div>
+
+      <ul class="sidebar-slide-list" id="sidebar-slide-list">
+        <!-- Rendered dynamically by app.js -->
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Topic Hero Banner -->
+      <div class="topic-hero">
+        <span class="topic-hero-badge"><i class="fa-solid fa-brain"></i> Chuyên Đề 01: Học Máy Không Giám Sát</span>
+        <h2>Principal Component Analysis (PCA)</h2>
+        <p>
+          Khảo sát toàn diện phương pháp Giảm số chiều dữ liệu tuyến tính: Từ trực giác chiếc cốc sứ 3D, phép chiếu trực giao, định lý Huygens về quán tính, đến bài toán tối ưu Lagrange và phân rã trị riêng ma trận hiệp phương sai.
+        </p>
+        <div class="topic-hero-meta">
+          <span><i class="fa-solid fa-file-powerpoint text-amber-400"></i> Nguồn slide: <code>Principal Component Analysis.pdf</code> (26 Slide)</span>
+          <span><i class="fa-solid fa-user-tie text-blue-400"></i> Giảng viên: TS. Lương Ngọc Hoàng (UIT)</span>
+          <span><i class="fa-solid fa-book-bookmark text-emerald-400"></i> Tài liệu: All Models Are Wrong (UC Berkeley)</span>
+        </div>
+      </div>
+
+      <!-- Bảng Từ Điển Ký Hiệu 4 Cột Cho Người Học Chậm -->
+      <div class="slide-card" style="margin-bottom: 32px;">
+        <h3 class="slide-card-title" style="margin-bottom: 16px;">
+          <i class="fa-solid fa-book-atlas text-indigo-600"></i>
+          Bảng Từ Điển Ký Hiệu Đối Chiếu 4 Cột (Dành Cho Người Học Chậm)
+        </h3>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:18px;">
+          Trước khi bước vào từng slide, hãy tra cứu bảng đối chiếu này để không bị hoang mang trước các ký hiệu toán học:
+        </p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.84rem; text-align:left;">
+            <thead>
+              <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1; color:#1e293b;">
+                <th style="padding:10px 14px;">Ký hiệu toán học</th>
+                <th style="padding:10px 14px;">Tên tiếng Anh học thuật</th>
+                <th style="padding:10px 14px;">Tên tiếng Việt chính xác</th>
+                <th style="padding:10px 14px;">Ý nghĩa đời thường dễ hiểu</th>
+              </tr>
+            </thead>
+            <tbody style="divide-y: 1px solid #e2e8f0;">
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$X \in \mathbb{R}^{n \times p}$</td>
+                <td style="padding:10px 14px;">Data Matrix</td>
+                <td style="padding:10px 14px;">Ma trận dữ liệu</td>
+                <td style="padding:10px 14px;">Bảng Excel gồm $n$ dòng (người) và $p$ cột (đặc điểm).</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$g \in \mathbb{R}^p$</td>
+                <td style="padding:10px 14px;">Global Centroid</td>
+                <td style="padding:10px 14px;">Trọng tâm đám mây điểm</td>
+                <td style="padding:10px 14px;">Điểm trung bình của cả lớp, tâm điểm cân bằng khối lượng.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$v \in \mathbb{R}^p, \|v\|=1$</td>
+                <td style="padding:10px 14px;">Directional Unit Vector</td>
+                <td style="padding:10px 14px;">Vector chỉ phương đơn vị</td>
+                <td style="padding:10px 14px;">Kim la bàn chỉ hướng chụp ảnh, độ dài cố định bằng 1m.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$z_i = x_i^T v$</td>
+                <td style="padding:10px 14px;">Principal Component Score</td>
+                <td style="padding:10px 14px;">Điểm số thành phần chính</td>
+                <td style="padding:10px 14px;">Vị trí vạch số của bóng người đổ trên mặt đất (chỉ 1 con số).</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$S = \frac{1}{n} X^T X$</td>
+                <td style="padding:10px 14px;">Sample Covariance Matrix</td>
+                <td style="padding:10px 14px;">Ma trận hiệp phương sai mẫu</td>
+                <td style="padding:10px 14px;">Bảng thống kê đo xem các biến có xu hướng đi cùng nhau không.</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$\lambda_k$</td>
+                <td style="padding:10px 14px;">$k$-th Eigenvalue</td>
+                <td style="padding:10px 14px;">Trị riêng thứ $k$</td>
+                <td style="padding:10px 14px;">Dung lượng thông tin (phương sai) mà trục thứ $k$ giữ được.</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px; font-weight:700; color:#4338ca;">$V \Lambda V^T$</td>
+                <td style="padding:10px 14px;">Spectral Decomposition</td>
+                <td style="padding:10px 14px;">Phân tích phổ ma trận</td>
+                <td style="padding:10px 14px;">Xoay hệ trục tọa độ cho thẳng thớm, khử hết tương quan chéo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Widget 1: PCA Simulator Container -->
+      <div id="pca-widget-container" class="widget-container"></div>
+
+      <!-- Slides Container (Dynamic Cards 1 to 26) -->
+      <div id="slides-container">
+        <!-- Rendered by app.js from data/pca-data.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    window.PAGE_TOPIC = "pca";
+  </script>
+  <script src="data/pca-data.js"></script>
+  <script src="js/katex-config.js"></script>
+  <script src="js/slide-modal.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.AppWidgets.initPCAWidget("pca-widget-container");
+    });
+  </script>
+</body>
+</html>

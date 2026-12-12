@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="920" height="520" fill="#FFFFFF"/>
+
+  <!-- Tree Diagram (Left/Center) -->
+  <!-- Root -->
+  <rect x="200" y="24" width="230" height="58" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2.2"/>
+  <text x="315" y="49" text-anchor="middle" fill="#1E3A8A" font-size="15.5" font-weight="700">Học vấn = Cao học?</text>
+  <text x="315" y="70" text-anchor="middle" fill="#475569" font-size="12.5">Chọn cứng cột: education</text>
+
+  <!-- Branches -->
+  <path d="M 245 82 L 155 148" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+  <rect x="164" y="102" width="46" height="22" rx="6" fill="#DCFCE7"/>
+  <text x="187" y="117" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">Đúng</text>
+
+  <path d="M 385 82 L 475 148" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+  <rect x="422" y="102" width="42" height="22" rx="6" fill="#FEE2E2"/>
+  <text x="443" y="117" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="700">Sai</text>
+
+  <!-- Level 2 Left -->
+  <rect x="35" y="154" width="225" height="58" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2.2"/>
+  <text x="147" y="179" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">Giờ làm &gt; 45h/tuần?</text>
+  <text x="147" y="200" text-anchor="middle" fill="#475569" font-size="12.5">Chọn cứng: hours.per.week</text>
+
+  <!-- Level 2 Right -->
+  <rect x="370" y="154" width="225" height="58" rx="10" fill="#EFF6FF" stroke="#2B549F" stroke-width="2.2"/>
+  <text x="482" y="179" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">Vốn lời &gt; $5,000?</text>
+  <text x="482" y="200" text-anchor="middle" fill="#475569" font-size="12.5">Chọn cứng: capital.gain</text>
+
+  <!-- Arrows to Leaves -->
+  <path d="M 100 212 L 68 278" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 195 212 L 227 278" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 435 212 L 403 278" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 530 212 L 562 278" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Leaves -->
+  <rect x="16" y="284" width="106" height="52" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="69" y="307" text-anchor="middle" fill="#14532D" font-size="14" font-weight="700">&gt; $50k</text>
+  <text x="69" y="326" text-anchor="middle" fill="#166534" font-size="12">P = 0.88</text>
+
+  <rect x="174" y="284" width="106" height="52" rx="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="227" y="307" text-anchor="middle" fill="#78350F" font-size="14" font-weight="700">&lt;= $50k</text>
+  <text x="227" y="326" text-anchor="middle" fill="#92400E" font-size="12">P = 0.35</text>
+
+  <rect x="350" y="284" width="106" height="52" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="403" y="307" text-anchor="middle" fill="#14532D" font-size="14" font-weight="700">&gt; $50k</text>
+  <text x="403" y="326" text-anchor="middle" fill="#166534" font-size="12">P = 0.91</text>
+
+  <rect x="508" y="284" width="106" height="52" rx="9" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="561" y="307" text-anchor="middle" fill="#7F1D1D" font-size="14" font-weight="700">&lt;= $50k</text>
+  <text x="561" y="326" text-anchor="middle" fill="#991B1B" font-size="12">P = 0.12</text>
+
+  <!-- Right Side: 2D Axis-Aligned Split -->
+  <rect x="645" y="24" width="255" height="312" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="772" y="54" text-anchor="middle" fill="#1E293B" font-size="14.5" font-weight="700">Chia vùng không gian cứng</text>
+
+  <rect x="678" y="76" width="192" height="192" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+  <rect x="678" y="76" width="102" height="90" fill="#DCFCE7" fill-opacity="0.8"/>
+  <rect x="780" y="76" width="90" height="192" fill="#FEE2E2" fill-opacity="0.65"/>
+  <rect x="678" y="166" width="102" height="102" fill="#FEF3C7" fill-opacity="0.8"/>
+  <line x1="780" y1="76" x2="780" y2="268" stroke="#2B549F" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <line x1="678" y1="166" x2="780" y2="166" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+
+  <text x="729" y="126" text-anchor="middle" fill="#166534" font-size="14" font-weight="700">&gt; $50k</text>
+  <text x="729" y="222" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">&lt;= $50k</text>
+  <text x="825" y="176" text-anchor="middle" fill="#991B1B" font-size="13" font-weight="700">&lt;= $50k</text>
+
+  <text x="774" y="292" text-anchor="middle" fill="#475569" font-size="12">Học vấn (ngưỡng cứng)</text>
+  <text x="774" y="316" text-anchor="middle" fill="#B91C1C" font-size="12.5" font-weight="700">Hàm bậc thang → Không khả vi</text>
+
+  <!-- Bottom compact tag -->
+  <rect x="16" y="366" width="884" height="58" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="458" y="391" text-anchor="middle" fill="#991B1B" font-size="14.5" font-weight="700">Cây quyết định truyền thống: Chọn ít cột rõ ràng nhưng không thể tối ưu bằng Gradient Descent</text>
+  <text x="458" y="412" text-anchor="middle" fill="#7F1D1D" font-size="13">(Rẽ nhánh cứng If–Else không có đạo hàm liên tục)</text>
+</svg>
