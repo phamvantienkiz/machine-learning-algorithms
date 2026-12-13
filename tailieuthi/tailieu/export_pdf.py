@@ -119,9 +119,21 @@ def main() -> None:
                         }
                     }
 
+                    const katexErrors = Array.from(document.querySelectorAll(".katex-error")).map(
+                        (el) => {
+                            const sheet = el.closest(".a4-sheet");
+                            return {
+                                id: sheet ? sheet.id : "unknown",
+                                text: el.textContent.trim(),
+                                title: el.getAttribute("title") || ""
+                            };
+                        }
+                    );
+
                     return {
                         totalSheets: sheets.length,
                         katexCount: document.querySelectorAll(".katex").length,
+                        katexErrors,
                         brokenImgs,
                         overflows,
                         fitted
@@ -131,8 +143,19 @@ def main() -> None:
 
             print(
                 f"[Kiểm tra] Tổng số tờ A4: {audit['totalSheets']} | "
-                f"Công thức KaTeX đã render: {audit['katexCount']}"
+                f"Công thức KaTeX đã render: {audit['katexCount']} | "
+                f"Lỗi KaTeX: {len(audit['katexErrors'])}"
             )
+            if audit["katexErrors"]:
+                print(
+                    f"[Cảnh báo] Phát hiện {len(audit['katexErrors'])} lỗi render KaTeX:",
+                    file=sys.stderr,
+                )
+                for ke in audit["katexErrors"]:
+                    print(
+                        f"  - {ke['id']}: {ke['text']} ({ke['title']})",
+                        file=sys.stderr,
+                    )
             if audit["brokenImgs"]:
                 print(
                     f"[Cảnh báo] Có {len(audit['brokenImgs'])} ảnh lỗi: {audit['brokenImgs']}",

@@ -114,7 +114,7 @@ window.ML_MODULES.push({
             <div class="formula-box">
               $$\text{1. Likelihood: } P(\mathbf{y}\mid\mathbf{X},\mathbf{b},\sigma^2) = \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left\{-\frac{(y_i-\mathbf{b}^\top\mathbf{x}_i)^2}{2\sigma^2}\right\} = (2\pi\sigma^2)^{-\frac{n}{2}}\exp\!\left\{-\frac{1}{2\sigma^2}\sum_{i=1}^n(y_i-\mathbf{b}^\top\mathbf{x}_i)^2\right\}$$
               $$\text{2. Log-Likelihood: } \mathrm{LL}(\mathbf{b},\sigma^2) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n(y_i-\mathbf{b}^\top\mathbf{x}_i)^2 = c - \frac{1}{2\sigma^2}(\mathbf{y}-\mathbf{X}\mathbf{b})^\top(\mathbf{y}-\mathbf{X}\mathbf{b})$$
-              $$\text{3. Khai triển &amp; Đạo hàm: } \mathrm{LL} = c - \frac{1}{2\sigma^2}\big(\mathbf{b}^\top\mathbf{X}^\top\mathbf{X}\mathbf{b} - 2\mathbf{b}^\top\mathbf{X}^\top\mathbf{y} + \mathbf{y}^\top\mathbf{y}\big)$$
+              $$\text{3. Khai triển \& Đạo hàm: } \mathrm{LL} = c - \frac{1}{2\sigma^2}\big(\mathbf{b}^\top\mathbf{X}^\top\mathbf{X}\mathbf{b} - 2\mathbf{b}^\top\mathbf{X}^\top\mathbf{y} + \mathbf{y}^\top\mathbf{y}\big)$$
               $$\frac{\partial \mathrm{LL}}{\partial \mathbf{b}} = -\frac{1}{2\sigma^2}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{b} - 2\mathbf{X}^\top\mathbf{y}\big) = \mathbf{0} \;\Longrightarrow\; \mathbf{X}^\top\mathbf{X}\mathbf{b} = \mathbf{X}^\top\mathbf{y} \;\Longrightarrow\; \hat{\mathbf{b}}_{\text{MLE}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$$
             </div>
             <ul>
