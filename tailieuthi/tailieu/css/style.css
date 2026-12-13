@@ -35,7 +35,7 @@
 }
 
 @page {
-  size: 297mm 210mm;
+  size: A4 landscape;
   margin: 0;
 }
 
@@ -49,8 +49,8 @@ html, body {
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: var(--bg-canvas);
   color: var(--text-main);
-  font-size: 8.6pt;
-  line-height: 1.32;
+  font-size: 9.8pt;
+  line-height: 1.38;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -83,7 +83,7 @@ html, body {
   height: var(--a4-height-px);
   aspect-ratio: 297 / 210;
   background: var(--bg-sheet);
-  padding: 20px 26px;
+  padding: 13px 17px;
   box-shadow: var(--shadow-sheet);
   border-radius: 4px;
   display: flex;
@@ -135,14 +135,14 @@ html, body {
 }
 
 .sheet-title {
-  font-size: 11.8pt;
+  font-size: 12.6pt;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.01em;
 }
 
 .sheet-source {
-  font-size: 7.8pt;
+  font-size: 8.2pt;
   color: var(--text-muted);
   white-space: nowrap;
   font-family: 'JetBrains Mono', Consolas, monospace;
@@ -154,7 +154,19 @@ html, body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+}
+
+.sheet-body > .grid-2:only-child,
+.sheet-body > .grid-60-40:only-child,
+.sheet-body > .grid-40-60:only-child,
+.sheet-body > .grid-55-45:only-child,
+.sheet-body > .grid-45-55:only-child,
+.sheet-body > .grid-35-65:only-child,
+.sheet-body > .grid-65-35:only-child,
+.sheet-body > .grid-3:only-child {
+  flex: 1;
+  min-height: 0;
 }
 
 .sheet-footer {
@@ -164,7 +176,7 @@ html, body {
   border-top: 1px solid var(--border-card);
   padding-top: 2px;
   margin-top: 4px;
-  font-size: 7.2pt;
+  font-size: 7.8pt;
   color: var(--text-muted);
 }
 
@@ -197,38 +209,70 @@ html, body {
   align-items: stretch;
 }
 
+.grid-55-45 {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.grid-45-55 {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.grid-35-65 {
+  display: grid;
+  grid-template-columns: 1fr 1.85fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.grid-65-35 {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.span-full {
+  grid-column: 1 / -1;
+}
+
 /* ---------- SOFT CLEAN CARDS ---------- */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 8px;
-  padding: 5px 8px;
+  padding: 7px 10px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .card-white {
   background: #ffffff;
   border: 1px solid var(--border-card);
   border-radius: 8px;
-  padding: 5px 8px;
+  padding: 7px 10px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .card h3 {
-  font-size: 9.2pt;
+  font-size: 10.4pt;
   font-weight: 700;
   color: var(--accent-primary);
   border-bottom: 1px dashed #cbd5e1;
-  padding-bottom: 1.5px;
-  margin-bottom: 1.5px;
+  padding-bottom: 2px;
+  margin-bottom: 2px;
 }
 
 .card h4 {
-  font-size: 8.5pt;
+  font-size: 9.5pt;
   font-weight: 700;
   color: var(--text-main);
   margin-top: 2px;
@@ -252,14 +296,14 @@ html, body {
 /* ---------- HỘP THOẠI SƯ PHẠM & CÔNG THỨC ---------- */
 .callout {
   border-radius: 8px;
-  padding: 4.5px 7.5px;
+  padding: 6px 9px;
   border-left: 3.5px solid;
-  font-size: 8.2pt;
+  font-size: 9.3pt;
 }
 
 .callout-title {
   font-weight: 800;
-  font-size: 8.5pt;
+  font-size: 9.6pt;
   margin-bottom: 2px;
   display: block;
 }
@@ -300,7 +344,7 @@ html, body {
 table.compact-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 7.9pt;
+  font-size: 8.9pt;
   background: #ffffff;
 }
 
@@ -309,12 +353,12 @@ table.compact-table th {
   color: #ffffff;
   font-weight: 700;
   text-align: left;
-  padding: 2.5px 5px;
+  padding: 3.5px 6px;
   border: 1px solid #334155;
 }
 
 table.compact-table td {
-  padding: 2.5px 5px;
+  padding: 3.5px 6px;
   border: 1px solid #cbd5e1;
   vertical-align: top;
   color: var(--text-sub);
@@ -329,17 +373,18 @@ table.compact-table tr:nth-child(even) td {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 4px;
+  padding: 3px 4px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 2.5px;
 }
 
 .slide-fig img {
   max-width: 100%;
-  max-height: 220px;
+  max-height: 560px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -348,15 +393,16 @@ table.compact-table tr:nth-child(even) td {
 }
 
 .slide-fig.tall img {
-  max-height: 310px;
+  max-height: 620px;
 }
 
 .slide-fig.compact img {
-  max-height: 170px;
+  max-height: 500px;
 }
 
 .slide-fig figcaption {
-  font-size: 7.6pt;
+  font-size: 8.5pt;
+  line-height: 1.3;
   color: var(--text-muted);
   font-style: italic;
 }
@@ -364,7 +410,7 @@ table.compact-table tr:nth-child(even) td {
 /* ---------- CODE & MONOSPACE ---------- */
 code {
   font-family: 'JetBrains Mono', Consolas, monospace;
-  font-size: 8.2pt;
+  font-size: 8.8pt;
   background: #f1f5f9;
   padding: 0.5px 3.5px;
   border-radius: 4px;
@@ -373,7 +419,7 @@ code {
 
 /* ---------- KATEX TINH CHỈNH CHO KHỔ A4 ---------- */
 .katex {
-  font-size: 0.98em;
+  font-size: 1.0em;
 }
 
 .katex-display {

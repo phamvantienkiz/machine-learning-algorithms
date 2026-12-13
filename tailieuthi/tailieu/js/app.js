@@ -78,27 +78,169 @@ window.ML_MODULES = window.ML_MODULES || [];
     fitOverflowSheets();
     updateSheetScale();
 
+    let fitTimer = null;
+    function scheduleFitOverflow() {
+      if (fitTimer) clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitOverflowSheets, 30);
+    }
+
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitOverflowSheets);
+      document.fonts.ready.then(scheduleFitOverflow);
     }
     const imgs = Array.from(root.querySelectorAll("img"));
     imgs.forEach((img) => {
       if (!img.complete) {
-        img.addEventListener("load", fitOverflowSheets, { once: true });
+        img.addEventListener("load", scheduleFitOverflow, { once: true });
       }
     });
   }
 
   /**
-   * Tự động thu phóng nhẹ phần .sheet-body nếu nội dung vượt chiều cao khung A4
-   * để đảm bảo 100% tờ không bị cắt chữ khi hiển thị hoặc xuất PDF.
+   * Tự động thu gọn có chọn lọc chiều cao ảnh trong cột bị tràn để ảnh đạt kích thước
+   * tối đa mà không gây tràn trang; chỉ dùng zoom làm lưới an toàn cuối cùng.
    */
   function fitOverflowSheets() {
     const sheets = document.querySelectorAll(".a4-sheet");
+    const scale =
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-scale")) || 1;
+    const MIN_IMG_H_PRIMARY = 180;
+    const MIN_IMG_H_FALLBACK = 150;
+
+    function isResizableImg(img) {
+      if (img.dataset.fixedHeight === "true") return false;
+      if (getComputedStyle(img).objectFit === "cover") return false;
+      return true;
+    }
+
+    function getTopLevelGrid(body) {
+      const GRID_SEL =
+        ".grid-2, .grid-60-40, .grid-40-60, .grid-55-45, .grid-45-55, .grid-35-65, .grid-65-35, .grid-3";
+      if (body.children.length === 1) {
+        const only = body.children[0];
+        if (only.matches(GRID_SEL)) {
+          if (only.querySelector(":scope > .span-full")) return null;
+          return only;
+        }
+        if (only.children.length === 1 && only.children[0].matches(GRID_SEL)) {
+          const innerGrid = only.children[0];
+          if (innerGrid.querySelector(":scope > .span-full")) return null;
+          return innerGrid;
+        }
+      }
+      return null;
+    }
+
+    function getColumnOverflow(col, bodyBottom) {
+      let maxBottom = col.getBoundingClientRect().top;
+      const nodes = col.querySelectorAll(
+        "h3, h4, p, li, td, th, img, svg, figcaption, .formula-box, .callout-title"
+      );
+      for (let i = 0; i < nodes.length; i++) {
+        const r = nodes[i].getBoundingClientRect();
+        if (r.height > 0 && r.bottom > maxBottom) {
+          maxBottom = r.bottom;
+        }
+      }
+      return (maxBottom - bodyBottom) / scale;
+    }
+
+    function countImageRows(imgs) {
+      const tops = [];
+      imgs.forEach((img) => {
+        const top = img.getBoundingClientRect().top / scale;
+        if (!tops.some((t) => Math.abs(t - top) < 22)) {
+          tops.push(top);
+        }
+      });
+      return Math.max(1, tops.length);
+    }
+
+    function shrinkGroup(body, imgs, overflowPx, minH) {
+      const active = imgs
+        .map((img) => ({
+          img,
+          curH: img.getBoundingClientRect().height / scale,
+          prevMaxH: img.style.maxHeight,
+          prevAuto: img.dataset.autoMaxH
+        }))
+        .filter((item) => item.curH > minH + 1);
+      if (active.length === 0) return false;
+      const prevScrollH = body.scrollHeight;
+      const rows = countImageRows(active.map((a) => a.img));
+      const step = Math.max(2, Math.ceil(overflowPx / rows) + 1);
+      let changed = false;
+      active.forEach(({ img, curH }) => {
+        const nextH = Math.max(minH, Math.floor(curH - step));
+        if (nextH < curH - 0.5) {
+          img.style.maxHeight = nextH + "px";
+          img.dataset.autoMaxH = "1";
+          changed = true;
+        }
+      });
+      if (!changed) return false;
+      if (body.scrollHeight >= prevScrollH) {
+        active.forEach(({ img, prevMaxH, prevAuto }) => {
+          img.style.maxHeight = prevMaxH;
+          if (prevAuto) img.dataset.autoMaxH = prevAuto;
+          else delete img.dataset.autoMaxH;
+        });
+        return false;
+      }
+      return true;
+    }
+
     sheets.forEach((sheet) => {
       const body = sheet.querySelector(".sheet-body");
       if (!body) return;
+
       body.style.zoom = "";
+      delete sheet.dataset.fitZoom;
+
+      const allFigsImgs = Array.from(body.querySelectorAll(".slide-fig img"));
+      allFigsImgs.forEach((img) => {
+        if (img.dataset.autoMaxH === "1") {
+          img.style.maxHeight = "";
+          delete img.dataset.autoMaxH;
+        }
+      });
+
+      const resizableImgs = allFigsImgs.filter(isResizableImg);
+      if (resizableImgs.length > 0 && body.scrollHeight > body.clientHeight + 1) {
+        const topGrid = getTopLevelGrid(body);
+        const passes = [MIN_IMG_H_PRIMARY, MIN_IMG_H_FALLBACK];
+
+        for (let pIdx = 0; pIdx < passes.length; pIdx++) {
+          const minH = passes[pIdx];
+          for (let iter = 0; iter < 12; iter++) {
+            const totalOverflow = body.scrollHeight - body.clientHeight;
+            if (totalOverflow <= 1) break;
+
+            let anyChanged = false;
+            if (topGrid) {
+              const bodyBottom = body.getBoundingClientRect().bottom;
+              const cols = Array.from(topGrid.children);
+              cols.forEach((col) => {
+                const colOverflow = getColumnOverflow(col, bodyBottom);
+                if (colOverflow > 1) {
+                  const colImgs = Array.from(col.querySelectorAll(".slide-fig img")).filter(
+                    isResizableImg
+                  );
+                  if (shrinkGroup(body, colImgs, colOverflow, minH)) {
+                    anyChanged = true;
+                  }
+                }
+              });
+            }
+
+            if (!anyChanged) {
+              anyChanged = shrinkGroup(body, resizableImgs, totalOverflow, minH);
+            }
+            if (!anyChanged) break;
+          }
+          if (body.scrollHeight <= body.clientHeight + 1) break;
+        }
+      }
+
       let available = body.clientHeight;
       let needed = body.scrollHeight;
       if (available > 0 && needed > available + 1) {
@@ -115,8 +257,6 @@ window.ML_MODULES = window.ML_MODULES || [];
           body.style.zoom = String(ratio);
         }
         sheet.dataset.fitZoom = String(ratio);
-      } else {
-        delete sheet.dataset.fitZoom;
       }
     });
   }
